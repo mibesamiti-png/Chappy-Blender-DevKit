@@ -81,3 +81,16 @@ class DebugFocusTests(unittest.TestCase):
         self.visual["schema_version"] = True
         with self.assertRaises(ValueError):
             build_debug_focus(self.visual)
+
+
+class R30NavigationBoundaryRegressionTests(unittest.TestCase):
+    def test_existing_focus_and_side_specific_navigation_preserve_swapped_ids(self):
+        from test_glb_review_evidence_r30 import observations, evaluate
+        args = observations("swapped", "stub")
+        focus = build_debug_focus(args[1]["visual"])
+        self.assertEqual([(r["side"], r["part_id"]) for r in focus["focus"]],
+                         [("candidate", "part_001"), ("reference", "part_002")])
+        self.assertTrue(evaluate(args)["stub_verified"])
+        self.assertFalse(evaluate(args)["native_verified"])
+        args[0]["steps"][1]["after"]["selection"]["reference"] = "part_002"
+        self.assertEqual(evaluate(args)["status"], "rejected")
