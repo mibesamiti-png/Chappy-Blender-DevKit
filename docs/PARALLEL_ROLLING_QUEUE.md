@@ -513,3 +513,14 @@ R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回�
 ## 2026-11-29 JST — R30 / F022-02 allocation candidate
 
 #210 dev 4180cfb04dbfe46899578b4ecbe90f3345ecac40 independent seven CI success and Notion synchronized. [R30 allocation candidate](R30_ABCD_START.md): reuse existing GLB-020 local viewer + debug focus, fixed multipart shifted/control, B projection/C Blender read-only review/D independent evidence and Chromium navigation, A same-run integration. #125 rev30 paused until allocation merge, independent seven CI and rev31 active. No extra renderer or private mode, no F022-03 or release change.
+
+
+## 2026-11-30 JST — R30 / F022-02 限定受入
+
+#215 dev `95117011924588a7b57758a4d26d7564859539bd`、候補 `d68d4b2f081fc1e19c93e77734fc551822a61463`、統合前後tree差分0。B #212/C #213/D #214各5CI、A候補5CI、独立7CIの最終27/27＋追加push1成功。初期候補Chromium旧.note locator競合・証拠adapterのR29 class参照を修正、途中HEADの4.4.3は後続commitでcancelled（合格に数えない）。最終HEAD再試行なし。
+
+既存GLB-020とdebug focus、匿名side-qualified行、境界・感度overlay・連動視点・既存暫定peerを再利用。固定人工GLB shifted/controlの実比較→同一run/digestのB投影→C opt-inパネル（native draw/direct callbacks、NEXT/PREVIOUSと別の明示SELECT）・offline viewerを接続。独立dev実測: Blender3版×2ケースD 6/6、別Chromium合成 shifted/control/swapped 3/3、4.4.3の同一実GLBレビュー由来Chromium 2/2。後者はnativeと同一run ID/digest、重複ログmarker非二重計上。独立DOM/draw照合、左右独立選択、境界停止、空/古い証拠拒否、元GLB/scene/視点/overlay不変、ネットワーク0、既存登録保全。512面/64部品/2MiB制限維持、新rendererなし。Windows providerと旧回帰成功。実Blender GUIクリック/Undo/任意モデル/完全幾何同一性/真の部品対応/自動修復・採用・配布は未証明。
+
+独立CI: Python46274781457 Windows46274781445 Blender46274781472 Chromium46274781556 Handoff46274781489 Kit46274781504 Skill46274781487。追加push Blender46274776931。独立native jobs 141383463272/141383463228/141383463202、Windows141383463072、Chromium141383462932。候補CI: Python46273688220 Windows46273688144 Blender46273688181 Chromium46273688216 Handoff46273688197。専門HEAD: B 271888d70099b883b894752215694cc5e1094794、C a20948d5614965047a6552d96c8bf769943c5da8、D 4c31b289681f3f7b7afe40f9990768389c37df3e。
+
+v0.22限定2/3、F022-03/R31未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。GL/DIL独立、#206追加実装なし。節目候補CI→dev独立CI→Notion同期と#125停止記録が残る。現在の掲示板rev32は統合補助のみ。
