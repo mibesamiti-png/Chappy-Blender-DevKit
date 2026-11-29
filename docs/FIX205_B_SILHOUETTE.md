@@ -124,3 +124,19 @@ migration or historical validity proof. Do not interpret an old stored report
 as newly verified. New comparisons are guarded at source metadata boundary;
 wider stored-report provenance enforcement is outside this authorized fix.
 Final exact-head five CI and all three new native markers pending.
+
+
+## Final candidate fixture compatibility correction
+
+HEAD 0fa8858799773ad1e9218680162a827d2ddc46a9: Python46259024981 and
+Windows46259024917 failed. Python 3.13 exact log job141334253535:
+1395 tests, 36 errors, all the same missing/mixed camera provenance error.
+All five new FIX205 comparator controls passed. The failing R14/R15/R16
+and GLB regression cases share test_glb_evidence_triage_r14.authored_case,
+which constructs fresh artificial mask data using the scene test helper.
+It was still using the legacy unmarked test fixture default. Mark ONLY
+that common newly authored synthetic metadata as corrected via the existing
+test helper argument; no old report, real measurement, production guard,
+test expectation, or unrelated module changed. This is not relabeling
+historical renderer evidence. The R15/R16/GLB tests need no individual
+changes. Full exact-head 5CI and new native markers must be rechecked.
