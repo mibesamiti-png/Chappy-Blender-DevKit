@@ -1,4 +1,10 @@
-# DIL-11 status
+# DIL-11 — current status
 
-Owner-directed 2026-11-29 research. Starting DIL HEAD 70fb5701d65449839bcccacffd0d55d0afcf27a9, 3/3 ordinary CI success. Current GL #114 observed 6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b; later reported R44F/R29A gap and other incidents not independently verified. Dev observed a3a126f546728aa41dd209cfbed665cc3ceeb935, R29 rev26 normal; no assignment taken.
-[Method and roadmap](METHOD.md), [cases](CASES.json), [prototype](audit.mjs), [replay](replay.mjs). Phase 1 frozen, results pending. DIL-01–10 historical unchanged. No automatic permissions/adoption. Resume by reading live PR/head/CI and this status, preserve first result. Stop before expanding if benefit not supported.
+2026-11-29 JST. Owner-directed independent research, PR #115 draft. Latest previous DIL-10 HEAD 70fb5701d65449839bcccacffd0d55d0afcf27a9 ordinary CI 3/3. No ABCD/GL assignment. GL incident report is user-supplied, not reconstructed; actual cause of behavior drift unknown.
+
+- [Method, relation to DIL-01–10 and roadmap](METHOD.md): frozen at 7f8908b755d3ec25ac0ea518300f910163e2f097.
+- Phase 1 actual Code Mode JS replay [results](FIRST_RESULT.json): E 24/24 matches, 13/13 detections, 0/11 false alarms, 50 rule checks +4 mock lookups vs A 24 checks. All seven narrow gates passed.
+- Phase 2a [method](MINI_METHOD.md), [results](MINI_FIRST_RESULT.json): frozen 3cd534e16c158c04e599870ee1b63d4265dae1c2; E 6/6 valid miniature artifacts vs A 3/6, 1/1 required block preserved, duplicate new paths 0 vs 1, additional computations 5 vs 2, checks 15 vs 7. All four narrow gates passed.
+- [Evaluation, failure cases and limitations](RESULTS.md). Both authored/scripted comparisons; no measured LLM behavioral or speed gains. Actual task trial, real tool/cost/user data and safe cross-session comparison remain unmeasured. No production adoption, permissions or additional shared CI.
+
+Next: bounded verification of observable inputs and realistic ambiguous/negative signals; compare competent baseline on genuinely comparable tasks/contexts if available, and measure actual quality/cost. Stop if no benefit or necessary evidence unavailable. Reuse DIL-09/10, GL-owned inventory references; don't duplicate GL implementation or force new A work. Resume from live PR/HEAD/CI and this file, not stale conversation. Final commit CI status must be checked separately.
