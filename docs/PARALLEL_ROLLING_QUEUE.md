@@ -495,3 +495,9 @@ R28 #194 dev d2b64cc27ec3741c0dada504bbda60163c82ba18 独立7CI＋追加push成�
 PR #196 dev 9969c848f48b0c1be99a5c8c19bc032cf77a97f5、独立7CI（Python45983042573、Windows45983042767、Blender45983042567、Chromium45983042677、Handoff45983042614、Kit45983042541、Skill45983042508）。4環境provider各18、Linux 4.5.15 GUI 5/5、Windows kit研究provider除外。#198は検証専用でclosed/unmerged。既承認F022-01の限定割当候補を作成。固定人工回転関節の読取ビュー・既存操作・証拠/状態境界を一つの開発UIに接続し、R28/GLB-022/CJM/GLの既存処理を再実装しない。#125 rev25 paused、割当統合・独立7CI・rev26 active前は専門実装禁止。v0.22全体完了・任意モデル・Windows GUI・正式配布は未承認/未検証。main/正式版/last_verified/44要件/24 NEXT不変。
 
 [R29割当候補](R29_ABCD_START.md)。
+
+## 2026-11-29 JST — R29限定受入・GL優先修正
+
+R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回帰5/5。F022-01固定関節限定受入、#125 rev27 paused。#205カメラ行列修正を次優先、#206保留。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。新パネル実GUI未検証。
+
+#203独立CI: python 46086343396、windows 46086343339、blender 46086343335、chromium 46086343382、handoff 46086343364、kit 46086343336、skill 46086343358。候補と独立各4環境・各D7件、実ログの異なるrun ID確認。Dは2回の独立RNA/draw読取、単一の実操作戻り値共有。新規実GUIクリック/Windows GUI/任意モデル/自動採用/配布は未確認。v0.22限定1/3、F022-02/03未着手。ユーザー承認により [#205](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/issues/205) を次の優先修正候補（B担当、非対称独立oracle、3版、実GLB scene/part signature・framing、旧証拠互換性調査）。[#206](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/issues/206) は別途レビュー保留。rev27 paused、正式割当・独立CI前は開始不可。Notion同期は節目統合後。
