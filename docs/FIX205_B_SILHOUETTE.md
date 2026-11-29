@@ -88,3 +88,39 @@ only after all checks. No arbitrary mesh/roll/evaluated modifier claims.
 - No cache migration, historical evidence rewrite, private assets, #206,
   R30 or F022-02. New provenance alone is not acceptance. B CI/new native
   measurements pending.
+
+
+## A-authorized consumer guard (PR #209 comments 7255123998 / 7255256776)
+
+Wired HEAD 04129d8e8545f7df17926283bd5e64606ae76921 passed all five CI:
+Python46257326668, Windows46257326700, Chromium46257326644,
+Handoff46257326643, Blender46257326662. Native jobs 141328923077 (4.4.3),
+141328923284 (4.5.15), 141328923265 (5.2.1) each reproduced old 8/41 and
+7788 cells; fixed 41/41 and zero, order invariant, direction/scale checked.
+Each real GLB: 24 placements, 15 masks exact, 9 PNG headers, source unchanged.
+Renderer SHA cc14900f278c0377bb39a69a40f82d190398dd7103c6f526d0e9f6866b7d90d1.
+One-update diagnostic also zero in these fixtures; keep two updates, no
+optimization requested. Tee/grep duplicate markers are not separate runs.
+
+A authorized minimal comparator/test/docs scope after native gate. Comparator
+now refuses explicit unknown or invalid revision values, and any nonempty
+scene/part silhouette map unless BOTH inputs declare view_layer_sync_v1.
+This includes unavailable-only nonempty maps conservatively. Two genuinely
+bounds-only legacy inputs still compare using existing bounds/topology; no
+silhouette scores or revision claim. Mixed revision with neither input
+containing masks is likewise bounds-only. Output evidence has additive
+silhouette_camera_revision (known revision for nonempty matching maps, null
+for bounds-only). Availability and score flags still distinguish missing
+masks; revision is a format/provenance declaration, not authenticity proof.
+No change to IoU calculation, thresholds, matching, schemas, source GLBs or
+past reports. A failed file comparison does not overwrite existing output.
+Synthetic compare fixtures with masks explicitly declare the corrected
+revision; legacy bounds-only fixtures stay unmarked. Five added tests cover
+legacy bounds-only, legacy/mixed scene and part masks, unknown and one-sided
+inputs, valid corrected/unavailable masks, and historical file preservation.
+
+Existing diagnosis/linked review accepts old comparison reports; not a
+migration or historical validity proof. Do not interpret an old stored report
+as newly verified. New comparisons are guarded at source metadata boundary;
+wider stored-report provenance enforcement is outside this authorized fix.
+Final exact-head five CI and all three new native markers pending.
