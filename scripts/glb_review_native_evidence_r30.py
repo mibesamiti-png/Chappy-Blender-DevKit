@@ -134,7 +134,7 @@ def capture_evidence(ctx, bound, original_viewer, visual, fixture, pair, source_
 
     scene_before = prior.scene_signature(ctx)
     viewport_before = viewport(ctx)
-    registration = lambda: tuple(c.is_registered for c in (*prior.CLASSES,*r29.CLASSES))
+    registration = lambda: tuple(c.is_registered for c in (*prior.CLASSES,r29.CBDK_PT_joint_panel_r29))
     existing_before = registration()
     own_prior, own_r29 = not prior.OWNED, not r29.OWNED
     if own_prior:
