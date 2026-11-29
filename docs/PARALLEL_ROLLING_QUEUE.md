@@ -509,3 +509,7 @@ R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回�
 ## 2026-11-29 JST — FIX205 limited acceptance / #206 disposition
 
 #209 dev d26badf39a2223d212bf03ba9c808a2d82abcddd independent seven CI success; #205 closed/completed, #125 rev30 paused. [Acceptance and #206 review](GL_FIX205_206_REVIEW.md). Reuse only public existing Native/Quick contracts when needed in F022-02, no duplicate four-mode wrapper, no private Shape/Topology adoption or coordinate migration. #206 remains reference, not a blocking task. F022-01 remains 1/3 v0.22, normal F022-02 planning next, no active assignment yet.
+
+## 2026-11-29 JST — R30 / F022-02 allocation candidate
+
+#210 dev 4180cfb04dbfe46899578b4ecbe90f3345ecac40 independent seven CI success and Notion synchronized. [R30 allocation candidate](R30_ABCD_START.md): reuse existing GLB-020 local viewer + debug focus, fixed multipart shifted/control, B projection/C Blender read-only review/D independent evidence and Chromium navigation, A same-run integration. #125 rev30 paused until allocation merge, independent seven CI and rev31 active. No extra renderer or private mode, no F022-03 or release change.
