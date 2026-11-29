@@ -70,6 +70,16 @@ def launcher(blender):
                 ["native", root, fixture, run_id, digest, viewer_sha,
                  before["reference"], before["candidate"]])
             assert hashes(pair) == before
+            from cbdk.glb_review_evidence_r30 import reduce_navigation_evidence
+            evidence = json.loads((out / "r30_native_evidence.json").read_text(encoding="utf-8"))
+            assert evidence["record"]["source_after"] == hashes(pair)
+            summary = reduce_navigation_evidence(
+                evidence["record"], run_id=run_id, fixture=fixture, mode="native",
+                blender_version=evidence["version"], visual=visual,
+                expected_review_sha256=digest, expected_sources=before,
+                scene_sha=evidence["scene_sha"], measured=evidence["measured"])
+            assert summary["status"] == "verified_native_navigation", summary
+            print("CBDK_R30_D_NATIVE_PASS", fixture, json.dumps(summary, sort_keys=True), flush=True)
 
 
 def native(root, fixture, run_id, digest, viewer_sha, ref_sha, cand_sha):
@@ -161,6 +171,10 @@ def native(root, fixture, run_id, digest, viewer_sha, ref_sha, cand_sha):
     assert prior.scene_signature(ctx) == scene
     assert hashes(pair) == before
     assert sha(out / "compare_viewer.html") == viewer_sha
+    from scripts.glb_review_native_evidence_r30 import capture_evidence
+    evidence = capture_evidence(ctx, bound, viewer, visual, fixture, pair, before)
+    with (out / "r30_native_evidence.json").open("x", encoding="utf-8") as handle:
+        json.dump(evidence, handle, allow_nan=False)
     print("CBDK_R30_ACTUAL_PANEL_PASS", fixture, json.dumps({
         "blender_version": ".".join(map(str, bpy.app.version)),
         "baseline_review_sha256": digest, "observed_order": expected,

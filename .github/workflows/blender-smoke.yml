@@ -1108,6 +1108,8 @@ jobs:
             2>&1 | tee reports/ci/glb_review_actual_r30.log
           grep -F 'CBDK_R30_ACTUAL_PANEL_PASS shifted' reports/ci/glb_review_actual_r30.log
           grep -F 'CBDK_R30_ACTUAL_PANEL_PASS control' reports/ci/glb_review_actual_r30.log
+          grep -F 'CBDK_R30_D_NATIVE_PASS shifted' reports/ci/glb_review_actual_r30.log
+          grep -F 'CBDK_R30_D_NATIVE_PASS control' reports/ci/glb_review_actual_r30.log
 
       - name: FIX205 independent camera silhouette and actual GLB regression
         shell: bash
