@@ -29,6 +29,16 @@ jobs:
       - name: Exercise real browser rotation, zoom, part suggestion and filtering
         run: |
           node scripts/glb_viewer_browser_smoke.mjs reports/ci/browser_synthetic.html
+      - name: R30 real Chromium observed-difference navigation (fixed synthetic cases)
+        run: |
+          set -euo pipefail
+          root="$(mktemp -d)"
+          trap 'rm -rf "$root"' EXIT
+          PYTHONPATH=. python scripts/glb_viewer_navigation_r30_fixture.py "$root"
+          for fixture in shifted control swapped; do
+            node scripts/glb_viewer_navigation_r30_smoke.mjs \
+              "$root/$fixture.html" "$fixture" "$(cat "$root/$fixture.sha256")"
+          done
       - name: Capture actual Chromium screenshot gallery (CBDK synthetic fixture only)
         run: |
           node scripts/glb_viewer_screenshot_gallery.mjs \
