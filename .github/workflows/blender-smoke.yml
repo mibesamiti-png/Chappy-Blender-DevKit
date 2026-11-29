@@ -90,6 +90,8 @@ on:
       - 'tests/test_glb_part_hints.py'
       - 'tests/test_glb_surface_pipeline.py'
       - 'cbdk/glb_compare.py'
+      - 'cbdk/glb_review_navigation_r30.py'
+      - 'tests/test_glb_review_navigation_r30.py'
       - 'tests/test_glb_diagnose.py'
       - 'cbdk/glb_diagnose.py'
       - 'cbdk/glb_repair_plan.py'
