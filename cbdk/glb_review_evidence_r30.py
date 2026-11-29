@@ -9,6 +9,7 @@ from .extension_stage_evidence import VERSIONS, _is_digest
 from .parameter_fixture_evidence import _HEX32
 from .parameter_source_evidence_r27 import _record, _bound, _flags, _fail
 from .glb_synthetic_conditions import aggregate_review_digest
+from .glb_visual_property_review import _read_observations
 
 SIDES = ("reference", "candidate")
 FIXTURES = ("shifted", "control", "swapped", "reference_only", "ambiguous")
@@ -23,7 +24,8 @@ REPORT = IDENTITY | {"rows", "inventory", "steps", "fresh", "local_only",
                      "source_before", "source_after", "scene_before", "scene_after",
                      "method", "network_requests", "runtime_errors", "camera_preserved",
                      "overlays_preserved", "registered", "unregistered", "existing_registration_unchanged"}
-ACTIONS = ("NEXT", "NEXT", "NEXT", "PREVIOUS", "PREVIOUS")
+def actions_for(rows):
+    return ("PREVIOUS",) + ("NEXT",) * (len(rows)+1) + ("PREVIOUS",) * max(1,len(rows))
 FIXED_ORDER = {
     "shifted": (("candidate", "part_002"), ("reference", "part_002")),
     "control": (),
@@ -120,11 +122,12 @@ def _rows_single(row, expected):
 
 
 def _trace(steps, rows, fresh):
-    if type(steps) is not list or len(steps) > len(ACTIONS):
+    actions = actions_for(rows if fresh else [])
+    if type(steps) is not list or len(steps) > len(actions):
         _fail("step_order_mismatch")
     for i, step in enumerate(steps):
         _record(step, STEP)
-        action = ACTIONS[i]
+        action = actions[i]
         if step["action"] != action:
             _fail("step_order_mismatch")
         before, after = step["before"], step["after"]
@@ -147,7 +150,7 @@ def _trace(steps, rows, fresh):
             expected[row["side"]] = row["part_id"]
         if after["cursor"] != cursor or after["selection"] != expected:
             _fail("selection_mismatch")
-    return len(steps)==len(ACTIONS)
+    return len(steps)==len(actions)
 
 
 def _source_pair(value):
@@ -224,6 +227,21 @@ def reduce_navigation_evidence(record, *, run_id, fixture, mode, blender_version
             return _summary("incomplete","evidence_missing",identity)
         if aggregate_review_digest(visual) != expected_review_sha256:
             _fail("review_digest_mismatch")
+        # Bind the actual aggregate observations independently of the viewer
+        # and UI records; no copied B ranking or focus reducer.
+        try:
+            _, _, associations = _read_observations(visual)
+        except (ValueError, TypeError, KeyError, OverflowError):
+            _fail("visual_invalid")
+        reverse = {ref:cand for cand,ref in associations.items()}
+        observed = {}
+        for side in SIDES:
+            peers = reverse if side=="reference" else associations
+            observed[side] = [dict(part_id=row["part_id"],triangle_count=row["triangle_count"],
+                                   medium=row["medium"],high=row["high"],
+                                   boundary_edges=edge["boundary_edges"],tentative_peer=peers.get(row["part_id"]))
+                              for row,edge in zip(visual["parts"][side],visual["boundary_edge_audit"]["parts"][side])]
+        _inventory(observed,fixture)
         complete = _validate(record,identity,expected_sources,scene_sha)
         if measured is None:
             return _summary("incomplete","parent_measurement_missing",identity)
@@ -238,6 +256,11 @@ def reduce_navigation_evidence(record, *, run_id, fixture, mode, blender_version
     except ValueError as exc:
         # Existing digest helper may emit variable messages; do not propagate.
         reason = str(exc)
-        if not reason or not reason.replace("_","").isalnum() or not reason.isascii() or " " in reason:
+        if reason not in {"identity_mismatch","inventory_mismatch","focus_order_mismatch","cursor_mismatch",
+                          "selection_mismatch","step_order_mismatch","initial_selection_mismatch",
+                          "transition_discontinuity","source_digest_invalid","locality_or_view_changed",
+                          "method_invalid","runtime_or_network_error","lifecycle_unverified","source_changed",
+                          "scene_changed","scene_digest_invalid","review_digest_mismatch","visual_invalid",
+                          "evidence_mismatch"}:
             reason = "evidence_invalid"
         return _summary("rejected",reason)
