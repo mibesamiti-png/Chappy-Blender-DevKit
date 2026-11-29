@@ -98,6 +98,9 @@ def build(root, fixture):
     with (root / (fixture + ".sha256")).open("x", encoding="ascii") as handle:
         handle.write(retained + "\n")
     print("CBDK_R30_BROWSER_FIXTURE_PASS", fixture, retained, flush=True)
+    from scripts.glb_review_browser_evidence_r30 import verify_browser
+    verify_browser(root/(fixture+".html"),fixture,visual,bound,viewer,before,
+                   lambda:source_digests(faces))
 
 
 if __name__ == "__main__":

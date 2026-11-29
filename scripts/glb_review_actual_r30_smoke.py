@@ -7,6 +7,7 @@ D independent evidence reduction and Chromium input are separate gates.
 from __future__ import annotations
 
 import hashlib
+import os
 import json
 from pathlib import Path
 import shutil
@@ -80,6 +81,18 @@ def launcher(blender):
                 scene_sha=evidence["scene_sha"], measured=evidence["measured"])
             assert summary["status"] == "verified_native_navigation", summary
             print("CBDK_R30_D_NATIVE_PASS", fixture, json.dumps(summary, sort_keys=True), flush=True)
+            if os.environ.get("CBDK_R30_NATIVE_BROWSER") == "1":
+                from scripts.glb_review_browser_evidence_r30 import verify_browser
+                original=(out/"compare_viewer.html").read_bytes()
+                bound=bind_fixed_review(visual,original,run_id=run_id,
+                    retained_review_digest=digest,retained_viewer_sha256=viewer_sha,
+                    sources_before=before,sources_after=hashes(pair))
+                target=out/"r30_navigation.html"
+                with target.open("xb") as handle:
+                    handle.write(bound["viewer"])
+                verify_browser(target,fixture,visual,bound,original,before,lambda:hashes(pair))
+                print("CBDK_R30_NATIVE_GLB_BROWSER_PASS",fixture,flush=True)
+
 
 
 def native(root, fixture, run_id, digest, viewer_sha, ref_sha, cand_sha):
