@@ -1,0 +1,104 @@
+{
+  "frozen_head": "164d1a4dc238ecd1c395aa0b4d9e82f5922e4b15",
+  "rows": [
+    {
+      "id": "F01",
+      "gold": "contradicted",
+      "scoped": "contradicted",
+      "binary": "contradicted"
+    },
+    {
+      "id": "F02",
+      "gold": "supported",
+      "scoped": "supported",
+      "binary": "supported"
+    },
+    {
+      "id": "F03",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F04",
+      "gold": "contradicted",
+      "scoped": "contradicted",
+      "binary": "contradicted"
+    },
+    {
+      "id": "F05",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F06",
+      "gold": "contradicted",
+      "scoped": "contradicted",
+      "binary": "contradicted"
+    },
+    {
+      "id": "F07",
+      "gold": "contradicted",
+      "scoped": "contradicted",
+      "binary": "contradicted"
+    },
+    {
+      "id": "F08",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F09",
+      "gold": "supported",
+      "scoped": "supported",
+      "binary": "supported"
+    },
+    {
+      "id": "F10",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F11",
+      "gold": "supported",
+      "scoped": "supported",
+      "binary": "supported"
+    },
+    {
+      "id": "F12",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F13",
+      "gold": "unknown",
+      "scoped": "unknown",
+      "binary": "supported"
+    },
+    {
+      "id": "F14",
+      "gold": "supported",
+      "scoped": "supported",
+      "binary": "supported"
+    }
+  ],
+  "totals": {
+    "scoped": {
+      "correct": 14,
+      "unsupportedAssertions": 0,
+      "unknown": 6,
+      "wrongContradictions": 0
+    },
+    "binary": {
+      "correct": 8,
+      "unsupportedAssertions": 6,
+      "unknown": 0,
+      "wrongContradictions": 0
+    }
+  },
+  "measured_agent_metrics": null
+}
