@@ -9,6 +9,9 @@ on:
       - 'scripts/windows_run_blender_tests.ps1'
       - 'run_blender_tests_windows.bat'
       - 'tests/**'
+      - 'scripts/blender_glb_render.py'
+      - 'scripts/blender_glb_fix205_smoke.py'
+      - 'cbdk/glb_compare.py'
       - '.github/workflows/windows-launcher.yml'
 
 permissions:
