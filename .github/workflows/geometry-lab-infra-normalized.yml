@@ -14,7 +14,7 @@ jobs:
   roundtrip:
     if: github.ref == 'refs/heads/research/geometry-lab-infrastructure-20261129'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       BLENDER_VERSION: '4.4.3'
       BLENDER_SHA256: '8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946'
@@ -91,6 +91,49 @@ jobs:
           python -m pip install -e ".[glb-quick]"
           python "$probe/quick_probe.py" "$out"
           "$BLENDER" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "$probe/native_occlusion.py" -- "$out"
+      - name: Frozen projection and density performance probes
+        working-directory: cbdk-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/output"
+          probe="$GITHUB_WORKSPACE/research-source/research/organic_shape_phase213/renderer_evaluation"
+          python "$probe/density_fixture.py" "$out"
+          "$BLENDER" --background --factory-startup --disable-autoexec --python-exit-code 1 --python "$probe/fixed_camera.py" -- "$out"
+          for level in 2 4; do
+            for i in 1 2 3; do
+              /usr/bin/time -v -o "$out/A-dense-$level-$i.time" python -m cbdk glb-preview "$out/dense-$level.glb" --blender "$BLENDER" --resolution 256 --timeout 180 --output "$out/A-dense-$level-$i" > "$out/A-dense-$level-$i.log" 2>&1
+              /usr/bin/time -v -o "$out/B-dense-$level-$i.time" python -m cbdk glb-quick-preview "$out/dense-$level.glb" --resolution 256 --output "$out/B-dense-$level-$i" > "$out/B-dense-$level-$i.log" 2>&1
+            done
+          done
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import os, json, hashlib
+          root=Path(os.environ["GITHUB_WORKSPACE"])/"output"
+          data={}
+          for tag in "AB":
+              for level in (2,4):
+                  key=f"{tag}-dense-{level}"
+                  runs=[]
+                  for i in (1,2,3):
+                      folder=root/f"{key}-{i}"
+                      paths=sorted(folder.rglob("*.png"))
+                      assert len(paths)==9
+                      hashes={}
+                      for p in paths:
+                          with Image.open(p) as im:
+                              assert im.size==(256,256)
+                              hashes[str(p.relative_to(folder))]=hashlib.sha256(im.convert("RGB").tobytes()).hexdigest()
+                      runs.append(hashes)
+                  data[key]={"repeat_rgb_equal":runs[0]==runs[1]==runs[2]}
+          for name in ("front","right","iso"):
+              im=Image.open(root/f"A-fixed-{name}.png")
+              assert im.size==(256,256) and im.mode=="RGBA"
+              lo,hi=im.getchannel("A").getextrema()
+              assert lo==0 and hi==255,(name,lo,hi)
+          (root/"density-repeatability.json").write_text(json.dumps(data,indent=2))
+          PY
       - name: Check outputs and bind evidence
         shell: bash
         run: |
