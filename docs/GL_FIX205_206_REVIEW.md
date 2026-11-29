@@ -1,0 +1,17 @@
+# GL research handoff: FIX205 acceptance and #206 review
+
+2026-11-29 JST. Dev d26badf39a2223d212bf03ba9c808a2d82abcddd. A review, not a new implementation allocation.
+
+## FIX205 complete
+#209 final candidate 7372183c7cf63c638df93e896fc3fad82761fdff five CI success. Integrated exact tree diff zero; independent seven CI all success: Python46260891669 Windows46260891709 Blender46260891663 Chromium46260891764 Handoff46260891650 Kit46260891649 Skill46260891676. Direct native jobs 141340072196/141340072227/141340072241 each baseline 8/41, 7788 differing cells; corrected 41/41, zero, each actual GLB 24 placements/15 exact masks/9 PNG header checks/source unchanged. Candidate and independent runs separate; duplicate tee/grep markers counted once per job. R29 D four environments and existing Linux GUI regression succeeded. Windows provider is not FIX205 native oracle. Candidate intermediate 36 synthetic fixture errors fixed without weakening provenance guard. Old/unmarked or unknown silhouette evidence rejected in new comparison; bounds-only preserved; old reports untouched/unverified. #205 closed/completed (comment 7255866305); #125 rev30 paused. No phase completion increment, main/release/last_verified unchanged.
+
+## #206 disposition — reuse contract, not a four-mode product integration
+Reviewed pinned research render_entry.py at 6c2db5d3539e1d0ebbe42228ff0e885cc1537c7f, fresh runner job 141301379106 (run 46248603658), current cbdk/__main__.py and cbdk/glb_quick_render.py. Existing public commands already implement structure inspection, Quick and Native. Research entry is a useful thin explicit router with source digest, fresh output, manifest and no implicit fallback; it is pinned to pre-FIX205 dev a3a126f5 and hard-codes that research environment. Do not copy verbatim or add another redundant renderer.
+
+- Native: retain existing glb-preview and fixed camera provenance view_layer_sync_v1; only scoped synthetic evidence established. No PBR/material or arbitrary geometry guarantee.
+- Quick: retain existing glb-quick-preview with fallback_not_blender label, approximate painter occlusion and raw GLB coordinate convention. Do not equate named views, use Quick as depth/shape acceptance, or silently rename/migrate existing evidence.
+- Shape/Topology: remain private local research, not independently CI-qualified; no legacy core copying, executing, redistribution or product integration. X-ray triangles not original quad cage; general hidden-line/PBR/rights unresolved.
+- Reuse explicit selection, separate evidence labels, no silent fallback, immutable source/fresh output, bounded manifest in a future UI integration only when the approved v0.22 side-by-side GLB review actually needs it. If existing calls suffice, no new wrapper. No need to rerun research experiment to reach this disposition.
+- Defer coordinate conversion and optional modes separately; they are not prerequisites to resume F022-02. #206 stays open as bounded follow-up reference, not an active blocker. No code or new specialist work authorized by this review.
+
+Next: normal v0.22 F022-02 candidate planning under existing approved scope; compare existing side-by-side/view navigation paths before allocating. F022-01 remains accepted, 1/3 in v0.22 (10/12 future scoped milestones). A retains dispatch/CI ownership. C/D/B paused until formal allocation and gate. No new work against private artifacts.

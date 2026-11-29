@@ -505,3 +505,7 @@ R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回�
 ## 2026-11-29 JST — priority #205 allocation candidate
 
 #207 integrated dev 220817310229508d4c2dfefb6269ddd56a6cf6a3 independent seven CI passed; Notion milestone mirrored. See [GL #205 corrective allocation](R29_FIX205_START.md). Only B P1 after A rev28 active and independent gate, C/D wait; #206 and R30 deferred. Current rev27 paused.
+
+## 2026-11-29 JST — FIX205 limited acceptance / #206 disposition
+
+#209 dev d26badf39a2223d212bf03ba9c808a2d82abcddd independent seven CI success; #205 closed/completed, #125 rev30 paused. [Acceptance and #206 review](GL_FIX205_206_REVIEW.md). Reuse only public existing Native/Quick contracts when needed in F022-02, no duplicate four-mode wrapper, no private Shape/Topology adoption or coordinate migration. #206 remains reference, not a blocking task. F022-01 remains 1/3 v0.22, normal F022-02 planning next, no active assignment yet.
