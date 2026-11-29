@@ -11,4 +11,6 @@ Phase 2b [actual source evidence scoping](FIELD_RESULTS.md): 14 authored claims 
 
 Phase 2c [raw job signal extraction](RAW_RESULTS.md): 8/8 stage matches, 4/4 unknown controls, 4 actual job-list reads. Prior head bed3174a ordinary CI 3/3. No behavioral evidence or automatic restart.
 
-Next: compare competent baseline on genuinely comparable tasks/contexts if available, and measure actual quality/cost. Stop if no benefit or necessary evidence unavailable. Reuse DIL-09/10, GL-owned inventory references; don't duplicate GL implementation or force new A work. Resume from live PR/HEAD/CI and this file, not stale conversation. Final commit CI status must be checked separately.
+Phase 3a [bounded real DIL task](REAL_TASK_PILOT.md): actual missing replay entry point repaired using unchanged extractor. Node v22.16.0 projected 8 records + 4 controls pass; 4 mutation checks rejected; full original archive replayed separately in Code Mode. No causal LLM comparison. Prior head 8ad2fe24 ordinary CI 3/3.
+
+Next: genuinely comparable independent task/context or observed operational evidence only; no more scripted accuracy expansion. Actual paired model behavior, cost and safe session exchange remain unmeasured. Stop if no benefit or necessary evidence unavailable. Reuse DIL-09/10, GL-owned inventory references; don't duplicate GL implementation or force new A work. Resume from live PR/HEAD/CI and this file, not stale conversation. Final commit CI status must be checked separately.
