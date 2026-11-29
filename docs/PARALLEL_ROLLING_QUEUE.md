@@ -501,3 +501,7 @@ PR #196 dev 9969c848f48b0c1be99a5c8c19bc032cf77a97f5、独立7CI（Python4598304
 R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回帰5/5。F022-01固定関節限定受入、#125 rev27 paused。#205カメラ行列修正を次優先、#206保留。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。新パネル実GUI未検証。
 
 #203独立CI: python 46086343396、windows 46086343339、blender 46086343335、chromium 46086343382、handoff 46086343364、kit 46086343336、skill 46086343358。候補と独立各4環境・各D7件、実ログの異なるrun ID確認。Dは2回の独立RNA/draw読取、単一の実操作戻り値共有。新規実GUIクリック/Windows GUI/任意モデル/自動採用/配布は未確認。v0.22限定1/3、F022-02/03未着手。ユーザー承認により [#205](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/issues/205) を次の優先修正候補（B担当、非対称独立oracle、3版、実GLB scene/part signature・framing、旧証拠互換性調査）。[#206](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/issues/206) は別途レビュー保留。rev27 paused、正式割当・独立CI前は開始不可。Notion同期は節目統合後。
+
+## 2026-11-29 JST — priority #205 allocation candidate
+
+#207 integrated dev 220817310229508d4c2dfefb6269ddd56a6cf6a3 independent seven CI passed; Notion milestone mirrored. See [GL #205 corrective allocation](R29_FIX205_START.md). Only B P1 after A rev28 active and independent gate, C/D wait; #206 and R30 deferred. Current rev27 paused.
