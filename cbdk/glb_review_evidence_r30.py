@@ -260,7 +260,7 @@ def reduce_navigation_evidence(record, *, run_id, fixture, mode, blender_version
                           "selection_mismatch","step_order_mismatch","initial_selection_mismatch",
                           "transition_discontinuity","source_digest_invalid","locality_or_view_changed",
                           "method_invalid","runtime_or_network_error","lifecycle_unverified","source_changed",
-                          "scene_changed","scene_digest_invalid","review_digest_mismatch","visual_invalid",
+                          "scene_changed","scene_digest_invalid","review_digest_mismatch","visual_invalid","parent_measurement_mismatch",
                           "evidence_mismatch"}:
             reason = "evidence_invalid"
         return _summary("rejected",reason)
