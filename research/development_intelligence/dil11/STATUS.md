@@ -9,4 +9,6 @@
 
 Phase 2b [actual source evidence scoping](FIELD_RESULTS.md): 14 authored claims on pinned actual public records, scoped 14/14 with 6 unknowns; forced-binary comparator 8/14. No independent raw-text extraction or agent behavior trial; old-session reports not verified. Previous exact-head ordinary CI 3/3 (46243290500, 46243290555, 46243290584).
 
+Phase 2c [raw job signal extraction](RAW_RESULTS.md): 8/8 stage matches, 4/4 unknown controls, 4 actual job-list reads. Prior head bed3174a ordinary CI 3/3. No behavioral evidence or automatic restart.
+
 Next: compare competent baseline on genuinely comparable tasks/contexts if available, and measure actual quality/cost. Stop if no benefit or necessary evidence unavailable. Reuse DIL-09/10, GL-owned inventory references; don't duplicate GL implementation or force new A work. Resume from live PR/HEAD/CI and this file, not stale conversation. Final commit CI status must be checked separately.
