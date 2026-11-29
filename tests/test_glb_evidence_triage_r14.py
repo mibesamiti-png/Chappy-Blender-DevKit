@@ -41,8 +41,9 @@ def authored_case(case):
         old_objects.append(obj("Missing", [5, 0, 0], [1, 1, .1]))
     elif case != "identical":
         raise ValueError("Unknown test fixture")
-    original_metadata = scene(old_objects)
-    candidate_metadata = scene(new_objects)
+    # Synthetic masks authored in this test, not historical renderer output.
+    original_metadata = scene(old_objects, corrected=True)
+    candidate_metadata = scene(new_objects, corrected=True)
     original_metadata["silhouettes"] = {"front.png": old_pixels}
     candidate_metadata["silhouettes"] = {"front.png": new_pixels}
     comparison = compare_scene_metadata(
