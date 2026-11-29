@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "plan_id": "CBDK-FUTURE-019-022",
-  "status": "ACTIVE_V021",
+  "status": "ACTIVE_V022",
   "active": true,
   "approved_on": "2026-11-07",
   "approval_basis": "User explicitly approved the future plan and transition policy; finish automatable v0.18 work and record remaining human blockers first.",
@@ -66,7 +66,7 @@
     },
     {
       "version": "0.22",
-      "status": "not_started",
+      "status": "active",
       "goal": "Integrated Blender UI and practical delivery",
       "candidates": [
         "Blender development panel and part/recipe/test visualization",
@@ -170,6 +170,14 @@
         "verified_dev_sha": "d2b64cc27ec3741c0dada504bbda60163c82ba18",
         "blender_run": 45784528324,
         "scope": "Fixed repository-authored fixture only. Four fixed independent source candidates from pinned original, sole two-token cross-part negative control; per-trial original/candidate/restored native RNA, generated/reimported mesh, source/GLB SHA and exact inverse; same-job seven R26 reference GLBs, R27 evidence preserved. Generated/imported dimension scores 0.8 baseline, 1.2/0/0.4/0; reject target regression and protected-part regression even at zero error, intermediate virtual best then target stop. Nine distinct A candidate/independent/push runs: 540 callback observations, 108 new stage GLBs, 63 R26 reference GLB observations, 36 restored trials, 36 B/D budget-history comparisons; specialist 9 native jobs separate. Prefix replay is not physical early stopping; no arbitrary source, general equivalence, optimum, automatic application/adoption, authenticity, license or native failure injection claim."
+      }
+    },
+    "0.22": {
+      "F022-01": {
+        "status": "scoped_milestone_accepted",
+        "verified_dev_sha": "a3a126f546728aa41dd209cfbed665cc3ceeb935",
+        "blender_run": 46086343335,
+        "scope": "F022-01 fixed rotary opt-in panel only. Two distinct RNA/draw reads share a single actual operation return. Controlled callbacks for start/interruption/failure, actual native iterator and operators, no GUI click or new-panel Undo proof. No arbitrary model, default registration, mesh commit, distribution, general approval or authenticity."
       }
     }
   },
@@ -536,5 +544,51 @@
     "verification_pr": 198,
     "scope": "Fixed opt-in rotary preview only; B read-only evidence projection, C Blender integrated view and delegation to existing actions, D independent lifecycle/evidence validation, A joins. No default registration, arbitrary recipe/provider, new geometry solver, source or mesh commit, distribution, Windows GUI claim.",
     "dispatch": "candidate only; rev25 paused; allocation merged + independent seven CI + rev26 active before specialist work"
+  },
+  "v022_r29_evidence": {
+    "date": "2026-11-29",
+    "verified_dev_sha": "a3a126f546728aa41dd209cfbed665cc3ceeb935",
+    "pr": 203,
+    "workflow_runs": {
+      "python": 46086343396,
+      "windows": 46086343339,
+      "blender": 46086343335,
+      "chromium": 46086343382,
+      "handoff": 46086343364,
+      "kit": 46086343336,
+      "skill": 46086343358
+    },
+    "candidate_head": "95bf3cbbd79268c3032a16a76c0620024a14cfed",
+    "candidate_blender": 46078755166,
+    "independent_native_jobs": [
+      140796691039,
+      140796691226,
+      140796691236,
+      140796691285
+    ],
+    "candidate_native_jobs": [
+      140772550625,
+      140772550879,
+      140772550945,
+      140772550954
+    ],
+    "specialist_prs": {
+      "B": 200,
+      "C": 201,
+      "D": 202
+    },
+    "candidate_and_independent_d_cases": 56,
+    "each_stage_d_cases": 28,
+    "each_stage_provider_observations": 72,
+    "each_stage_linux_gui_regression": 5,
+    "retries": 0,
+    "scope": "F022-01 fixed rotary opt-in panel only. Two distinct RNA/draw reads share a single actual operation return. Controlled callbacks for start/interruption/failure, actual native iterator and operators, no GUI click or new-panel Undo proof. No arbitrary model, default registration, mesh commit, distribution, general approval or authenticity.",
+    "dispatch": "rev27 paused; no R30; user-approved #205 priority defect after milestone, #206 deferred"
+  },
+  "priority_research_findings": {
+    "date": "2026-11-29",
+    "issue_205": "priority bounded defect fix; B owner candidate; independent oracle and three-version GLB regression; no historical blanket invalidation",
+    "issue_206": "deferred review; no private renderer integration",
+    "dispatch": "no new specialist assignment before official allocation and independent gates"
   }
 }
