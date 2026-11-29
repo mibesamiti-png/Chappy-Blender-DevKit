@@ -126,7 +126,9 @@ def _projected_extent(points, camera):
 def _position_camera(camera, center, points, radius, direction):
     camera.location = center + Vector(direction).normalized() * radius * 4.0
     _look_at(camera, center)
+    bpy.context.view_layer.update()
     camera.data.ortho_scale = _projected_extent(points, camera) * 1.18
+    bpy.context.view_layer.update()
 
 
 def _render_view(camera, center, points, radius, direction, output_path, resolution):
@@ -390,6 +392,7 @@ def main():
         "views": list(views),
         "silhouettes": scene_silhouettes,
         "silhouette_grid_size": SILHOUETTE_GRID_SIZE,
+        "silhouette_camera_revision": "view_layer_sync_v1",
         "object_thumbnails": thumbnails,
         "thumbnail_limit": MAX_OBJECT_THUMBNAILS,
         "thumbnail_truncated": truncated,

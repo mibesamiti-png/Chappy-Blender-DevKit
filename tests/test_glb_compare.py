@@ -48,11 +48,12 @@ def silhouette(cells, *, grid=8):
     }
 
 
-def scene(objects, *, name="model.glb"):
+def scene(objects, *, name="model.glb", corrected=False):
     mins = [min(o["world_bounds"]["min"][i] for o in objects) for i in range(3)]
     maxs = [max(o["world_bounds"]["max"][i] for o in objects) for i in range(3)]
     return {
-        "schema_version": 3,
+        "schema_version": 4 if corrected else 3,
+        **({"silhouette_camera_revision": "view_layer_sync_v1"} if corrected else {}),
         "kind": "cbdk_glb_blender_scene_metadata",
         "source_name": name,
         "object_count": len(objects),
@@ -120,8 +121,8 @@ class GLBCompareTests(unittest.TestCase):
 
 
     def test_scene_silhouette_detects_same_bounds_different_outline(self):
-        ref = scene([obj("Body", [0, 0, 0], [2, 2, 2])])
-        cand = scene([obj("Body", [0, 0, 0], [2, 2, 2])])
+        ref = scene([obj("Body", [0, 0, 0], [2, 2, 2])], corrected=True)
+        cand = scene([obj("Body", [0, 0, 0], [2, 2, 2])], corrected=True)
         ref["silhouettes"] = {"front.png": silhouette([0, 1, 8, 9])}
         cand["silhouettes"] = {"front.png": silhouette([0, 1, 2, 8, 9, 10])}
         result = compare_scene_metadata(ref, cand, silhouette_iou_min=0.8)
@@ -134,7 +135,7 @@ class GLBCompareTests(unittest.TestCase):
         ref_obj["silhouettes"] = {"iso.png": silhouette([0, 1, 8, 9])}
         cand_obj["silhouettes"] = {"iso.png": silhouette([0, 1, 2, 8, 9, 10])}
         result = compare_scene_metadata(
-            scene([ref_obj]), scene([cand_obj]), silhouette_iou_min=0.8
+            scene([ref_obj], corrected=True), scene([cand_obj], corrected=True), silhouette_iou_min=0.8
         )
         self.assertFalse(result["passed"])
         diff = next(x for x in result["differences"] if x["code"] == "object_silhouette")
@@ -147,7 +148,7 @@ class GLBCompareTests(unittest.TestCase):
         sig = silhouette([0, 1, 8, 9])
         ref_obj["silhouettes"] = {"front.png": sig}
         cand_obj["silhouettes"] = {"front.png": sig}
-        ref = scene([ref_obj]); cand = scene([cand_obj])
+        ref = scene([ref_obj], corrected=True); cand = scene([cand_obj], corrected=True)
         ref["silhouettes"] = {"front.png": sig}
         cand["silhouettes"] = {"front.png": sig}
         result = compare_scene_metadata(ref, cand)
@@ -155,8 +156,8 @@ class GLBCompareTests(unittest.TestCase):
         self.assertEqual(result["summary"]["scene_silhouette_iou"]["front.png"], 1.0)
 
     def test_rejects_malformed_silhouette_hex_length(self):
-        ref = scene([obj("A", [0, 0, 0], [1, 1, 1])])
-        cand = scene([obj("A", [0, 0, 0], [1, 1, 1])])
+        ref = scene([obj("A", [0, 0, 0], [1, 1, 1])], corrected=True)
+        cand = scene([obj("A", [0, 0, 0], [1, 1, 1])], corrected=True)
         ref["silhouettes"] = {
             "front.png": {"available": True, "grid_size": 8, "bits_hex": "00", "filled_cells": 0}
         }
@@ -175,6 +176,73 @@ class GLBCompareTests(unittest.TestCase):
             self.assertTrue(out.is_file())
             self.assertTrue(json.loads(out.read_text())["passed"])
 
+
+
+    def test_fix205_legacy_bounds_only_is_not_silhouette_evidence(self):
+        a = scene([obj("A", [0,0,0], [1,2,3])])
+        result = compare_scene_metadata(a,a,profile="strict")
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["summary"]["scene_silhouette_iou"], {})
+        self.assertFalse(result["evidence"]["scene_silhouettes_compared"])
+        self.assertFalse(result["evidence"]["object_silhouettes_available"])
+        self.assertIsNone(result["evidence"]["silhouette_camera_revision"])
+        self.assertNotIn("silhouette_iou",result["matches"][0])
+
+    def test_fix205_reject_legacy_and_mixed_scene_or_part_masks(self):
+        for part in (False,True):
+            for left_mark,right_mark in ((False,False),(False,True),(True,False)):
+                with self.subTest(part=part,left=left_mark,right=right_mark):
+                    a=scene([obj("A",[0,0,0],[1,2,3])],corrected=left_mark)
+                    b=scene([obj("A",[0,0,0],[1,2,3])],corrected=right_mark)
+                    for data in (a,b):
+                        target=data["objects"][0] if part else data
+                        target["silhouettes"]={"front.png":silhouette([0,1,8,9])}
+                    with self.assertRaisesRegex(SceneComparisonError,"provenance"):
+                        compare_scene_metadata(a,b)
+
+    def test_fix205_unknown_revision_and_one_sided_masks_fail_closed(self):
+        for value in (None,True,4,"","view_layer_sync_v2",[],{}):
+            a=scene([obj("A",[0,0,0],[1,2,3])],corrected=True)
+            b=scene([obj("A",[0,0,0],[1,2,3])],corrected=True)
+            a["silhouette_camera_revision"]=value
+            with self.assertRaisesRegex(SceneComparisonError,"unknown silhouette camera revision"):
+                compare_scene_metadata(a,b)
+        a=scene([obj("A",[0,0,0],[1,2,3])],corrected=True)
+        b=scene([obj("A",[0,0,0],[1,2,3])])
+        a["silhouettes"]={"front.png":silhouette([0,1])}
+        for left,right in ((a,b),(b,a)):
+            with self.assertRaisesRegex(SceneComparisonError,"provenance"):
+                compare_scene_metadata(left,right)
+
+    def test_fix205_corrected_provenance_and_no_false_unavailable_score(self):
+        a=scene([obj("A",[0,0,0],[1,2,3])],corrected=True)
+        a["silhouettes"]={"front.png":silhouette([0,1])}
+        a["objects"][0]["silhouettes"]={"iso.png":silhouette([0,1,8])}
+        result=compare_scene_metadata(a,a)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["evidence"]["silhouette_camera_revision"],"view_layer_sync_v1")
+        self.assertEqual(result["summary"]["scene_silhouette_iou"],{"front.png":1.0})
+        self.assertEqual(result["matches"][0]["silhouette_iou"],{"iso.png":1.0})
+        a["silhouettes"]={"front.png":{"available":False,"reason":"triangle_limit"}}
+        a["objects"][0]["silhouettes"]={"iso.png":None}
+        result=compare_scene_metadata(a,a)
+        self.assertEqual(result["summary"]["scene_silhouette_iou"],{})
+        self.assertFalse(result["evidence"]["scene_silhouettes_compared"])
+        self.assertNotIn("silhouette_iou",result["matches"][0])
+
+    def test_fix205_failed_file_compare_does_not_replace_historical_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            a=scene([obj("A",[0,0,0],[1,2,3])])
+            a["silhouettes"]={"front.png":silhouette([0,1])}
+            ref=root/"ref.json";cand=root/"cand.json";out=root/"compare.json"
+            raw=json.dumps(a).encode()
+            ref.write_bytes(raw);cand.write_bytes(raw);out.write_bytes(b"historical")
+            with self.assertRaisesRegex(SceneComparisonError,"provenance"):
+                write_scene_comparison(ref,cand,out)
+            self.assertEqual(ref.read_bytes(),raw)
+            self.assertEqual(cand.read_bytes(),raw)
+            self.assertEqual(out.read_bytes(),b"historical")
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,7 @@ from typing import Any
 
 MAX_METADATA_BYTES = 8 * 1024 * 1024
 PROFILES = {"shape", "strict"}
+SILHOUETTE_CAMERA_REVISION = "view_layer_sync_v1"
 
 
 class SceneComparisonError(ValueError):
@@ -276,6 +277,29 @@ def compare_scene_metadata(
     ref_silhouettes = _silhouette_map(reference.get("silhouettes"), "reference.silhouettes")
     cand_silhouettes = _silhouette_map(candidate.get("silhouettes"), "candidate.silhouettes")
 
+    # No old or unknown camera fingerprints can produce trusted silhouette
+    # scores, even when both inputs contain identical legacy bytes. Empty
+    # maps remain valid for pre-silhouette bounds/topology-only evidence.
+    revision_key = "silhouette_camera_revision"
+    for label, data in (("reference", reference), ("candidate", candidate)):
+        if revision_key in data and (
+            type(data[revision_key]) is not str
+            or data[revision_key] != SILHOUETTE_CAMERA_REVISION
+        ):
+            raise SceneComparisonError(
+                f"{label}: unknown silhouette camera revision; regenerate metadata"
+            )
+    has_silhouettes = bool(ref_silhouettes or cand_silhouettes) or any(
+        row["silhouettes"] for row in ref_objects + cand_objects
+    )
+    if has_silhouettes and (
+        reference.get(revision_key) != SILHOUETTE_CAMERA_REVISION
+        or candidate.get(revision_key) != SILHOUETTE_CAMERA_REVISION
+    ):
+        raise SceneComparisonError(
+            "Silhouette camera provenance missing or mixed; regenerate both GLB previews"
+        )
+
     diagonal = max(_norm(ref_scene["size"]), 1e-9)
     differences = []
 
@@ -442,6 +466,7 @@ def compare_scene_metadata(
             "uses_world_bounds": all(not x["legacy_bounds_fallback"] for x in ref_objects + cand_objects),
             "topology_is_shape_requirement": profile == "strict",
             "scene_silhouettes_compared": bool(scene_silhouette_scores),
+            "silhouette_camera_revision": SILHOUETTE_CAMERA_REVISION if has_silhouettes else None,
             "object_silhouettes_available": any(bool(x["silhouettes"]) for x in ref_objects + cand_objects),
         },
     }
