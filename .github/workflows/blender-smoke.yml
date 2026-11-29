@@ -1100,6 +1100,15 @@ jobs:
             2>&1 | tee reports/ci/glb_review_panel_r30_stub.log
           grep -F 'CBDK_R30_GLB_REVIEW_PANEL_STUB_PASS' reports/ci/glb_review_panel_r30_stub.log
 
+      - name: R30 actual fixed-run GLB review panel connection
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/glb_review_actual_r30_smoke.py "$BLENDER_PATH" \
+            2>&1 | tee reports/ci/glb_review_actual_r30.log
+          grep -F 'CBDK_R30_ACTUAL_PANEL_PASS shifted' reports/ci/glb_review_actual_r30.log
+          grep -F 'CBDK_R30_ACTUAL_PANEL_PASS control' reports/ci/glb_review_actual_r30.log
+
       - name: FIX205 independent camera silhouette and actual GLB regression
         shell: bash
         run: |
