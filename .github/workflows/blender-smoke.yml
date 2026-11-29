@@ -90,6 +90,8 @@ on:
       - 'tests/test_glb_part_hints.py'
       - 'tests/test_glb_surface_pipeline.py'
       - 'cbdk/glb_compare.py'
+      - 'cbdk/glb_review_navigation_r30.py'
+      - 'tests/test_glb_review_navigation_r30.py'
       - 'tests/test_glb_diagnose.py'
       - 'cbdk/glb_diagnose.py'
       - 'cbdk/glb_repair_plan.py'
@@ -1087,6 +1089,16 @@ jobs:
         run: |
           python scripts/verify_glb021_experiment_link.py \
             --run reports/ci/glb022_adaptive --failed-run reports/ci/glb022_controlled_failure
+
+      - name: R30 fixed GLB review panel native stub contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p reports/ci
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 \
+            --python scripts/blender_glb_review_panel_r30_smoke.py -- reports/ci/glb_review_panel_r30_stub.json \
+            2>&1 | tee reports/ci/glb_review_panel_r30_stub.log
+          grep -F 'CBDK_R30_GLB_REVIEW_PANEL_STUB_PASS' reports/ci/glb_review_panel_r30_stub.log
 
       - name: FIX205 independent camera silhouette and actual GLB regression
         shell: bash
