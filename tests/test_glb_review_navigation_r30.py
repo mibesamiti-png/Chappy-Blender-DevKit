@@ -36,10 +36,10 @@ def set_counts(visual,side,index,high):
 
 
 class R30ReviewNavigationTests(unittest.TestCase):
-    def project(self, visual, **overrides):
-        args=dict(visual=visual,focus=build_debug_focus(visual),
-                  viewer_parts=copy.deepcopy(visual["parts"]),
-                  current_run_matches=True,current_run_digest=aggregate_review_digest(visual))
+    def project(self, base_visual, **overrides):
+        args=dict(visual=base_visual,focus=build_debug_focus(base_visual),
+                  viewer_parts=copy.deepcopy(base_visual["parts"]),
+                  current_run_matches=True,current_run_digest=aggregate_review_digest(base_visual))
         args.update(overrides)
         return project_review_navigation(**args)
 
