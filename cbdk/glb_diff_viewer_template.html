@@ -13,7 +13,7 @@
     header { justify-content: space-between; margin-bottom: 16px; }
     h1 { font-size: 21px; margin: 0; } h2 { font-size: 16px; margin: 0; }
     .muted { color: #9faec2; font-size: 13px; }
-    .note { margin: 16px 0; padding: 12px 14px; border: 1px solid #334158; border-radius: 9px; font-size: 13px; line-height: 1.55; color: #cad4e2; }
+    .note, .nav-note { margin: 16px 0; padding: 12px 14px; border: 1px solid #334158; border-radius: 9px; font-size: 13px; line-height: 1.55; color: #cad4e2; }
     .layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .panel { border: 1px solid #354258; border-radius: 12px; background: #131e2e; min-width: 0; overflow: hidden; }
     .panelhead { justify-content: space-between; padding: 12px; }
@@ -56,7 +56,7 @@
       <div class="panelhead muted" id="count-candidate"></div>
     </section>
   </div>
-  <section id="nav-panel" class="note" aria-label="観測された差分への移動" hidden>
+  <section id="nav-panel" class="nav-note" aria-label="観測された差分への移動" hidden>
     <div class="bar">
       <button id="nav-prev" type="button" disabled>前の差分</button>
       <span id="nav-position">0 / 0</span>
