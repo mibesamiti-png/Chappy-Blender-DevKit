@@ -56,6 +56,15 @@
       <div class="panelhead muted" id="count-candidate"></div>
     </section>
   </div>
+  <section id="nav-panel" class="note" aria-label="観測された差分への移動" hidden>
+    <div class="bar">
+      <button id="nav-prev" type="button" disabled>前の差分</button>
+      <span id="nav-position">0 / 0</span>
+      <button id="nav-next" type="button" disabled>次の差分</button>
+      <span id="nav-status" data-state="unavailable" role="status">差分情報を確認できません</span>
+    </div>
+    <p class="muted">観測された部品のみを表示します。対応部品は自動選択せず、完全一致・原因の証明ではありません。</p>
+  </section>
   <div class="legend">
     <span class="item"><span class="swatch" style="background:#969ba2"></span>灰：サンプル誤差が1%未満</span>
     <span class="item"><span class="swatch" style="background:#f0b423"></span>黄：1%以上5%未満</span>
@@ -282,6 +291,63 @@
       camera.dy = 0;
       redraw();
     });
+    // R30 opt-in navigation reuses the existing side-specific selectors.
+    // No new rendering, ranking, matching or camera control.
+    if (Object.hasOwn(data, "navigation")) {
+      const panel = document.getElementById("nav-panel");
+      const prev = document.getElementById("nav-prev");
+      const next = document.getElementById("nav-next");
+      const position = document.getElementById("nav-position");
+      const status = document.getElementById("nav-status");
+      const nav = data.navigation;
+      panel.hidden = false;
+      const seen = new Set();
+      const valid = nav && typeof nav === "object" &&
+        /^[0-9a-f]{64}$/.test(nav.baseline_review_sha256 || "") &&
+        Array.isArray(nav.rows) && nav.rows.length <= 128 &&
+        nav.rows.every(row => {
+          if (!row || !sides.includes(row.side) ||
+              typeof row.part_id !== "string" ||
+              !/^part_[0-9]{3}$/.test(row.part_id) ||
+              row.baseline_review_sha256 !== nav.baseline_review_sha256) return false;
+          const id = Number(row.part_id.slice(5));
+          const part = data[row.side].parts[id - 1];
+          const key = row.side + ":" + row.part_id;
+          if (!part || part.part_id !== row.part_id || seen.has(key) ||
+              !["triangle_count", "medium", "high"].every(k => part[k] === row[k]) ||
+              boundary[row.side][id - 1]?.boundary_edges !== row.boundary_edges) return false;
+          seen.add(key);
+          return true;
+        });
+      if (valid) {
+        const rows = nav.rows;
+        let cursor = -1;
+        function refreshNavigation() {
+          position.textContent = (cursor + 1) + " / " + rows.length;
+          prev.disabled = cursor <= 0;
+          next.disabled = cursor >= rows.length - 1;
+          status.dataset.state = rows.length ? "ready" : "empty";
+          const row = rows[cursor];
+          status.textContent = row
+            ? (row.side === "reference" ? "参照モデル " : "生成モデル ") +
+              row.part_id + "（赤" + row.high + " 黄" + row.medium + "）"
+            : rows.length ? "差分を選択してください" : "観測された差分なし（完全一致の証明ではない）";
+        }
+        function moveNavigation(delta) {
+          const target = cursor + delta;
+          if (target < 0 || target >= rows.length) return;
+          cursor = target;
+          const row = rows[cursor];
+          selectors[row.side].value = String(Number(row.part_id.slice(5)));
+          if (row.side === "reference") updateMatchHint();
+          drawOne(row.side);
+          refreshNavigation();
+        }
+        prev.addEventListener("click", () => moveNavigation(-1));
+        next.addEventListener("click", () => moveNavigation(1));
+        refreshNavigation();
+      }
+    }
     window.addEventListener("resize", redraw);
     updateMatchHint();
     document.getElementById("status").textContent =
