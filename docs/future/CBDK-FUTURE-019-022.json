@@ -178,6 +178,12 @@
         "verified_dev_sha": "a3a126f546728aa41dd209cfbed665cc3ceeb935",
         "blender_run": 46086343335,
         "scope": "F022-01 fixed rotary opt-in panel only. Two distinct RNA/draw reads share a single actual operation return. Controlled callbacks for start/interruption/failure, actual native iterator and operators, no GUI click or new-panel Undo proof. No arbitrary model, default registration, mesh commit, distribution, general approval or authenticity."
+      },
+      "F022-02": {
+        "status": "scoped_milestone_accepted",
+        "verified_dev_sha": "95117011924588a7b57758a4d26d7564859539bd",
+        "blender_run": 46274781472,
+        "scope": "Fixed authored shifted/control GLBs only; existing GLB-020 viewer and debug focus, B projection, C native draw/direct callbacks plus explicit SELECT, D independent evidence. Independent dev 6 native cases, 3 synthetic Chromium cases, 2 actual GLB-derived Chromium cases on 4.4.3 sharing native run ID/digest. No automatic peer selection, repair, approval, mesh commit, private upload, general equivalence, real Blender GUI or Undo, distribution. Caps unchanged."
       }
     }
   },
@@ -590,5 +596,47 @@
     "issue_205": "priority bounded defect fix; B owner candidate; independent oracle and three-version GLB regression; no historical blanket invalidation",
     "issue_206": "deferred review; no private renderer integration",
     "dispatch": "no new specialist assignment before official allocation and independent gates"
+  },
+  "v022_r30_evidence": {
+    "date": "2026-11-30",
+    "verified_dev_sha": "95117011924588a7b57758a4d26d7564859539bd",
+    "pr": 215,
+    "workflow_runs": {
+      "python": 46274781457,
+      "windows": 46274781445,
+      "blender": 46274781472,
+      "chromium": 46274781556,
+      "handoff": 46274781489,
+      "kit": 46274781504,
+      "skill": 46274781487
+    },
+    "additional_push_blender": 46274776931,
+    "candidate_head": "d68d4b2f081fc1e19c93e77734fc551822a61463",
+    "candidate_workflow_runs": {
+      "python": 46273688220,
+      "windows": 46273688144,
+      "blender": 46273688181,
+      "chromium": 46273688216,
+      "handoff": 46273688197
+    },
+    "specialist_prs": {
+      "B": 212,
+      "C": 213,
+      "D": 214
+    },
+    "final_required_workflows": 27,
+    "independent_native_jobs": [
+      141383463272,
+      141383463228,
+      141383463202,
+      141383463072
+    ],
+    "independent_native_cases": 6,
+    "independent_synthetic_chromium_cases": 3,
+    "independent_native_glb_chromium_cases": 2,
+    "independent_chromium_job": 141383462932,
+    "scope": "Fixed authored shifted/control GLBs only; existing GLB-020 viewer and debug focus, B projection, C native draw/direct callbacks plus explicit SELECT, D independent evidence. Independent dev 6 native cases, 3 synthetic Chromium cases, 2 actual GLB-derived Chromium cases on 4.4.3 sharing native run ID/digest. No automatic peer selection, repair, approval, mesh commit, private upload, general equivalence, real Blender GUI or Undo, distribution. Caps unchanged.",
+    "dispatch": "rev32 integration support; pause after milestone; F022-03 unassigned",
+    "notion": "pending milestone candidate and independent dev CI"
   }
 }

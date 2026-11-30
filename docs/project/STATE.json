@@ -2,12 +2,12 @@
   "schema_version": 1,
   "project": "Chappy Blender DevKit (CBDK)",
   "repository": "mibesamiti-png/Chappy-Blender-DevKit",
-  "updated_on": "2026-11-29",
+  "updated_on": "2026-11-30",
   "release": {
     "current": "0.17.0",
     "stage": "public_repository_v0.18_development",
     "next_planned": "0.18.0",
-    "milestone": "R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回帰5/5。F022-01固定関節限定受入、#125 rev27 paused。#205カメラ行列修正を次優先、#206保留。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。新パネル実GUI未検証。"
+    "milestone": "R30 #215 dev 951170119245、独立7CI＋push成功。F022-02固定GLB差分移動限定受入、v0.22限定2/3。Blender3版D 6/6、Chromium合成3/3・実GLB2/2。#125 rev32統合補助から停止予定、F022-03未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/任意モデル未検証。 DIL運用方針はdocs/PARALLEL_DEVELOPMENT.md参照（CI変更なし、並列化は保留）。"
   },
   "mission": "自作Blenderアドオンの安全な静的棚卸し、再利用部品の台帳化、レシピからのプレビュー生成とBlender実機CI",
   "entry_points": [
