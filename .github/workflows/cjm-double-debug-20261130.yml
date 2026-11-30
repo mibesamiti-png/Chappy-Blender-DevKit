@@ -84,7 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           "$BLENDER_PATH" --version | head -n 3
-      - name: R8 generate R7-style direct lofts and native cut witnesses
+      - name: R10 generate bearing-arm fixture and direct loft
         shell: bash
         run: |
           set -euo pipefail
@@ -135,37 +135,69 @@ jobs:
                       fs.append(f if up else f[::-1])
               return vs,fs
           from shapely import contains_xy
-          data=[]
-          for name,(pairs,tb) in CASES.items():
-              travel=max(math.hypot(b[i]-a[i],b[j]-a[j]) for a,b in pairs for i in (0,2) for j in (1,3))
-              # Reference: 32 slices, dense sampled poses, independent of tool loft.
-              # Receiver extends past both axial caps to avoid artificial coplanar caps.
-              # It remains connected outside tool region; check topology after cut.
-              target=box(*tb)
-              xy=np.stack(np.meshgrid(np.linspace(tb[0],tb[2],58)[1:-1],np.linspace(tb[1],tb[3],58)[1:-1]),-1).reshape(-1,2)
-              witnesses=[];ref_vol=0
-              for i in range(32):
-                  z=(i+.5)/32;ref=sweep([section(p,z) for p in pairs],.5).intersection(target)
-                  ref_vol+=ref.area/32
-                  inside=contains_xy(ref,xy[:,0],xy[:,1])
-                  # Keep witnesses away from exact reference boundary. Finite sample, not certification.
-                  interior=contains_xy(ref.buffer(-.0001),xy[:,0],xy[:,1])
-                  exterior=~contains_xy(ref.buffer(.0001),xy[:,0],xy[:,1])
-                  for j in np.where(interior|exterior)[0]:
-                      witnesses.append([float(xy[j,0]),float(xy[j,1]),z,int(inside[j])])
-              shapes=[sweep([section(p,k/8) for p in pairs],5,True) for k in range(9)]
-              for mode in ('aligned','aligned_buffer'):
-                  pad=travel/16 if mode.endswith('buffer') else 0
-                  rs=[ring(g.buffer(pad,quad_segs=16) if pad else g) for g in shapes]
-                  for k in range(1,9):
-                      shift=min(range(256),key=lambda j:float(np.sum((rs[k-1]-np.roll(rs[k],j,axis=0))**2)))
-                      rs[k]=np.roll(rs[k],shift,axis=0)
-                  vs,fs=loft(rs)
-                  data.append(dict(case=name,mode=mode,bounds=tb,vertices=vs,faces=fs,witnesses=witnesses,reference_volume=ref_vol))
+          from shapely.geometry import Point,LineString
+          def extrusion(g,z0,z1):
+              g=orient(g,sign=1)
+              vs=[];fs=[];ids={}
+              def vid(p,z):
+                  q=(float(p[0]),float(p[1]),z)
+                  if q not in ids:ids[q]=len(vs);vs.append(q)
+                  return ids[q]
+              for r in [g.exterior,*g.interiors]:
+                  q=list(r.coords)
+                  for a,b in zip(q,q[1:]):
+                      A,B,C,D=vid(a,z0),vid(b,z0),vid(b,z1),vid(a,z1)
+                      fs.extend([(A,B,C),(A,C,D)])
+              for t in constrained_delaunay_triangles(g).geoms:
+                  ps=list(orient(t,sign=1).exterior.coords)[:3]
+                  fs.append([vid(p,z0) for p in ps[::-1]])
+                  fs.append([vid(p,z1) for p in ps])
+              return dict(vertices=vs,faces=fs)
+          # Bearing and swing share the Z axis. The receiver's distal arm is
+          # in the tip's sweep; the bore and collar at the pivot are not.
+          pairs,tb=CASES['skew_tip']
+          collar=Point(0,0).buffer(1.2,quad_segs=32)
+          bore=Point(0,0).buffer(.65,quad_segs=32)
+          target=unary_union([collar,LineString([(0,0),(3.8,3.8)]).buffer(.85,cap_style=2),box(*tb)]).difference(bore)
+          assert target.geom_type=='Polygon' and len(target.interiors)==1
+          original=extrusion(target,-.1,1.1)
+          shapes=[sweep([section(p,k/8) for p in pairs],5,True) for k in range(9)]
+          rs=[ring(g) for g in shapes]
+          for k in range(1,9):
+              shift=min(range(256),key=lambda j:float(np.sum((rs[k-1]-np.roll(rs[k],j,axis=0))**2)))
+              rs[k]=np.roll(rs[k],shift,axis=0)
+          vs,fs=loft(rs)
+          # Preserve the actual bore and collar. Additional conflicting
+          # distal keep-out is a deliberate negative control, not a bearing.
+          safe=collar.difference(bore)
+          conflict=Point(3.35,3.35).buffer(.18,quad_segs=16)
+          assert target.contains(conflict)
+          lo,bo,hi,to=target.bounds
+          xy=np.stack(np.meshgrid(np.linspace(lo,hi,88)[1:-1],np.linspace(bo,to,88)[1:-1]),-1).reshape(-1,2)
+          xy=xy[contains_xy(target.buffer(-.0001),xy[:,0],xy[:,1])]
+          witnesses=[];guard=[];holes=[];ref_vol=0
+          for i in range(32):
+              z=(i+.5)/32
+              ref=sweep([section(p,z) for p in pairs],.5).intersection(target)
+              ref_vol+=ref.area/32
+              inside=contains_xy(ref,xy[:,0],xy[:,1])
+              interior=contains_xy(ref.buffer(-.0001),xy[:,0],xy[:,1])
+              exterior=~contains_xy(ref.buffer(.0001),xy[:,0],xy[:,1])
+              for j in np.where(interior|exterior)[0]:
+                  witnesses.append([float(xy[j,0]),float(xy[j,1]),z,int(inside[j])])
+              for r in (.75,.9,1.08):
+                  for a in np.linspace(0,2*np.pi,32,endpoint=False):
+                      guard.append([float(r*np.cos(a)),float(r*np.sin(a)),z])
+              for r in (.0,.3,.55):
+                  for a in np.linspace(0,2*np.pi,8,endpoint=False):
+                      holes.append([float(r*np.cos(a)),float(r*np.sin(a)),z])
+          # Interior samples in deliberately conflicting distal region.
+          distal=[[3.35+dx,3.35+dy,z] for dx in (-.08,0,.08) for dy in (-.08,0,.08) for z in (.211,.511,.811)]
+          data=[dict(case='bearing_arm',mode=mode,bounds=tb,vertices=vs,faces=fs,original=original,witnesses=witnesses,reference_volume=ref_vol,guard=guard+(distal if mode=='conflict_guard' else []),holes=holes) for mode in ('safe_guard','conflict_guard')]
           Path('cjm-double-evidence/r8_inputs.json').write_text(json.dumps(data,separators=(',',':')))
           PY
           "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r8_generate.py"
-      - name: R9 native single cut and export triangulated evidence
+      - name: R10 native single cut on bearing arm
         shell: bash
         run: |
           set -euo pipefail
@@ -213,7 +245,7 @@ jobs:
               row=dict(case=case['case'],mode=case['mode'],outcome='rejected',stage='construct')
               t=time.monotonic()
               try:
-                  original=cube(case['bounds']);before=digest(original);initial=quality(original)['volume']
+                  original=make('bearing_receiver',case['original']['vertices'],case['original']['faces']);before=digest(original);initial=quality(original)['volume']
                   target=original.copy();target.data=original.data.copy();bpy.context.collection.objects.link(target)
                   tool=make('R7_direct_loft',case['vertices'],case['faces']);row['tool']=quality(tool)
                   row['stage']='cut'
@@ -227,13 +259,13 @@ jobs:
                   Path('cjm-double-evidence/'+key+'_native_meshes.json').write_text(json.dumps(dict(tool=snapshot(tool),receiver=snapshot(target),original=snapshot(original)),separators=(',',':')))
                   row['outcome']='exported_for_independent_verification'
               except Exception:row['diagnostic']=traceback.format_exc()
-              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R9_EXPORT',json.dumps(row),flush=True)
-          Path('cjm-double-evidence/r9_native_export.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='six R7-style direct loft tools; artificial fixed axis, extended prism receiver, no bearing, zero clearance; finite sample not exact proof',results=rows),indent=2))
-          assert len(rows)==6
+              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R10_EXPORT',json.dumps(row),flush=True)
+          Path('cjm-double-evidence/r10_native_export.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='two artificial bearing-arm guard cases; fixed Z, zero clearance, finite samples',results=rows),indent=2))
+          assert len(rows)==2
           PY
-          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r9_native_export.log
-          test -s cjm-double-evidence/r9_native_export.json
-      - name: R9 independent native mesh verification
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r10_native_export.log
+          test -s cjm-double-evidence/r10_native_export.json
+      - name: R10 independent bore and bearing guard verification
         shell: bash
         run: |
           set -euo pipefail
@@ -286,13 +318,12 @@ jobs:
               v=vtk_inside(mesh,points);s,a=slice_inside(mesh,points)
               return v,s,a
           inputs=json.loads((D/'r8_inputs.json').read_text())
-          exports=json.loads((D/'r9_native_export.json').read_text())['results']
-          # Analytic positive and negative controls on the exported, uncut box.
+          exports=json.loads((D/'r10_native_export.json').read_text())['results']
+          # Known analytic occupancy on the actual bore, collar and exterior.
           first=inputs[0];key=first['case']+'_'+first['mode']
           m=json.loads((D/(key+'_native_meshes.json')).read_text())['original']
-          x,y,X,Y=first['bounds']
-          control=np.array([[(x+X)/2,(y+Y)/2,.43],[x-1,y+.1,.43],[X+1,Y-.1,.43],[x+.1,y+.1,1.4],[x+.1,y+.1,-.4]])
-          expected=np.array([True,False,False,False,False])
+          control=np.array([[0,0,.43],[.3,.1,.43],[.9,0,.43],[-.9,0,.43],[-2,0,.43],[.9,0,1.4]])
+          expected=np.array([False,False,True,True,False,False])
           v,s,a=classify(m,control)
           assert np.array_equal(v,expected) and np.array_equal(s,expected) and not a.any()
           rows=[]
@@ -310,15 +341,29 @@ jobs:
               certain=~unresolved
               # Original box includes every reference witness. If no cut is made, all reference-inside witnesses remain.
               row.update(points=len(p),tool_disagreement=int((tv!=ts).sum()),receiver_disagreement=int((rv!=rs).sum()),boundary_unresolved=int((ta|ra|oa).sum()),unresolved=int(unresolved.sum()),uncut_receiver_inside=int((ov&os&~oa).sum()),uncut_negative_control_misses=int((ref&ov&os&~oa).sum()),reference_inside=int(ref.sum()),cut_tool_disagreements=int((certain&(tv==rv)).sum()),missed=int((certain&ref&rv).sum()),excess=int((certain&~ref&~rv).sum()),removed=e['removed'],reference_volume=e['reference_volume'],source_unchanged=e['source_unchanged'])
-              if (row['unresolved']==0 and row['uncut_receiver_inside']==len(p) and row['uncut_negative_control_misses']==row['reference_inside']>0 and row['cut_tool_disagreements']==row['missed']==0 and e['removed']>0 and e['source_unchanged']):
-                  row['outcome']='accepted_sampled'
+              g=np.asarray(case['guard'],float);h=np.asarray(case['holes'],float)
+              gv,gs,ga=classify(meshes['receiver'],g)
+              ovg,osg,oag=classify(meshes['original'],g)
+              hv,hs,ha=classify(meshes['receiver'],h)
+              ohv,ohs,oha=classify(meshes['original'],h)
+              gu=ga|oag|(gv!=gs)|(ovg!=osg);hu=ha|oha|(hv!=hs)|(ohv!=ohs)
+              # Check original collar/bore vertices retained exactly up to
+              # native float representation, independently of sampled occupancy.
+              origv=np.asarray(meshes['original']['vertices']);afterv=np.asarray(meshes['receiver']['vertices'])
+              protected=origv[np.linalg.norm(origv[:,:2],axis=1)<=1.200001]
+              lost=sum(not np.any(np.linalg.norm(afterv-v,axis=1)<1e-6) for v in protected)
+              row.update(guard_points=len(g),guard_unresolved=int(gu.sum()),guard_original_missing=int((~ovg&~gu).sum()),guard_removed=int((~gv&~gu).sum()),hole_points=len(h),hole_unresolved=int(hu.sum()),hole_original_filled=int((ohv&~hu).sum()),hole_filled=int((hv&~hu).sum()),protected_vertices=len(protected),protected_vertices_lost=int(lost))
+              cut_ok=(row['unresolved']==0 and row['uncut_receiver_inside']==len(p) and row['uncut_negative_control_misses']==row['reference_inside']>0 and row['cut_tool_disagreements']==row['missed']==0 and e['removed']>0 and e['source_unchanged'])
+              guard_ok=all(row[k]==0 for k in ('guard_unresolved','guard_original_missing','guard_removed','hole_unresolved','hole_original_filled','hole_filled','protected_vertices_lost'))
+              if cut_ok and guard_ok and case['mode']=='safe_guard':row['outcome']='accepted_sampled'
+              elif cut_ok and case['mode']=='conflict_guard' and row['guard_removed']>0 and row['guard_unresolved']==0 and row['guard_original_missing']==0:row['outcome']='expected_guard_rejection'
               else:row['outcome']='measured_not_accepted'
-              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R9_REPORT',json.dumps(row),flush=True)
-          (D/'r9_independent_verification.json').write_text(json.dumps(dict(scope='VTK plus independent horizontal triangle section parity; sampled reference, no continuous clearance certification',vtk=vtk.vtkVersion.GetVTKVersion(),analytic_control_passed=5,rows=rows),indent=2))
-          assert len(rows)==6
+              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R10_REPORT',json.dumps(row),flush=True)
+          (D/'r10_bearing_verification.json').write_text(json.dumps(dict(scope='VTK plus independent horizontal triangle section parity; sampled reference, no continuous clearance certification',vtk=vtk.vtkVersion.GetVTKVersion(),analytic_control_passed=6,rows=rows),indent=2))
+          assert len(rows)==2
           PY
-          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r9_verify.py" | tee cjm-double-evidence/r9_independent_verification.log
-          test -s cjm-double-evidence/r9_independent_verification.json
+          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r9_verify.py" | tee cjm-double-evidence/r10_bearing_verification.log
+          test -s cjm-double-evidence/r10_bearing_verification.json
       - name: Preserve diagnostics even on failure
         if: always()
         uses: actions/upload-artifact@v4
