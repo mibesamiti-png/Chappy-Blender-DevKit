@@ -61,3 +61,5 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Phase 2a checkpoint
 [Profile](PROFILE.md), [observations](PROFILE_OBSERVED.json). Local Blender/bpy unavailable, no optimized native execution. Prior exact-head ordinary CI 3/3. No mandatory gates changed.
+## Phase 2b checkpoint
+[Native experiment boundary](PHASE2B.md): pinned source audit identified 27 nominal child launches (54 import attempts) in R20/R21, 16 within warmup/measurement groups. Fixed a narrow four-case untimed candidate, keeping all independent assertions and clean child processes. BLOCKED_NATIVE_RUNTIME: blender/bpy absent and no authorized isolated runtime available. No actual optimization or speedup measured. Resume only at the native runtime gate; do not alter shared CI or substitute synthetic timing. Prior exact-head ordinary CI 3/3.
