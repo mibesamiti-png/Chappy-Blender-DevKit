@@ -1,6 +1,6 @@
 # DIL-12 — 長期開発に伴う回帰検証コストと検証資産の再利用
 
-登録日 2026-11-30 JST。状態: ACTIVE / Phase 1初回比較終了・選定候補不合格。DIL独立研究 PR #115。個別アドオン利用パイロットを優先し、既存作業を中断しない。パイロットは別アドオン担当の実用開発であり、DIL側で対象アドオン実装を奪わない。利用時の所見が届けば参照するが、常時監視や報告義務は設けない。DIL-11初期研究は終了状態を維持。ユーザーの改善研究指示により着手。正式な通常開発CI変更の許可ではない。
+登録日 2026-11-30 JST。状態: RESEARCH COMPLETE / ADOPTION NOT AUTHORIZED（末尾の最終引継ぎ参照）。DIL独立研究 PR #115。個別アドオン利用パイロットを優先し、既存作業を中断しない。パイロットは別アドオン担当の実用開発であり、DIL側で対象アドオン実装を奪わない。利用時の所見が届けば参照するが、常時監視や報告義務は設けない。DIL-11初期研究は終了状態を維持。ユーザーの改善研究指示により着手。正式な通常開発CI変更の許可ではない。
 
 ## 背景・確認済み観測
 
@@ -84,3 +84,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Packing first result and worker tradeoff
 [PACK_RESULTS.md](PACK_RESULTS.md), [raw first result](PACK_FIRST_RESULT.json). Exact head f6a7033429927229691f5b2e263dc6d3372cd8f1 ordinary 3/3, packing success, Blender skipped. 6 suites ×1415 reported entries, same-version result and 1356 recognizable rows match; serial 110.504 s → 3 workers 47.371 s, child CPU +31.70%. Next one round 3/2/1, nine suites; add resource sampling and version-specific child environment, separate stdout/stderr. New CI pending. No separate-VM counterfactual or actual queue savings, no shared CI edits.
+
+## 最終終了・Aへの引継ぎ
+[FINAL_HANDOFF.md](FINAL_HANDOFF.md), [最終実測](PACK_FINAL_RESULT.json)。最終実験 33305a1ccccbcb88ef55a3d7a60ebed0d2afc3d3 普通CI 3/3・packing成功。9 suites、各1415件（7 skip）、1357認識行一致、残58行未個別照合。直列162.949秒、2並列100.490秒（CPUほぼ同じ）、3並列83.344秒（CPU約39%増）。既存実験含め15 suites。研究完了、正式導入未承認。追加実験なし。具体的な導入課題があり所有者/ユーザーが判断した場合のみ再開。共有CI変更なし。最終文書HEADは別証拠として扱う。
