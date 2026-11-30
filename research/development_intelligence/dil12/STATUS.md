@@ -66,3 +66,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Phase 2b runtime route correction
 [CBDK reuse and experiment contract](NATIVE_REUSE.md); [native comparison harness](native_compare.py). Local-only blocker superseded by research-only GitHub Actions route, modeled on GL precedent. New workflow only, existing shared CI unchanged. Native run pending at commit, no speedup or success claimed. Verify exact-head research native run and result. Prior ordinary CI 3/3.
+
+## Phase 2b first native result
+[NATIVE_RESULTS.md](NATIVE_RESULTS.md), [actual log markers](NATIVE_FIRST_RESULT.json): exact head 6fe36fcdcb5b6bc0f8157dd7b47142bdf4901150 ordinary CI 3/3 and native CI 1/1 successful. 24/24 report matches, median wall 8.867 → 4.555 s (48.63% lower), child CPU approximately unchanged. Bounded four-case candidate positive; full CI speedup, peak memory, fault isolation and adoption not established. Next: bounded repeatability/resource/failure checks. No shared CI changes. New documentation HEAD requires separate ordinary CI verification.
