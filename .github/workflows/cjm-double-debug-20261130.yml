@@ -244,6 +244,100 @@ jobs:
           grep -q '^CJM_SPHERE_CENTERED_SMOKE ' cjm-double-evidence/blender_sphere_smoke_v044.log || failed=1
           grep -q '^CJM_SPHERE_RELIEF_SMOKE ' cjm-double-evidence/blender_sphere_relief_smoke_v045.log || failed=1
           exit "$failed"
+      - name: Verify real face capture, transformed attachments and undo in Blender
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/cjm_operator_v045.py" <<'PY'
+          import bpy,bmesh,sys,os,json,math
+          from mathutils import Vector,Matrix
+          sys.path.insert(0,os.environ['CJM_STAGE'])
+          import chappy_joint_maker as cjm
+          from chappy_joint_maker import sphere_joint as sj
+          from chappy_joint_maker.geometry_ops import solid
+          from chappy_joint_maker.hinge_maker import face_hinge as fh
+          def digest(o):
+              return tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(p.vertices) for p in o.data.polygons),tuple(tuple(r) for r in o.matrix_world)
+          def fixture(name,origin,rot,sign,distance):
+              bpy.ops.mesh.primitive_cube_add(size=2)
+              o=bpy.context.object;o.name=name
+              for v in o.data.vertices:v.co.x*=2;v.co.y*=2.4;v.co.z*=2
+              o.data.update()
+              o.matrix_world=Matrix.Translation(origin+rot@Vector((0,sign*distance,0)))@rot.to_4x4()
+              bpy.context.view_layer.update()
+              return o
+          def capture(o,side,origin):
+              bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
+              idx=min(o.data.polygons,key=lambda p:((o.matrix_world@p.center)-origin).length).index
+              bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.mesh.select_all(action='DESELECT')
+              bm=bmesh.from_edit_mesh(o.data);bm.faces.ensure_lookup_table();bm.faces[idx].select_set(True);bmesh.update_edit_mesh(o.data)
+              assert bpy.ops.cjm.sphere_capture(side=side)=={'FINISHED'}
+              bpy.ops.object.mode_set(mode='OBJECT')
+              assert getattr(bpy.context.scene.cjm_sphere,'face_'+side.lower())==idx
+          def attempt():
+              try:return bpy.ops.cjm.sphere_generate()
+              except RuntimeError:return {'CANCELLED'}
+          cjm.register()
+          try:
+              scene=bpy.context.scene;scene.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=scene.cjm_sphere
+              s.use_cursor=False;s.center=(1.25,-2.5,.75);s.pin_mode='A';s.attach=True;s.inspect=True;s.arms=True;s.center_arms=True;s.embed=1.5
+              s.minimum=-30;s.maximum=90
+              results=[]
+              for axis,custom,reverse,relief in [('X',False,False,False),('Y',False,False,True),('Z',False,True,True),('CUSTOM',True,False,True)]:
+                  s.custom_axis=custom
+                  if custom:s.axis_vector=(1,2,3)
+                  else:s.axis=axis
+                  s.reverse=reverse;s.relief=relief;s.angle=0
+                  origin,rot=sj.basis(bpy.context,s);distance=6 if relief else 7.5
+                  a=fixture('CJM_Test_A',origin,rot,1,distance);b=fixture('CJM_Test_B',origin,rot,-1,distance)
+                  capture(a,'A',origin);capture(b,'B',origin)
+                  before={o.name:digest(o) for o in (a,b)}
+                  assert attempt()=={'FINISHED'},s.status
+                  col=s.result;parts={o.get('cjm_sphere_role'):o for o in col.objects}
+                  assert len(parts)==2 and all(solid(o)>0 and fh._mesh_components(o.data)==1 for o in parts.values())
+                  assert (Vector(col['cjm_sphere_center'])-origin).length<1e-5
+                  expected=rot@Vector((0,0,1));assert (Vector(col['cjm_sphere_axis'])-expected).length<1e-5
+                  # Both transformed endpoints have zero axial offset from pivot.
+                  for o,side in ((a,'A'),(b,'B')):
+                      center,normal,_=fh._face(s,side);assert abs((center-normal*s.embed-origin).dot(expected))<1e-5
+                  before_pose=parts['A'].matrix_world.copy();neutral=sj.neutral(parts['B'])
+                  for angle in (-30,90,0):
+                      s.angle=angle;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'}
+                      want=Matrix.Translation(origin)@Matrix.Rotation(math.radians(angle),4,expected)@Matrix.Translation(-origin)@neutral
+                      assert max(abs(parts['B'].matrix_world[i][j]-want[i][j]) for i in range(4) for j in range(4))<1e-5
+                      assert max(abs(parts['A'].matrix_world[i][j]-before_pose[i][j]) for i in range(4) for j in range(4))<1e-5
+                  assert all(digest(o)==before[o.name] for o in (a,b))
+                  results.append(dict(axis=axis,reverse=reverse,relief=relief,poses=int(col['cjm_sphere_checked_poses']),peak=float(col['cjm_sphere_peak_overlap']),source_unchanged=True))
+                  fh._destroy_collection(col)
+                  # Wrong saved topology must cancel without leaked objects.
+                  sig=s.signature_a;s.signature_a='invalid';names=set(o.name for o in bpy.data.objects)
+                  assert attempt()=={'CANCELLED'} and names==set(o.name for o in bpy.data.objects)
+                  s.signature_a=sig
+                  bpy.data.objects.remove(a,do_unlink=True);bpy.data.objects.remove(b,do_unlink=True)
+              print('CJM_V045_CAPTURE_AXIS_PASS',json.dumps(results),flush=True)
+              # Explicit undo checkpoint in background. No claim of interactive
+              # GUI undo if the headless context does not expose the operator.
+              s.attach=False;s.custom_axis=False;s.axis='X';s.reverse=False;s.angle=0;s.minimum=0;s.maximum=90
+              bpy.context.preferences.edit.use_global_undo=True
+              baseline=set(o.name for o in bpy.data.objects)
+              undo=dict(status='unavailable')
+              if bpy.ops.ed.undo_push.poll():
+                  bpy.ops.ed.undo_push(message='CJM baseline')
+                  assert attempt()=={'FINISHED'},s.status
+                  created=set(o.name for o in bpy.data.objects)-baseline
+                  assert len(created)==2
+                  bpy.ops.ed.undo_push(message='CJM generated')
+                  if bpy.ops.ed.undo.poll():
+                      assert bpy.ops.ed.undo()=={'FINISHED'}
+                      assert set(o.name for o in bpy.data.objects)==baseline
+                      undo=dict(status='passed_headless_checkpoint',removed=len(created))
+                  else:undo=dict(status='unavailable',reason='undo poll false')
+              print('CJM_V045_UNDO',json.dumps(undo),flush=True)
+          finally:cjm.unregister()
+          PY
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_operator_v045.py" 2>&1 | tee cjm-double-evidence/v045_operator_smoke.log
+          grep -q '^CJM_V045_CAPTURE_AXIS_PASS ' cjm-double-evidence/v045_operator_smoke.log
+          grep -q '^CJM_V045_UNDO ' cjm-double-evidence/v045_operator_smoke.log
       - name: Generate actual synthetic hinge GLB for CBDK render
         if: success()
         shell: bash
