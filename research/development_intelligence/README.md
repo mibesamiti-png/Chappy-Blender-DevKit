@@ -4,6 +4,8 @@
 
 ## Start here
 
+- [個別アドオン開発でCBDKを使う入口（試行版）](addon_workflow/START.md) · [利用パイロット](addon_workflow/PILOT.md)
+
 - [Current status / next task](dil11/STATUS.md) · [DIL-10 self-audit protocol](dil10/PROTOCOL.md)
 - [DIL-09 measured context replay](dil09/phase2/RESULTS.md), [pilot contract](dil09/PILOT.md), [real documentation task pilot](dil09/PILOT_RESULT.md)
 - [Historical PR description, preserved verbatim](archive/PR115_BODY_20261125.md)
