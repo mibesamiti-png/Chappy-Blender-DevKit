@@ -3,3 +3,6 @@ ACTIVE — first frozen decision-snapshot experiment, not adopted. [Method](METH
 
 ## First result
 [RESULTS.md](RESULTS.md), [raw evidence](FIRST_RESULT.json). Frozen 927ef4d780305c6b78f3dbe8944f4ee063f394a0; holdout targeted 16/16 exact, 0 wrong resume, 0 missed action, 14 mock reads vs 16. PASS narrow snapshot gate. Next only bounded sequential trace; no actual coordination runtime proven, no changes outside DIL.
+
+## Phase 2 frozen
+[TRACE_METHOD.md](TRACE_METHOD.md), [trace replay](trace.js), [fixtures](TRACE_CASES.json). 3 development + 8 holdout traces; one replay from frozen commit, then bounded stop decision. Previous ordinary workflows 3/3 succeeded; DIL-12 intent-only result is not DIL-13 proof.
