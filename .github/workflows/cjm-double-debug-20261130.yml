@@ -165,7 +165,7 @@ jobs:
           Path('cjm-double-evidence/r8_inputs.json').write_text(json.dumps(data,separators=(',',':')))
           PY
           "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r8_generate.py"
-      - name: R8 native single cut and independent occupancy check
+      - name: R9 native single cut and export triangulated evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -204,22 +204,9 @@ jobs:
               try:
                   bm.from_mesh(o.data);return BVHTree.FromBMesh(bm,epsilon=0)
               finally:bm.free()
-          def inside(t,p):
-              # Nearest-point outward-normal sign, independent of Boolean INTERSECT.
-              # Cross-check with parity along a fixed non-axis ray; ambiguous samples excluded and counted.
-              loc,n,idx,d=t.find_nearest(p)
-              if loc is None or d<1e-6:return None
-              sign=(p-loc).dot(n)<0
-              direction=Vector((.271,.419,.866)).normalized()
-              cur=p.copy();hits=0
-              for _ in range(100):
-                  hit,normal,ind,dist=t.ray_cast(cur,direction,100.)
-                  if hit is None:break
-                  if abs(normal.dot(direction))<1e-7:return None
-                  hits+=1;cur=hit+direction*2e-6
-              else:return None
-              parity=bool(hits%2)
-              return parity if parity==sign else None
+          def snapshot(o):
+              o.data.calc_loop_triangles()
+              return dict(vertices=[list(v.co) for v in o.data.vertices],faces=[list(t.vertices) for t in o.data.loop_triangles])
           rows=[]
           for case in json.loads(Path('cjm-double-evidence/r8_inputs.json').read_text()):
               bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -236,25 +223,102 @@ jobs:
                   row['receiver']=quality(target);row['source_unchanged']=before==digest(original)
                   row['removed']=initial-row['receiver']['volume'];row['reference_volume']=case['reference_volume']
                   row['stage']='verify'
-                  tt,rt=tree(tool),tree(target)
-                  miss=excess=ambiguity=inconsistent=reference_inside=0
-                  for x,y,z,ref in case['witnesses']:
-                      p=Vector((x,y,z));a,b=inside(tt,p),inside(rt,p)
-                      reference_inside+=ref
-                      if a is None or b is None:ambiguity+=1;continue
-                      if a==b:inconsistent+=1
-                      if ref and b:miss+=1
-                      if not ref and not b:excess+=1
-                  row.update(witnesses=len(case['witnesses']),reference_inside=reference_inside,ambiguous=ambiguity,cut_tool_disagreements=inconsistent,missed=miss,excess=excess)
-                  if row['source_unchanged'] and row['removed']>0 and miss==0 and ambiguity==0 and inconsistent==0:row['outcome']='accepted_sampled'
-                  else:row['outcome']='measured_not_accepted'
+                  key=case['case']+'_'+case['mode']
+                  Path('cjm-double-evidence/'+key+'_native_meshes.json').write_text(json.dumps(dict(tool=snapshot(tool),receiver=snapshot(target),original=snapshot(original)),separators=(',',':')))
+                  row['outcome']='exported_for_independent_verification'
               except Exception:row['diagnostic']=traceback.format_exc()
-              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R8_REPORT',json.dumps(row),flush=True)
-          Path('cjm-double-evidence/r8_native_cut.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='six R7-style direct loft tools; artificial fixed axis, extended prism receiver, no bearing, zero clearance; finite sample not exact proof',results=rows),indent=2))
+              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R9_EXPORT',json.dumps(row),flush=True)
+          Path('cjm-double-evidence/r9_native_export.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='six R7-style direct loft tools; artificial fixed axis, extended prism receiver, no bearing, zero clearance; finite sample not exact proof',results=rows),indent=2))
           assert len(rows)==6
           PY
-          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r8_native_cut.log
-          test -s cjm-double-evidence/r8_native_cut.json
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r9_native_export.log
+          test -s cjm-double-evidence/r9_native_export.json
+      - name: R9 independent native mesh verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/cjm-r8-env/bin/pip" install --disable-pip-version-check --retries 1 --timeout 20 'vtk==9.6.2'
+          cat > "$RUNNER_TEMP/cjm_r9_verify.py" <<'PY'
+          import json,time
+          from pathlib import Path
+          import numpy as np
+          import vtk
+          from vtk.util.numpy_support import numpy_to_vtk,vtk_to_numpy
+          D=Path('cjm-double-evidence')
+          def vtk_inside(mesh,points):
+              v=np.asarray(mesh['vertices'],dtype=np.float64);f=np.asarray(mesh['faces'],dtype=np.int64)
+              vp=vtk.vtkPoints();vp.SetData(numpy_to_vtk(np.ascontiguousarray(v),deep=True))
+              poly=vtk.vtkPolyData();poly.SetPoints(vp)
+              cells=vtk.vtkCellArray();cells.SetData(numpy_to_vtk(np.arange(0,3*(len(f)+1),3,dtype=np.int64),deep=True),numpy_to_vtk(np.ascontiguousarray(f.ravel()),deep=True));poly.SetPolys(cells)
+              pp=vtk.vtkPoints();pp.SetData(numpy_to_vtk(np.ascontiguousarray(points),deep=True))
+              cloud=vtk.vtkPolyData();cloud.SetPoints(pp)
+              check=vtk.vtkSelectEnclosedPoints();check.SetInputData(cloud);check.SetSurfaceData(poly);check.SetTolerance(1e-9);check.SetCheckSurface(1);check.Update()
+              arr=check.GetOutput().GetPointData().GetArray('SelectedPoints')
+              if arr is None:raise ValueError('VTK rejected surface')
+              return vtk_to_numpy(arr).astype(bool)
+          def slice_inside(mesh,points):
+              # Independent horizontal triangle-section parity; no normal or 3D ray offset.
+              t=np.asarray(mesh['vertices'],float)[np.asarray(mesh['faces'],int)]
+              mask=np.zeros(len(points),bool);amb=np.zeros(len(points),bool)
+              for z in np.unique(points[:,2]):
+                  ii=np.flatnonzero(points[:,2]==z);p=points[ii,:2]
+                  # Witnesses coincident with vertex heights are explicitly unresolved.
+                  if np.any(np.abs(t[:,:,2]-z)<1e-10):
+                      amb[ii]=True;continue
+                  active=t[(t[:,:,2].min(1)<z)&(t[:,:,2].max(1)>z)]
+                  if not len(active):continue
+                  x=p[:,0];y=p[:,1];odd=np.zeros(len(p),bool);near=np.zeros(len(p),bool)
+                  for tri in active:
+                      q=[]
+                      for a,b in zip(tri,np.roll(tri,-1,axis=0)):
+                          if (a[2]>z)!=(b[2]>z):
+                              u=(z-a[2])/(b[2]-a[2]);q.append(a[:2]+u*(b[:2]-a[:2]))
+                      if len(q)!=2:raise ValueError('invalid section')
+                      a,b=q;dx,dy=b-a;l2=dx*dx+dy*dy
+                      if l2<1e-24:continue
+                      r=np.clip(((x-a[0])*dx+(y-a[1])*dy)/l2,0,1)
+                      near|=(x-a[0]-r*dx)**2+(y-a[1]-r*dy)**2<=1e-12
+                      if abs(dy)>1e-15:
+                          odd^=((a[1]>y)!=(b[1]>y))&(x<a[0]+(y-a[1])*dx/dy)
+                  mask[ii]=odd;amb[ii]=near
+              return mask,amb
+          def classify(mesh,points):
+              v=vtk_inside(mesh,points);s,a=slice_inside(mesh,points)
+              return v,s,a
+          inputs=json.loads((D/'r8_inputs.json').read_text())
+          exports=json.loads((D/'r9_native_export.json').read_text())['results']
+          # Analytic positive and negative controls on the exported, uncut box.
+          first=inputs[0];key=first['case']+'_'+first['mode']
+          m=json.loads((D/(key+'_native_meshes.json')).read_text())['original']
+          x,y,X,Y=first['bounds']
+          control=np.array([[(x+X)/2,(y+Y)/2,.43],[x-1,y+.1,.43],[X+1,Y-.1,.43],[x+.1,y+.1,1.4],[x+.1,y+.1,-.4]])
+          expected=np.array([True,False,False,False,False])
+          v,s,a=classify(m,control)
+          assert np.array_equal(v,expected) and np.array_equal(s,expected) and not a.any()
+          rows=[]
+          for case,e in zip(inputs,exports):
+              key=case['case']+'_'+case['mode'];row=dict(case=case['case'],mode=case['mode'],outcome='rejected')
+              if e['outcome']!='exported_for_independent_verification':
+                  row['reason']='native export unavailable';rows.append(row);continue
+              t=time.monotonic()
+              meshes=json.loads((D/(key+'_native_meshes.json')).read_text())
+              w=np.asarray(case['witnesses'],float);p=w[:,:3];ref=w[:,3].astype(bool)
+              tv,ts,ta=classify(meshes['tool'],p)
+              rv,rs,ra=classify(meshes['receiver'],p)
+              ov,os,oa=classify(meshes['original'],p)
+              unresolved=ta|ra|oa|(tv!=ts)|(rv!=rs)|(ov!=os)
+              certain=~unresolved
+              # Original box includes every reference witness. If no cut is made, all reference-inside witnesses remain.
+              row.update(points=len(p),tool_disagreement=int((tv!=ts).sum()),receiver_disagreement=int((rv!=rs).sum()),boundary_unresolved=int((ta|ra|oa).sum()),unresolved=int(unresolved.sum()),uncut_receiver_inside=int((ov&os&~oa).sum()),uncut_negative_control_misses=int((ref&ov&os&~oa).sum()),reference_inside=int(ref.sum()),cut_tool_disagreements=int((certain&(tv==rv)).sum()),missed=int((certain&ref&rv).sum()),excess=int((certain&~ref&~rv).sum()),removed=e['removed'],reference_volume=e['reference_volume'],source_unchanged=e['source_unchanged'])
+              if (row['unresolved']==0 and row['uncut_receiver_inside']==len(p) and row['uncut_negative_control_misses']==row['reference_inside']>0 and row['cut_tool_disagreements']==row['missed']==0 and e['removed']>0 and e['source_unchanged']):
+                  row['outcome']='accepted_sampled'
+              else:row['outcome']='measured_not_accepted'
+              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R9_REPORT',json.dumps(row),flush=True)
+          (D/'r9_independent_verification.json').write_text(json.dumps(dict(scope='VTK plus independent horizontal triangle section parity; sampled reference, no continuous clearance certification',vtk=vtk.vtkVersion.GetVTKVersion(),analytic_control_passed=5,rows=rows),indent=2))
+          assert len(rows)==6
+          PY
+          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r9_verify.py" | tee cjm-double-evidence/r9_independent_verification.log
+          test -s cjm-double-evidence/r9_independent_verification.json
       - name: Preserve diagnostics even on failure
         if: always()
         uses: actions/upload-artifact@v4
