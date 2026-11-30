@@ -128,7 +128,36 @@ jobs:
           print('CJM_V045_RUNTIME_HASH_PASS',json.dumps(actual))
           PY
           echo "CJM_STAGE=$CJM_STAGE" >> "$GITHUB_ENV"
-      - name: Run supplied v044 and v045 Blender smoke scripts with exact runtime
+      - name: Apply bounded candidate relief cut and witness separation after baseline hash gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          p=Path(os.environ['CJM_STAGE'])/'chappy_joint_maker/sphere_joint.py'
+          s=p.read_text(encoding='utf-8')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='38dbe8b434dd0b4e4c159f200b376b1f00900a08feccc6e30d057c5f5ffccefa'
+          pairs=[
+              ("    geo,outer=sm.relief_mesh(s.radius,s.relief_clearance,s.segments)\n",
+               "    witness_geo,witness_outer=sm.relief_mesh(s.radius,s.relief_clearance,s.segments)\n    # Separate the cut surface from the unchanged conservative witness.\n    # Explicit, bounded extra radial stock removal, not a relaxed overlap limit.\n    margin=max(1e-5,(s.radius+s.relief_clearance)*1e-4)\n    cut_geo,outer=sm.relief_mesh(s.radius,s.relief_clearance+margin,s.segments)\n"),
+              ("    def tool():\n        o=fh._link_new_mesh('CJM_Sphere_relief_tool',*geo,col);o.matrix_world=mat\n",
+               "    def tool(geo):\n        o=fh._link_new_mesh('CJM_Sphere_relief_tool',*geo,col);o.matrix_world=mat\n"),
+              ("    reserve=tool()\n    try:\n        overlap=","    reserve=tool(cut_geo)\n    try:\n        overlap="),
+              ("    reserve=tool()\n    try:\n        if intersect_volume(context,body,reserve,col)>tol:\n            raise ValueError('球面逃げ加工後に干渉が残っています')\n",
+               "    reserve=tool(witness_geo)\n    try:\n        residual=intersect_volume(context,body,reserve,col)\n        if residual>tol:\n            raise ValueError(f'球面逃げ加工後に干渉が残っています ({residual:.9g} > {tol:.9g})')\n"),
+              ("    body['cjm_sphere_relief_radius']=outer\n","    body['cjm_sphere_relief_radius']=outer\n    body['cjm_sphere_relief_witness_radius']=witness_outer\n    body['cjm_sphere_relief_extra_radial']=margin\n    body['cjm_sphere_relief_residual']=residual\n"),
+          ]
+          for a,b in pairs:
+              assert s.count(a)==1,a
+              s=s.replace(a,b)
+          p.write_text(s,encoding='utf-8')
+          compile(s,str(p),'exec')
+          report=dict(baseline_sha256='38dbe8b434dd0b4e4c159f200b376b1f00900a08feccc6e30d057c5f5ffccefa',candidate_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),margin_formula='max(1e-5,(radius+clearance)*1e-4)',witness='original unchanged circumscribed tool',overlap_tolerance='unchanged')
+          Path('cjm-double-evidence/v046_candidate.json').write_text(json.dumps(report,indent=2))
+          print('CJM_RELIEF_CANDIDATE',json.dumps(report))
+          PY
+      - name: Run supplied v044 and v045 Blender smoke scripts with candidate runtime
         shell: bash
         run: |
           set -euo pipefail
@@ -291,6 +320,7 @@ jobs:
                   origin,rot=sj.basis(bpy.context,s);distance=6 if relief else 7.5
                   a=fixture('CJM_Test_A',origin,rot,1,distance);b=fixture('CJM_Test_B',origin,rot,-1,distance)
                   capture(a,'A',origin);capture(b,'B',origin)
+                  print('CJM_CAPTURE_CASE',axis,reverse,relief,flush=True)
                   before={o.name:digest(o) for o in (a,b)}
                   assert attempt()=={'FINISHED'},s.status
                   col=s.result;parts={o.get('cjm_sphere_role'):o for o in col.objects}
@@ -307,7 +337,9 @@ jobs:
                       assert max(abs(parts['B'].matrix_world[i][j]-want[i][j]) for i in range(4) for j in range(4))<1e-5
                       assert max(abs(parts['A'].matrix_world[i][j]-before_pose[i][j]) for i in range(4) for j in range(4))<1e-5
                   assert all(digest(o)==before[o.name] for o in (a,b))
-                  results.append(dict(axis=axis,reverse=reverse,relief=relief,poses=int(col['cjm_sphere_checked_poses']),peak=float(col['cjm_sphere_peak_overlap']),source_unchanged=True))
+                  if relief:
+                      assert all(parts[k]['cjm_sphere_relief_extra_radial']<=.001 and parts[k]['cjm_sphere_relief_residual']<=max(1e-10,solid(parts[k])*1e-8) for k in ('A','B'))
+                  results.append(dict(axis=axis,reverse=reverse,relief=relief,poses=int(col['cjm_sphere_checked_poses']),peak=float(col['cjm_sphere_peak_overlap']),source_unchanged=True,relief_diagnostics=[dict(extra=parts[k].get('cjm_sphere_relief_extra_radial'),residual=parts[k].get('cjm_sphere_relief_residual')) for k in ('A','B')]))
                   fh._destroy_collection(col)
                   # Wrong saved topology must cancel without leaked objects.
                   sig=s.signature_a;s.signature_a='invalid';names=set(o.name for o in bpy.data.objects)
