@@ -4,6 +4,10 @@
 
 並行開発時は [docs/PARALLEL_DEVELOPMENT.md](docs/PARALLEL_DEVELOPMENT.md) を先に読む。AだけがSTATE/引き継ぎ/共通CI/Notionを更新し、B（GLB）、C（UI生成）、D（Extensions品質）は各専用ブランチ・ドラフトPRで作業する。Codexは任意の追加戦力で、上限・利用不能でも開発はB/C/Dと既存GitHub Actionsで継続する。個別CI成功は統合CI成功ではない。mainマージ・正式リリース・未承認採用・私有データ実行は別承認。
 
+## DIL知見を反映した共通運用
+
+A/B/C/D（E/G/F補助含む）は [並行開発方針のDIL研究成果節](docs/PARALLEL_DEVELOPMENT.md#dil研究成果の運用採用2026-11-30-jst) を最新devから読む。既存資産の先行確認、受入・終了・予算の明示、完了後の停止、証拠鮮度と異常時の詳細確認を採用。2並列は限定比較候補のみで必須CI/独立性は維持、検証省略と過去成功の昇格は禁止。共有CI変更はAのみ。研究 #115 をマージせず、通常開発を優先する。
+
 ## 役割切替パイロット（Issue #125 — A承認までは無効）
 
 B/C/Dの各チャットは、ユーザーの「続けて」等で作業を再開する際、通常のAGENTS/正式割当と併せて [GitHub Issue #125](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/issues/125) の現在の本文を再取得する。手順は [パイロット仕様](docs/ROLE_DISPATCH_PILOT.md)。`pilot_inactive` の間は**何も切り替えない**。

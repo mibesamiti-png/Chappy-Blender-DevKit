@@ -7,7 +7,7 @@
     "current": "0.17.0",
     "stage": "public_repository_v0.18_development",
     "next_planned": "0.18.0",
-    "milestone": "R30 #215 dev 951170119245、独立7CI＋push成功。F022-02固定GLB差分移動限定受入、v0.22限定2/3。Blender3版D 6/6、Chromium合成3/3・実GLB2/2。#125 rev32統合補助から停止予定、F022-03未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/任意モデル未検証。"
+    "milestone": "R30 #215 dev 951170119245、独立7CI＋push成功。F022-02固定GLB差分移動限定受入、v0.22限定2/3。Blender3版D 6/6、Chromium合成3/3・実GLB2/2。#125 rev32統合補助から停止予定、F022-03未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/任意モデル未検証。 DIL運用方針はdocs/PARALLEL_DEVELOPMENT.md参照（CI変更なし、並列化は保留）。"
   },
   "mission": "自作Blenderアドオンの安全な静的棚卸し、再利用部品の台帳化、レシピからのプレビュー生成とBlender実機CI",
   "entry_points": [

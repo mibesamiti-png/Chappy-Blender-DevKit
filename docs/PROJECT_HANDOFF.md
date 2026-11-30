@@ -14,7 +14,7 @@
 
 - 現在のバージョン: `0.17.0`
 - 開発段階: public_repository_v0.18_development
-- 最新の節目: R30 #215 dev 951170119245、独立7CI＋push成功。F022-02固定GLB差分移動限定受入、v0.22限定2/3。Blender3版D 6/6、Chromium合成3/3・実GLB2/2。#125 rev32統合補助から停止予定、F022-03未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/任意モデル未検証。
+- 最新の節目: R30 #215 dev 951170119245、独立7CI＋push成功。F022-02固定GLB差分移動限定受入、v0.22限定2/3。Blender3版D 6/6、Chromium合成3/3・実GLB2/2。#125 rev32統合補助から停止予定、F022-03未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/任意モデル未検証。 DIL運用方針はdocs/PARALLEL_DEVELOPMENT.md参照（CI変更なし、並列化は保留）。
 - 次の予定リリース: `0.18.0`
 - 自作部品: 7件 (BLCTX-001, BLCTX-002, BLGEO-001, BLMOD-001, BME-001, BME-002, BME-003)
 - 組み込み機能: 6件 (edit_selection, mesh_bounds, mesh_center, modifier_summary, object_selection, vertex_nudge)

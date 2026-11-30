@@ -524,3 +524,8 @@ R29 #203 dev a3a126f54672、独立7CI・D 28/28・provider 72/72・Linux GUI回�
 独立CI: Python46274781457 Windows46274781445 Blender46274781472 Chromium46274781556 Handoff46274781489 Kit46274781504 Skill46274781487。追加push Blender46274776931。独立native jobs 141383463272/141383463228/141383463202、Windows141383463072、Chromium141383462932。候補CI: Python46273688220 Windows46273688144 Blender46273688181 Chromium46273688216 Handoff46273688197。専門HEAD: B 271888d70099b883b894752215694cc5e1094794、C a20948d5614965047a6552d96c8bf769943c5da8、D 4c31b289681f3f7b7afe40f9990768389c37df3e。
 
 v0.22限定2/3、F022-03/R31未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。GL/DIL独立、#206追加実装なし。節目候補CI→dev独立CI→Notion同期と#125停止記録が残る。現在の掲示板rev32は統合補助のみ。
+
+
+### DIL運用反映（同じ節目候補）
+
+2026-11-30 JST、[ABCD共通方針のDIL節](PARALLEL_DEVELOPMENT.md#dil研究成果の運用採用2026-11-30-jst) とAGENTS/Skill/Handoff入口を更新。既存#216に集約。運用採用のみ、通常CI変更・並列化採用・必須検証省略なし。R31開始前に節目候補と独立CIを確認し、Notion/#125を既存手順で同期する。DIL #115/GL #114は独立。新規専門割当なし。
