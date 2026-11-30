@@ -103,9 +103,14 @@ def design_changed(self,context):"""),
     ])
     edit("central_joint.py", [
         ("    # Freeze the original evaluated B in world coordinates before adding hardware.", """    central_first=getattr(s,'relief_mode','OUTER')=='CENTRAL_FIRST'
+    fallback=[set(),set()]
     if central_first:
-        # Move the OUTER body's envelope into B's frame (inverse relative angle).
-        # Work on the staged original B BEFORE adding protected hardware.
+        # Preserve the existing beam/body attachment material on BOTH axes.
+        # Trial each cut on a disposable copy; rejected cuts use outer relief.
+        roots=[beam(p,col,'CJM_Protected_Root') for j,p in pairs]
+        root_vol=[intersect_volume(context,b,r,col) for r in roots]
+        if any(v<=tolerance(solid(b)) for v in root_vol):
+            raise ValueError('中央支持腕の初期結合領域が不足しています')
         for index,((j,p),outer) in enumerate(zip(pairs,(a,c))):
             side=('UPPER','LOWER')[index]
             with diag.operation('中央側逃げ加工',side,'B'):
@@ -117,16 +122,34 @@ def design_changed(self,context):"""),
                         envelope.matrix_world=pose(p,-cm.relative_angle(index,angle),neutral)
                         context.view_layer.update()
                         before=solid(b)
-                        if intersect_volume(context,b,envelope,col)>tolerance(before):
-                            bj.boolean_apply(b,envelope,'DIFFERENCE')
-                            if before-solid(b)<=tolerance(before):raise ValueError('中央側逃げ加工で体積が減りませんでした')
-                    if fh._mesh_components(b.data)!=islands[1]:raise ValueError('中央本体の接続状態が変化しました')
+                        if intersect_volume(context,b,envelope,col)<=tolerance(before):continue
+                        trial=stage(context,b,col,'CJM_Central_Relief_Trial')
+                        accepted=False
+                        try:
+                            bj.boolean_apply(trial,envelope,'DIFFERENCE')
+                            after=solid(trial)
+                            if before-after<=tolerance(before):raise ValueError('中央側逃げ加工で体積が減りませんでした')
+                            accepted=fh._mesh_components(trial.data)==islands[1] and all(
+                                intersect_volume(context,trial,r,col)>=v-max(tolerance(v),v*1e-5)
+                                for r,v in zip(roots,root_vol))
+                            if accepted:
+                                old_mesh=b.data
+                                b.data=trial.data.copy()
+                                import bpy
+                                if old_mesh.users==0:bpy.data.meshes.remove(old_mesh)
+                                context.view_layer.update()
+                            else:fallback[index].add(angle)
+                        except ValueError:
+                            fallback[index].add(angle)
+                        finally:fh._remove(trial)
                 finally:fh._remove(envelope)
+        for r in roots:fh._remove(r)
         b['cjm_central_body_removed']=original_vol[1]-solid(b)
+        b['cjm_central_fallback_poses']=sum(map(len,fallback))
     # Freeze the original evaluated B in world coordinates before adding hardware."""),
-        ("            envelope=body_envelope(body_points,p,j,col);body_neutral=envelope.matrix_world.copy()", "            envelope=None if central_first else body_envelope(body_points,p,j,col);body_neutral=None if envelope is None else envelope.matrix_world.copy()"),
+        ("            envelope=body_envelope(body_points,p,j,col);body_neutral=envelope.matrix_world.copy()", "            envelope=body_envelope(body_points,p,j,col) if not central_first or fallback[index] else None;body_neutral=None if envelope is None else envelope.matrix_world.copy()"),
         ("                    envelope.matrix_world=pose(p,rel,body_neutral)", "                    if envelope is not None:envelope.matrix_world=pose(p,rel,body_neutral)"),
-        ("                    if intersect_volume(context,target,envelope,col)>tolerance(before):", "                    if envelope is not None and intersect_volume(context,target,envelope,col)>tolerance(before):"),
+        ("                    if intersect_volume(context,target,envelope,col)>tolerance(before):", "                    if envelope is not None and (not central_first or angle in fallback[index]) and intersect_volume(context,target,envelope,col)>tolerance(before):"),
         ("        finally:fh._remove(envelope);fh._remove(probe)", "        finally:\n            if envelope is not None:fh._remove(envelope)\n            fh._remove(probe)")
     ])
 
@@ -220,7 +243,7 @@ def main():
                 report["outputs"] = [
                     {"owner": o.get("cjm_owner"), "vertices": len(o.data.vertices),
                      "faces": len(o.data.polygons), "name": o.name,
-                     "central_body_removed": o.get("cjm_central_body_removed") }
+                     "central_body_removed": o.get("cjm_central_body_removed"), "central_fallback_poses": o.get("cjm_central_fallback_poses") }
                     for o in bpy.context.scene.objects if o.as_pointer() not in before_ptr and o.type == "MESH"
                 ]
             assert report["source_meshes_unchanged"]
@@ -233,6 +256,7 @@ def main():
                     removed = next(o["central_body_removed"] for o in outputs if o["owner"]=="B")
                     assert removed is not None and removed >= -1e-9, report
                     report["central_body_removed"] = removed
+                    report["central_fallback_poses"] = next(o["central_fallback_poses"] for o in outputs if o["owner"]=="B")
             else:
                 assert offsets is not None or central, report
                 assert report["diagnostic"], report
