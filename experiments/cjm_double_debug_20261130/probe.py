@@ -154,6 +154,123 @@ def design_changed(self,context):"""),
     ])
 
 
+
+def install_direct_prototype(root):
+    """Opt-in direct A/C relief, reusing the existing chain and checked Booleans."""
+    folder = root / "chappy_joint_maker"
+    direct = """from mathutils import Matrix
+from . import central_joint as cj, double_math as dm, central_math as cm
+from . import ball_joint as bj
+from .hinge_maker import face_hinge as fh
+from .geometry_ops import stage, solid, intersect_volume
+
+def cut_pair(context, a, c, col, pu, pl, upper, lower, role, clearance):
+    if role not in ('A','C'):raise ValueError('A/C切削対象が不正です')
+    target,other=(a,c) if role=='A' else (c,a)
+    initial=solid(target);limit=max(1e-15,min(initial,solid(other))*1e-8)
+    islands=fh._mesh_components(target.data)
+    cases=[(u,l) for u in dm.samples(*upper) for l in dm.samples(*lower)]
+    probe=stage(context,other,col,'CJM_AC_Probe')
+    envelope=None;hits=0;peak=0.
+    neutral=probe.matrix_world.copy()
+    def transform(u,l):
+        t=dm.transforms(Matrix,pu,pl,(u,l))[2]
+        return t if role=='A' else t.inverted()
+    try:
+        for u,l in cases:
+            t=transform(u,l)
+            probe.matrix_world=t@neutral
+            context.view_layer.update()
+            if intersect_volume(context,target,probe,col)<=limit:continue
+            hits+=1
+            if envelope is None:
+                points,_=cj.hull_geometry([neutral@v.co for v in probe.data.vertices])
+                vertices,faces=cj.hull_geometry(cm.padded_points(points,clearance))
+                envelope=fh._link_new_mesh('CJM_AC_Clearance',vertices,faces,col)
+                solid(envelope)
+                envelope_neutral=envelope.matrix_world.copy()
+            envelope.matrix_world=t@envelope_neutral
+            context.view_layer.update()
+            before=solid(target)
+            bj.boolean_apply(target,envelope,'DIFFERENCE')
+            if before-solid(target)<=cj.tolerance(before):
+                raise ValueError('A/C逃げ加工で体積が減りませんでした')
+            if fh._mesh_components(target.data)!=islands:
+                raise ValueError('A/C逃げ加工で本体が分断されました')
+        for u,l in cases:
+            probe.matrix_world=transform(u,l)@neutral
+            context.view_layer.update()
+            overlap=intersect_volume(context,target,probe,col)
+            peak=max(peak,overlap)
+            if overlap>limit:raise ValueError('A/Cの検査姿勢に干渉が残っています')
+        return dict(poses=len(cases),hits=hits,removed=initial-solid(target),peak_after=peak)
+    finally:
+        fh._remove(envelope)
+        fh._remove(probe)
+
+def apply(context,s,col,pairs,a,c):
+    role=s.ac_relief
+    if role=='NONE':return
+    (up,pu),(lo,pl)=pairs
+    target,j,p,side=(a,up,pu,'UPPER') if role=='A' else (c,lo,pl,'LOWER')
+    result=cut_pair(context,a,c,col,pu,pl,(up.minimum_angle,up.maximum_angle),
+                    (lo.minimum_angle,lo.maximum_angle),role,j.swing_clearance)
+    cj.require_guard(context,target,p,col,'A/C逃げ加工後検査',side,role)
+    for k,v in result.items():target['cjm_ac_'+k]=v
+"""
+    path=folder/"direct_relief.py"
+    assert not path.exists()
+    compile(direct,str(path),"exec");path.write_text(direct,encoding="utf-8")
+    def edit(name, replacements):
+        source=folder/name;data=source.read_text(encoding="utf-8")
+        for old,new in replacements:
+            assert data.count(old)==1,(name,old)
+            data=data.replace(old,new,1)
+        compile(data,str(source),"exec");source.write_text(data,encoding="utf-8")
+    edit("double_joint.py",[
+        ("    upper:PointerProperty(type=CJM_DoubleSpec)", """    ac_relief:EnumProperty(name='A/C直接干渉の切削',items=[('NONE','なし','従来どおり'),('A','A側を削る','指定姿勢でCと干渉するAを加工'),('C','C側を削る','指定姿勢でAと干渉するCを加工')],default='NONE',update=relief_changed)
+    upper:PointerProperty(type=CJM_DoubleSpec)"""),
+        ("        a,b,c=cj.build(context,s,col,pairs)", """        a,b,c=cj.build(context,s,col,pairs)
+        if getattr(s,'ac_relief','NONE')!='NONE':
+            from . import direct_relief
+            with diag.operation('A/C直接逃げ加工',component=s.ac_relief):
+                direct_relief.apply(context,s,col,pairs,a,c)"""),
+        ("        if s.design=='CENTRAL':l.prop(s,'relief_mode')", """        if s.design=='CENTRAL':
+            l.prop(s,'relief_mode');l.prop(s,'ac_relief')
+            if s.ac_relief!='NONE':l.label(text='A/Cは最小・中間・最大・0°の組合せを検査',icon='INFO')""")
+    ])
+    edit("shape_candidates.py",[
+        ("getattr(s,'relief_mode','OUTER'),reg,data", "getattr(s,'relief_mode','OUTER'),getattr(s,'ac_relief','NONE'),reg,data")
+    ])
+    edit("shape_trials.py",[
+        ("    def spec(j):", """    root['relief_mode']=getattr(s,'relief_mode','OUTER')
+    root['ac_relief']=getattr(s,'ac_relief','NONE')
+    def spec(j):""")
+    ])
+
+def positive_direct_probe(role):
+    """Real Blender positive collision on two offset boxes; no bearing in this fixture."""
+    from mathutils import Vector
+    from chappy_joint_maker import direct_relief as dr, debug_fixtures as df
+    from chappy_joint_maker.hinge_maker import face_hinge as fh
+    context=bpy.context
+    col=fh._make_collection("CJM_AC_Positive_Fixture",context.scene)
+    try:
+        a=fh._link_new_mesh("A",*df.box_mesh((-2,-4,3),(2,-2,5)),col)
+        c=fh._link_new_mesh("C",*df.box_mesh((-1,6,-1),(3,8,1)),col)
+        context.view_layer.update()
+        pu={"pivot":Vector((0,0,0)),"axis":Vector((1,0,0))}
+        pl={"pivot":Vector((0,4,0)),"axis":Vector((1,0,0))}
+        other=c if role=="A" else a
+        before=mesh_digest(other)
+        result=dr.cut_pair(context,a,c,col,pu,pl,(0,90),(0,90),role,0.1)
+        assert result["hits"]>0 and result["removed"]>0,result
+        assert mesh_digest(other)==before
+        return result
+    finally:
+        fh._destroy_collection(col)
+
+
 def mesh_digest(obj):
     m = obj.data
     data = [[list(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons]]
@@ -162,7 +279,8 @@ def mesh_digest(obj):
 def main():
     archive, case, destination, *offset_args = sys.argv[sys.argv.index("--")+1:]
     central = bool(offset_args and offset_args[0] == "central")
-    offsets = tuple(map(float, offset_args)) if offset_args and not central else None
+    direct = bool(offset_args and offset_args[0] == "direct")
+    offsets = tuple(map(float, offset_args)) if offset_args and not central and not direct else None
     assert offsets is None or (case == "DOUBLE_CENTRAL" and len(offsets) == 2)
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -186,6 +304,11 @@ def main():
             if central:
                 install_central_prototype(root)
                 report["prototype"] = "central_first_relief"
+            if direct:
+                install_shift_prototype(root)
+                install_central_prototype(root)
+                install_direct_prototype(root)
+                report["prototype"] = "direct_ac_relief"
             sys.path.insert(0, str(root))
             report["stage"] = "register"
             import chappy_joint_maker as addon
@@ -202,6 +325,10 @@ def main():
                 s.relief_mode = "CENTRAL_FIRST"
                 s.lower.maximum_angle = float(offset_args[1])
                 report["lower_angle"] = s.lower.maximum_angle
+            if direct:
+                s.relief_mode = "CENTRAL_FIRST"
+                s.ac_relief = offset_args[1]
+                report["ac_target"] = s.ac_relief
             sources = [s.object_a, s.object_b, s.object_c]
             before = [mesh_digest(o) for o in sources]
             before_ptr = {o.as_pointer() for o in bpy.context.scene.objects}
@@ -243,7 +370,7 @@ def main():
                 report["outputs"] = [
                     {"owner": o.get("cjm_owner"), "vertices": len(o.data.vertices),
                      "faces": len(o.data.polygons), "name": o.name,
-                     "central_body_removed": o.get("cjm_central_body_removed"), "central_fallback_poses": o.get("cjm_central_fallback_poses") }
+                     "central_body_removed": o.get("cjm_central_body_removed"), "central_fallback_poses": o.get("cjm_central_fallback_poses"), "ac": {k:o.get("cjm_ac_"+k) for k in ("poses","hits","removed","peak_after")} }
                     for o in bpy.context.scene.objects if o.as_pointer() not in before_ptr and o.type == "MESH"
                 ]
             assert report["source_meshes_unchanged"]
@@ -252,13 +379,17 @@ def main():
                 assert len(outputs) == 3 and {o["owner"] for o in outputs} == {"A", "B", "C"}
                 assert all(o["vertices"] > 0 and o["faces"] > 0 for o in outputs)
                 report["generation_outcome"] = "generated"
+                if direct:
+                    report["ac_integrated"] = next(o["ac"] for o in outputs if o["owner"]==s.ac_relief)
+                    assert report["ac_integrated"]["poses"]>0, report
+                    report["ac_positive_box"] = positive_direct_probe(s.ac_relief)
                 if central:
                     removed = next(o["central_body_removed"] for o in outputs if o["owner"]=="B")
                     assert removed is not None and removed >= -1e-9, report
                     report["central_body_removed"] = removed
                     report["central_fallback_poses"] = next(o["central_fallback_poses"] for o in outputs if o["owner"]=="B")
             else:
-                assert offsets is not None or central, report
+                assert not direct and (offsets is not None or central), report
                 assert report["diagnostic"], report
                 assert not outputs, report
                 assert before_collections == {c.as_pointer() for c in bpy.data.collections}
@@ -294,3 +425,7 @@ if __name__ == "__main__":
         for angle in (45, 90):
             output = str(Path(destination).with_name("central_relief_" + str(angle) + ".json"))
             subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "central", str(angle)], check=True, timeout=120)
+
+        for role in ("A","C"):
+            output = str(Path(destination).with_name("direct_ac_" + role + ".json"))
+            subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "direct", role], check=True, timeout=120)
