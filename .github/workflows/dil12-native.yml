@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/dil12-native.yml'
       - 'research/development_intelligence/dil12/native_compare.py'
+      - 'research/development_intelligence/dil12/pack_python.py'
 permissions:
   contents: read
 concurrency:
@@ -32,12 +33,16 @@ jobs:
           if [[ "$subject" == 'DIL-12: run native '* ]]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "DIL12_NATIVE_EXPLICIT_RUN"
+          elif [[ "$subject" == 'DIL-12: run packing '* ]]; then
+            echo "pack=true" >> "$GITHUB_OUTPUT"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "DIL12_PACK_EXPLICIT_RUN"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "DIL12_NATIVE_NOT_REQUESTED (no native evidence for this HEAD)"
           fi
       - uses: actions/checkout@v4
-        if: steps.native-intent.outputs.run == 'true'
+        if: steps.native-intent.outputs.run == 'true' || steps.native-intent.outputs.pack == 'true'
         with:
           ref: 95117011924588a7b57758a4d26d7564859539bd
           path: pinned-r30
@@ -136,5 +141,40 @@ jobs:
         with:
           name: dil12-native-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/dil12-results/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Setup packing Python 3.11
+        id: pack311
+        if: steps.native-intent.outputs.pack == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Setup packing Python 3.12
+        id: pack312
+        if: steps.native-intent.outputs.pack == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Setup packing Python 3.13
+        id: pack313
+        if: steps.native-intent.outputs.pack == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compare isolated Python suites on one runner
+        if: steps.native-intent.outputs.pack == 'true'
+        shell: bash
+        env:
+          PACK311: ${{ steps.pack311.outputs.python-path }}
+          PACK312: ${{ steps.pack312.outputs.python-path }}
+          PACK313: ${{ steps.pack313.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          python research/development_intelligence/dil12/pack_python.py "$GITHUB_WORKSPACE/pinned-r30" "$RUNNER_TEMP/dil12-pack"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.native-intent.outputs.pack == 'true'
+        with:
+          name: dil12-packing-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/dil12-pack/evidence/
           if-no-files-found: warn
           retention-days: 14

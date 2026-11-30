@@ -1,0 +1,112 @@
+{
+  "scope": "R30 pull_request only; excludes separate push run; completed successful jobs, no allocation inference",
+  "head": "95117011924588a7b57758a4d26d7564859539bd",
+  "jobs": [
+    {
+      "run": 46274781472,
+      "id": 141383463072,
+      "name": "team-a-windows-provider-native",
+      "start": "2026-11-29T14:47:44Z",
+      "end": "2026-11-29T14:52:08Z",
+      "seconds": 264
+    },
+    {
+      "run": 46274781472,
+      "id": 141383463202,
+      "name": "blender-parts (5.2.1, a31f524fa99a527d3d52b7f5aaa68c34e1a19d5a1c9473f79c5cc610fd5b10e9)",
+      "start": "2026-11-29T14:47:45Z",
+      "end": "2026-11-29T14:54:34Z",
+      "seconds": 409
+    },
+    {
+      "run": 46274781472,
+      "id": 141383463228,
+      "name": "blender-parts (4.5.15, 0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e)",
+      "start": "2026-11-29T14:47:53Z",
+      "end": "2026-11-29T14:54:22Z",
+      "seconds": 389
+    },
+    {
+      "run": 46274781472,
+      "id": 141383463272,
+      "name": "blender-parts (4.4.3, 8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946)",
+      "start": "2026-11-29T14:48:21Z",
+      "end": "2026-11-29T14:57:28Z",
+      "seconds": 547
+    },
+    {
+      "run": 46274781504,
+      "id": 141383462962,
+      "name": "package",
+      "start": "2026-11-29T14:47:44Z",
+      "end": "2026-11-29T14:47:51Z",
+      "seconds": 7
+    },
+    {
+      "run": 46274781487,
+      "id": 141383462664,
+      "name": "package-skill",
+      "start": "2026-11-29T14:47:55Z",
+      "end": "2026-11-29T14:48:11Z",
+      "seconds": 16
+    },
+    {
+      "run": 46274781489,
+      "id": 141383462865,
+      "name": "Verify project state and publish actual test observation",
+      "start": "2026-11-29T14:48:02Z",
+      "end": "2026-11-29T14:48:17Z",
+      "seconds": 15
+    },
+    {
+      "run": 46274781445,
+      "id": 141383462488,
+      "name": "powershell-unittest (3.13)",
+      "start": "2026-11-29T14:47:43Z",
+      "end": "2026-11-29T14:48:56Z",
+      "seconds": 73
+    },
+    {
+      "run": 46274781445,
+      "id": 141383462861,
+      "name": "powershell-unittest (3.11)",
+      "start": "2026-11-29T14:47:43Z",
+      "end": "2026-11-29T14:49:00Z",
+      "seconds": 77
+    },
+    {
+      "run": 46274781457,
+      "id": 141383462466,
+      "name": "unittest (3.11)",
+      "start": "2026-11-29T14:47:43Z",
+      "end": "2026-11-29T14:48:39Z",
+      "seconds": 56
+    },
+    {
+      "run": 46274781457,
+      "id": 141383462696,
+      "name": "unittest (3.13)",
+      "start": "2026-11-29T14:47:43Z",
+      "end": "2026-11-29T14:48:25Z",
+      "seconds": 42
+    },
+    {
+      "run": 46274781457,
+      "id": 141383462722,
+      "name": "unittest (3.12)",
+      "start": "2026-11-29T14:47:43Z",
+      "end": "2026-11-29T14:48:48Z",
+      "seconds": 65
+    },
+    {
+      "run": 46274781556,
+      "id": 141383462932,
+      "name": "chromium-offline-viewer",
+      "start": "2026-11-29T14:47:52Z",
+      "end": "2026-11-29T14:48:55Z",
+      "seconds": 63
+    }
+  ],
+  "peak_observed_job_intervals": 11,
+  "sum_job_seconds": 2023
+}
