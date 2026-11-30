@@ -92,6 +92,8 @@ on:
       - 'cbdk/glb_compare.py'
       - 'cbdk/glb_review_navigation_r30.py'
       - 'tests/test_glb_review_navigation_r30.py'
+      - 'tests/test_r31_usage_contract.py'
+      - 'tests/test_package_windows_kit_r31.py'
       - 'tests/test_glb_diagnose.py'
       - 'cbdk/glb_diagnose.py'
       - 'cbdk/glb_repair_plan.py'
