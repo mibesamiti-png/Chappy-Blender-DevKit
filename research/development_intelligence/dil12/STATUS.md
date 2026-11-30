@@ -51,10 +51,13 @@ E. 隔離した人工fixture/テストへの故障注入で選択器を評価。
 全方式に同じ故障、品質基準、対象環境、予算を適用。比較用の省略は独立研究内に限定し、正式CIは変更しない。測定: 全体検証で検出可能な故障の保持率・見逃し率、不要選択率（必要性の基準を事前定義）、実際の経過時間と総計算資源、選定/証拠照合・維持の追加負担、再実行/全体切替、誤った成功表示。取得不能なCPU/トークン等は未測定。予測時間は実測と区別。必要な検証の見逃し、誤った証拠再利用、必須ゲートの緩和があれば候補不採用または全体へ戻す。効果が小さい・不明なら現行維持。固定した人工課題の成功だけで正式採用しない。
 
 ## 次の作業・停止条件
-Phase 0 [実測構造](STRUCTURE.md) と Phase 1 [初回結果](RESULTS.md) を保存。全検証7/7、方式5は6/7、失敗テスト2件を誤再利用（保留12件）。選定候補は不合格。次は既存の重い工程の準備・起動の重複を、全検証維持の条件で実測できるか調査する。分析→選定/証拠の限定実装→人工故障比較→必要な場合のみ実用比較、の順。最初から共通基盤や汎用サービスを新設しない。Chappy Hub/Trading Labへの応用は検証対象・環境・証拠契約の共通部分だけ検討し、複雑性が勝る場合は限定方式を選ぶ。各プロジェクトの独立性、研究データ公開・封印条件、実行許可を維持。人工JS選定器と実行比較のみ実施。現行CI短縮・実機比較・正式導入・他プロジェクト編集は未実施。
+Phase 0 [実測構造](STRUCTURE.md) と Phase 1 [初回結果](RESULTS.md) を保存。全検証7/7、方式5は6/7、失敗テスト2件を誤再利用（保留12件）。選定候補は不合格。Phase 2a [実測負荷の細分化](PROFILE.md) 完了。R29/R30の5測定で演算カウンタ一致・経過時間1.79–1.96倍。R30 D証拠区間約119秒、R20/R21区間合計約112.8秒。反復測定・状態遷移・R20→R21 fixture依存があり、単純な省略は不可。次は隔離した実機で全検証を保つ準備/独立処理の最適化と計測。分析→選定/証拠の限定実装→人工故障比較→必要な場合のみ実用比較、の順。最初から共通基盤や汎用サービスを新設しない。Chappy Hub/Trading Labへの応用は検証対象・環境・証拠契約の共通部分だけ検討し、複雑性が勝る場合は限定方式を選ぶ。各プロジェクトの独立性、研究データ公開・封印条件、実行許可を維持。人工JS選定器比較と実CIログの負荷細分化を実施。現行CI短縮・実機比較・正式導入・他プロジェクト編集は未実施。
 
 正式導入は有効性を示した後にAおよび所有者の別途判断。共有STATE/HANDOFF/AGENTS/CI、main/dev、GL、ABCD、個別アドオンのコードを変更しない。必要な全検証を無断で省かない。私有ソース・モデル・データ・秘密を公開しない。
 
 
 ## Phase 1 checkpoint
 Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77bd98c845088db0530841f63; [replay](replay.mjs). Starting ordinary DIL CI 3/3 (46344513125,46344513118,46344513128). First result preserved, no tuning. Actual new HEAD CI separate. Stop before deploying any selection; investigate preparation reuse or complete dependency evidence only with new validation.
+
+## Phase 2a checkpoint
+[Profile](PROFILE.md), [observations](PROFILE_OBSERVED.json). Local Blender/bpy unavailable, no optimized native execution. Prior exact-head ordinary CI 3/3. No mandatory gates changed.
