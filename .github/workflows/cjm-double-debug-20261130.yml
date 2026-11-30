@@ -84,12 +84,12 @@ jobs:
         run: |
           set -euo pipefail
           "$BLENDER_PATH" --version | head -n 3
-      - name: R4 research direct convex bridge fusion versus separate cuts
+      - name: R5 research batch and balanced convex bridge fusion
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p cjm-double-evidence
-          cat > "$RUNNER_TEMP/cjm_r4.py" <<'PY'
+          cat > "$RUNNER_TEMP/cjm_r5.py" <<'PY'
           import bpy,bmesh,math,json,time,traceback
           from pathlib import Path
           from itertools import product
@@ -168,7 +168,7 @@ jobs:
           }
           results=[]
           for label,(parts,receiver) in cases.items():
-              for mode in ('sequential_cut','fused_cut'):
+              for mode in ('balanced_union','collection_union'):
                   bpy.ops.wm.read_factory_settings(use_empty=True)
                   row=dict(case=label,method=mode,outcome='rejected',stage='construct')
                   t=time.monotonic()
@@ -176,19 +176,32 @@ jobs:
                       original=hull('original',receiver);before=digest(original);initial=valid(original)['volume']
                       target=clone(original,'receiver')
                       tools=bridges(parts);row['tools']=len(tools)
-                      row['stage']='fusion' if mode=='fused_cut' else 'cut'
-                      if mode=='fused_cut':
-                          fused=clone(tools[0],'fused')
-                          for i,o in enumerate(tools[1:],1):
-                              row['operation_index']=i
-                              boolean(fused,o,'UNION');valid(fused)
-                          row['tool_quality']=valid(fused)
-                          row['stage']='cut';boolean(target,fused,'DIFFERENCE');valid(target)
+                      row['stage']='fusion'
+                      if mode=='balanced_union':
+                          level=[clone(o,'balanced_piece') for o in tools]
+                          depth=0
+                          while len(level)>1:
+                              nxt=[]
+                              for i in range(0,len(level),2):
+                                  a=level[i]
+                                  if i+1<len(level):
+                                      b=level[i+1];row['operation_index']=[depth,i//2]
+                                      boolean(a,b,'UNION');valid(a);remove(b)
+                                  nxt.append(a)
+                              level=nxt;depth+=1
+                          fused=level[0]
                       else:
-                          for i,o in enumerate(tools):
-                              row['operation_index']=i
-                              if overlap(target,o)>1e-8:
-                                  boolean(target,o,'DIFFERENCE');valid(target)
+                          fused=clone(tools[0],'collection_fused')
+                          group=bpy.data.collections.new('sweep_operands')
+                          bpy.context.scene.collection.children.link(group)
+                          for o in tools[1:]:group.objects.link(o)
+                          bpy.context.view_layer.objects.active=fused
+                          m=fused.modifiers.new('batch_union','BOOLEAN')
+                          m.operation='UNION';m.solver='EXACT';m.operand_type='COLLECTION';m.collection=group
+                          bpy.ops.object.modifier_apply(modifier=m.name)
+                          bpy.context.view_layer.update();valid(fused)
+                      row['tool_quality']=valid(fused)
+                      row['stage']='cut';boolean(target,fused,'DIFFERENCE');valid(target)
                       row['stage']='verify'
                       q=valid(target);row['receiver']=q;row['removed']=initial-q['volume']
                       row['peak_remaining_bridge_overlap']=max(overlap(target,o) for o in tools)
@@ -199,13 +212,13 @@ jobs:
                   except Exception:
                       row['diagnostic']=traceback.format_exc()
                   row['seconds']=time.monotonic()-t
-                  results.append(row);print('CJM_R4_REPORT',json.dumps(row),flush=True)
-          Path('cjm-double-evidence/r4_direct_union.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='two artificial fixed-axis convex-component fixtures, conservative cube-padded bridges, no bearings',results=results),indent=2))
+                  results.append(row);print('CJM_R5_REPORT',json.dumps(row),flush=True)
+          Path('cjm-double-evidence/r5_union_order.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='two artificial fixed-axis convex-component fixtures, conservative cube-padded bridges, no bearings',results=results),indent=2))
           assert len(results)==4
           # Research completeness is separate from candidate acceptance.
           PY
-          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r4.py" 2>&1 | tee cjm-double-evidence/r4_direct_union.log
-          test -s cjm-double-evidence/r4_direct_union.json
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r5.py" 2>&1 | tee cjm-double-evidence/r5_union_order.log
+          test -s cjm-double-evidence/r5_union_order.json
       - name: Preserve diagnostics even on failure
         if: always()
         uses: actions/upload-artifact@v4
