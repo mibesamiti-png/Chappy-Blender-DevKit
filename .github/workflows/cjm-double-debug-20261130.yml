@@ -84,141 +84,177 @@ jobs:
         run: |
           set -euo pipefail
           "$BLENDER_PATH" --version | head -n 3
-      - name: R5 research batch and balanced convex bridge fusion
+      - name: R8 generate R7-style direct lofts and native cut witnesses
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p cjm-double-evidence
-          cat > "$RUNNER_TEMP/cjm_r5.py" <<'PY'
-          import bpy,bmesh,math,json,time,traceback
+          python3 -m venv "$RUNNER_TEMP/cjm-r8-env"
+          "$RUNNER_TEMP/cjm-r8-env/bin/pip" install --disable-pip-version-check --retries 1 --timeout 20 'numpy==2.2.6' 'shapely==2.1.2'
+          cat > "$RUNNER_TEMP/cjm_r8_generate.py" <<'PY'
+          import math,json
           from pathlib import Path
-          from itertools import product
+          import numpy as np
+          from shapely import constrained_delaunay_triangles
+          from shapely.geometry import box,Polygon
+          from shapely.geometry.polygon import orient
+          from shapely.affinity import rotate
+          from shapely.ops import unary_union
+          CASES={
+           'anisotropic_taper':([((3,-.8,5,.8),(3.3,-.35,4.5,.35))],(2.7,2.7,5.5,5.5)),
+           'skew_tip':([((3,-.45,5,.45),(3.3,.25,5.2,1.15))],(2.7,2.7,5.5,5.5)),
+           'two_changing_tabs':([((2.7,-.3,4.7,.3),(2.9,-.45,4.8,.45)),((3.9,.3,4.7,1.2),(3.7,.45,4.7,1.35)),((3.9,-1.2,4.7,-.3),(3.8,-1.05,4.6,-.45))],(2.9,2.9,5.6,5.6)),
+          }
+          def section(pair,z):
+              a,b=map(np.array,pair);return box(*((1-z)*a+z*b))
+          def sweep(parts,step,bridge=False):
+              out=[]
+              for p in parts:
+                  poses=[rotate(p,i*step,origin=(0,0)) for i in range(round(90/step)+1)]
+                  if not bridge:out.extend(poses);continue
+                  sag=max(math.hypot(x,y) for x,y in p.exterior.coords)*(1-math.cos(math.radians(step/2)))
+                  out.extend(a.union(b).convex_hull.buffer(sag/math.cos(math.pi/64),quad_segs=16) for a,b in zip(poses,poses[1:]))
+              return unary_union(out)
+          def ring(g,n=256):
+              if g.geom_type!='Polygon' or len(g.interiors):raise ValueError('unsupported topology')
+              p=np.asarray(orient(g,sign=1).exterior.coords)[:-1];p=np.roll(p,-int(np.argmin(np.arctan2(p[:,1],p[:,0]))),axis=0);p=np.vstack([p,p[0]])
+              d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+              u=np.arange(n)*d[-1]/n
+              return np.column_stack([np.interp(u,d,p[:,i]) for i in range(2)])
+          def loft(rs):
+              n=len(rs[0]);vs=[];fs=[]
+              for k,r in enumerate(rs):vs.extend([(float(x),float(y),k/8) for x,y in r])
+              for k in range(8):
+                  for i in range(n):
+                      a=k*n+i;b=k*n+(i+1)%n;c=b+n;d=a+n
+                      fs.extend([(a,b,c),(a,c,d)])
+              for k,up in ((0,False),(8,True)):
+                  r=rs[k];ids={tuple(p):i+k*n for i,p in enumerate(r)}
+                  for t in constrained_delaunay_triangles(Polygon(r)).geoms:
+                      f=[ids[tuple(x)] for x in list(orient(t,sign=1).exterior.coords)[:3]]
+                      fs.append(f if up else f[::-1])
+              return vs,fs
+          from shapely import contains_xy
+          data=[]
+          for name,(pairs,tb) in CASES.items():
+              travel=max(math.hypot(b[i]-a[i],b[j]-a[j]) for a,b in pairs for i in (0,2) for j in (1,3))
+              # Reference: 32 slices, dense sampled poses, independent of tool loft.
+              # Receiver extends past both axial caps to avoid artificial coplanar caps.
+              # It remains connected outside tool region; check topology after cut.
+              target=box(*tb)
+              xy=np.stack(np.meshgrid(np.linspace(tb[0],tb[2],58)[1:-1],np.linspace(tb[1],tb[3],58)[1:-1]),-1).reshape(-1,2)
+              witnesses=[];ref_vol=0
+              for i in range(32):
+                  z=(i+.5)/32;ref=sweep([section(p,z) for p in pairs],.5).intersection(target)
+                  ref_vol+=ref.area/32
+                  inside=contains_xy(ref,xy[:,0],xy[:,1])
+                  # Keep witnesses away from exact reference boundary. Finite sample, not certification.
+                  interior=contains_xy(ref.buffer(-.0001),xy[:,0],xy[:,1])
+                  exterior=~contains_xy(ref.buffer(.0001),xy[:,0],xy[:,1])
+                  for j in np.where(interior|exterior)[0]:
+                      witnesses.append([float(xy[j,0]),float(xy[j,1]),z,int(inside[j])])
+              shapes=[sweep([section(p,k/8) for p in pairs],5,True) for k in range(9)]
+              for mode in ('aligned','aligned_buffer'):
+                  pad=travel/16 if mode.endswith('buffer') else 0
+                  rs=[ring(g.buffer(pad,quad_segs=16) if pad else g) for g in shapes]
+                  for k in range(1,9):
+                      shift=min(range(256),key=lambda j:float(np.sum((rs[k-1]-np.roll(rs[k],j,axis=0))**2)))
+                      rs[k]=np.roll(rs[k],shift,axis=0)
+                  vs,fs=loft(rs)
+                  data.append(dict(case=name,mode=mode,bounds=tb,vertices=vs,faces=fs,witnesses=witnesses,reference_volume=ref_vol))
+          Path('cjm-double-evidence/r8_inputs.json').write_text(json.dumps(data,separators=(',',':')))
+          PY
+          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r8_generate.py"
+      - name: R8 native single cut and independent occupancy check
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/cjm_r8_native.py" <<'PY'
+          import bpy,bmesh,json,time,traceback
+          from pathlib import Path
           from mathutils import Vector
+          from mathutils.bvhtree import BVHTree
           
-          def prism(x0,x1,y0,y1,z0,z1,scale=1):
-              return [(x,y*(scale if x==x1 else 1),z*(scale if x==x1 else 1))
-                      for x,y,z in product((x0,x1),(y0,y1),(z0,z1))]
-          def rotate(v,a):
-              x,y,z=v;c,s=math.cos(a),math.sin(a)
-              return (c*x-s*y,s*x+c*y,z)
-          def hull(name,points):
+          def make(name,vertices,faces):
+              mesh=bpy.data.meshes.new(name);mesh.from_pydata(vertices,[],faces);mesh.update()
+              o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);return o
+          def cube(tb):
+              x,y,X,Y=tb;z,Z=-.1,1.1
+              return make('receiver',[(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+          def digest(o):
+              return tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(f.vertices) for f in o.data.polygons)
+          def quality(o):
               bm=bmesh.new()
               try:
-                  vs=[bm.verts.new(p) for p in points]
-                  bmesh.ops.remove_doubles(bm,verts=vs,dist=1e-7)
-                  bmesh.ops.convex_hull(bm,input=list(bm.verts),use_existing_faces=False)
-                  loose=[v for v in bm.verts if not v.link_faces]
-                  if loose:bmesh.ops.delete(bm,geom=loose,context='VERTS')
-                  bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
-                  mesh=bpy.data.meshes.new(name);bm.to_mesh(mesh)
-                  obj=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(obj)
-                  return obj
-              finally:bm.free()
-          def quality(obj,allow_empty=False):
-              bm=bmesh.new()
-              try:
-                  bm.from_mesh(obj.data)
-                  if not bm.faces and allow_empty:return {'volume':0.,'faces':0,'closed':True,'components':0}
-                  closed=bool(bm.faces) and all(e.is_manifold and e.is_contiguous for e in bm.edges) and all(v.link_faces for v in bm.verts)
-                  vol=bm.calc_volume(signed=True)
+                  bm.from_mesh(o.data)
                   seen=set();components=0
                   for v in bm.verts:
                       if v in seen:continue
-                      components+=1;seen.add(v);stack=[v]
+                      seen.add(v);stack=[v];components+=1
                       while stack:
                           for e in stack.pop().link_edges:
                               for w in e.verts:
                                   if w not in seen:seen.add(w);stack.append(w)
-                  return dict(volume=vol,faces=len(bm.faces),closed=closed,components=components)
+                  q=dict(closed=bool(bm.faces) and all(e.is_manifold and e.is_contiguous for e in bm.edges) and all(v.link_faces for v in bm.verts),volume=bm.calc_volume(signed=True),faces=len(bm.faces),components=components)
+                  if not q['closed'] or q['volume']<=0 or components!=1:raise ValueError(str(q))
+                  return q
               finally:bm.free()
-          def valid(obj,allow_empty=False):
-              q=quality(obj,allow_empty)
-              if not q['closed'] or (q['faces'] and q['volume']<=1e-12):raise ValueError(str(q))
-              return q
-          def clone(obj,name):
-              o=obj.copy();o.data=obj.data.copy();o.name=name;bpy.context.collection.objects.link(o);return o
-          def remove(o):
-              mesh=o.data;bpy.data.objects.remove(o,do_unlink=True)
-              if not mesh.users:bpy.data.meshes.remove(mesh)
-          def digest(o):
-              return (tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(f.vertices) for f in o.data.polygons))
-          def boolean(a,b,op):
-              bpy.context.view_layer.objects.active=a
-              m=a.modifiers.new('research','BOOLEAN');m.operation=op;m.solver='EXACT';m.object=b
-              bpy.ops.object.modifier_apply(modifier=m.name)
-              bpy.context.view_layer.update()
-          def overlap(a,b):
-              p=clone(a,'intersection_witness')
-              try:boolean(p,b,'INTERSECT');return valid(p,True)['volume']
-              finally:remove(p)
-          def bridges(parts):
-              out=[]
-              for p in parts:
-                  r=max(math.hypot(x,y) for x,y,z in p)
-                  d=r*(1-math.cos(math.radians(2.5)))
-                  for k in range(18):
-                      pts=[rotate(v,math.radians(a)) for a in (k*5,(k+1)*5) for v in p]
-                      # A cube contains the sagitta ball; conservative, not minimal.
-                      pts=[(x+i*d,y+j*d,z+l*d) for x,y,z in pts for i,j,l in product((-1,1),repeat=3)]
-                      o=hull('bridge',pts);valid(o);out.append(o)
-              return out
-          cases={
-              'tapered_tip':([prism(3,5,-.45,.45,-.6,.6,.7)],prism(2.7,5.5,2.7,5.5,-1,1)),
-              'two_tabs':([prism(2.7,4.7,-.3,.3,-.5,.5),prism(3.9,4.7,.3,1.2,-.5,.8),prism(3.9,4.7,-1.2,-.3,-.8,.3)],prism(2.9,5.6,2.9,5.6,-1,1))
-          }
-          results=[]
-          for label,(parts,receiver) in cases.items():
-              for mode in ('balanced_union','collection_union'):
-                  bpy.ops.wm.read_factory_settings(use_empty=True)
-                  row=dict(case=label,method=mode,outcome='rejected',stage='construct')
-                  t=time.monotonic()
-                  try:
-                      original=hull('original',receiver);before=digest(original);initial=valid(original)['volume']
-                      target=clone(original,'receiver')
-                      tools=bridges(parts);row['tools']=len(tools)
-                      row['stage']='fusion'
-                      if mode=='balanced_union':
-                          level=[clone(o,'balanced_piece') for o in tools]
-                          depth=0
-                          while len(level)>1:
-                              nxt=[]
-                              for i in range(0,len(level),2):
-                                  a=level[i]
-                                  if i+1<len(level):
-                                      b=level[i+1];row['operation_index']=[depth,i//2]
-                                      boolean(a,b,'UNION');valid(a);remove(b)
-                                  nxt.append(a)
-                              level=nxt;depth+=1
-                          fused=level[0]
-                      else:
-                          fused=clone(tools[0],'collection_fused')
-                          group=bpy.data.collections.new('sweep_operands')
-                          bpy.context.scene.collection.children.link(group)
-                          for o in tools[1:]:group.objects.link(o)
-                          bpy.context.view_layer.objects.active=fused
-                          m=fused.modifiers.new('batch_union','BOOLEAN')
-                          m.operation='UNION';m.solver='EXACT';m.operand_type='COLLECTION';m.collection=group
-                          bpy.ops.object.modifier_apply(modifier=m.name)
-                          bpy.context.view_layer.update();valid(fused)
-                      row['tool_quality']=valid(fused)
-                      row['stage']='cut';boolean(target,fused,'DIFFERENCE');valid(target)
-                      row['stage']='verify'
-                      q=valid(target);row['receiver']=q;row['removed']=initial-q['volume']
-                      row['peak_remaining_bridge_overlap']=max(overlap(target,o) for o in tools)
-                      row['source_unchanged']=digest(original)==before
-                      if not row['source_unchanged'] or row['removed']<=0 or row['peak_remaining_bridge_overlap']>1e-6 or q['components']!=1:
-                          raise ValueError('cut evidence rejected')
-                      row['outcome']='accepted'
-                  except Exception:
-                      row['diagnostic']=traceback.format_exc()
-                  row['seconds']=time.monotonic()-t
-                  results.append(row);print('CJM_R5_REPORT',json.dumps(row),flush=True)
-          Path('cjm-double-evidence/r5_union_order.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='two artificial fixed-axis convex-component fixtures, conservative cube-padded bridges, no bearings',results=results),indent=2))
-          assert len(results)==4
-          # Research completeness is separate from candidate acceptance.
+          def tree(o):
+              bm=bmesh.new()
+              try:
+                  bm.from_mesh(o.data);return BVHTree.FromBMesh(bm,epsilon=0)
+              finally:bm.free()
+          def inside(t,p):
+              # Nearest-point outward-normal sign, independent of Boolean INTERSECT.
+              # Cross-check with parity along a fixed non-axis ray; ambiguous samples excluded and counted.
+              loc,n,idx,d=t.find_nearest(p)
+              if loc is None or d<1e-6:return None
+              sign=(p-loc).dot(n)<0
+              direction=Vector((.271,.419,.866)).normalized()
+              cur=p.copy();hits=0
+              for _ in range(100):
+                  hit,normal,ind,dist=t.ray_cast(cur,direction,100.)
+                  if hit is None:break
+                  if abs(normal.dot(direction))<1e-7:return None
+                  hits+=1;cur=hit+direction*2e-6
+              else:return None
+              parity=bool(hits%2)
+              return parity if parity==sign else None
+          rows=[]
+          for case in json.loads(Path('cjm-double-evidence/r8_inputs.json').read_text()):
+              bpy.ops.wm.read_factory_settings(use_empty=True)
+              row=dict(case=case['case'],mode=case['mode'],outcome='rejected',stage='construct')
+              t=time.monotonic()
+              try:
+                  original=cube(case['bounds']);before=digest(original);initial=quality(original)['volume']
+                  target=original.copy();target.data=original.data.copy();bpy.context.collection.objects.link(target)
+                  tool=make('R7_direct_loft',case['vertices'],case['faces']);row['tool']=quality(tool)
+                  row['stage']='cut'
+                  bpy.context.view_layer.objects.active=target
+                  mod=target.modifiers.new('cut','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=tool
+                  bpy.ops.object.modifier_apply(modifier=mod.name);bpy.context.view_layer.update()
+                  row['receiver']=quality(target);row['source_unchanged']=before==digest(original)
+                  row['removed']=initial-row['receiver']['volume'];row['reference_volume']=case['reference_volume']
+                  row['stage']='verify'
+                  tt,rt=tree(tool),tree(target)
+                  miss=excess=ambiguity=inconsistent=reference_inside=0
+                  for x,y,z,ref in case['witnesses']:
+                      p=Vector((x,y,z));a,b=inside(tt,p),inside(rt,p)
+                      reference_inside+=ref
+                      if a is None or b is None:ambiguity+=1;continue
+                      if a==b:inconsistent+=1
+                      if ref and b:miss+=1
+                      if not ref and not b:excess+=1
+                  row.update(witnesses=len(case['witnesses']),reference_inside=reference_inside,ambiguous=ambiguity,cut_tool_disagreements=inconsistent,missed=miss,excess=excess)
+                  if row['source_unchanged'] and row['removed']>0 and miss==0 and ambiguity==0 and inconsistent==0:row['outcome']='accepted_sampled'
+                  else:row['outcome']='measured_not_accepted'
+              except Exception:row['diagnostic']=traceback.format_exc()
+              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R8_REPORT',json.dumps(row),flush=True)
+          Path('cjm-double-evidence/r8_native_cut.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='six R7-style direct loft tools; artificial fixed axis, extended prism receiver, no bearing, zero clearance; finite sample not exact proof',results=rows),indent=2))
+          assert len(rows)==6
           PY
-          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r5.py" 2>&1 | tee cjm-double-evidence/r5_union_order.log
-          test -s cjm-double-evidence/r5_union_order.json
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r8_native_cut.log
+          test -s cjm-double-evidence/r8_native_cut.json
       - name: Preserve diagnostics even on failure
         if: always()
         uses: actions/upload-artifact@v4
