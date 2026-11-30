@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      BLENDER_VERSION: '4.4.3'
-      BLENDER_SHA256: '8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946'
+      BLENDER_VERSION: '4.5.15'
+      BLENDER_SHA256: '0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e'
       LIBGL_ALWAYS_SOFTWARE: '1'
     steps:
       - uses: actions/checkout@v4
@@ -43,8 +43,8 @@ jobs:
         id: blender-archive-cache
         uses: actions/cache/restore@v4
         with:
-          path: ${{ runner.temp }}/blender-4.4.3-linux-x64.tar.xz
-          key: cbdk-official-blender-linux-x64-pinned-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+          path: ${{ runner.temp }}/blender-4.5.15-linux-x64.tar.xz
+          key: cbdk-official-blender-linux-x64-pinned-v1-4.5.15-0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e
       - name: Obtain and verify pinned official Blender archive
         shell: bash
         env:
@@ -81,7 +81,7 @@ jobs:
         if: steps.blender-archive-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: ${{ runner.temp }}/blender-4.4.3-linux-x64.tar.xz
+          path: ${{ runner.temp }}/blender-4.5.15-linux-x64.tar.xz
           key: ${{ steps.blender-archive-cache.outputs.cache-primary-key }}
       - name: Extract verified Blender archive for this job
         shell: bash

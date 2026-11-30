@@ -69,3 +69,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Phase 2b first native result
 [NATIVE_RESULTS.md](NATIVE_RESULTS.md), [actual log markers](NATIVE_FIRST_RESULT.json): exact head 6fe36fcdcb5b6bc0f8157dd7b47142bdf4901150 ordinary CI 3/3 and native CI 1/1 successful. 24/24 report matches, median wall 8.867 → 4.555 s (48.63% lower), child CPU approximately unchanged. Bounded four-case candidate positive; full CI speedup, peak memory, fault isolation and adoption not established. Next: bounded repeatability/resource/failure checks. No shared CI changes. New documentation HEAD requires separate ordinary CI verification.
+
+## Phase 2c checkpoint
+[NATIVE_RESOURCE_PLAN.md](NATIVE_RESOURCE_PLAN.md), [repeat evidence](NATIVE_REPEAT_RESULT.json). Unchanged 4.4.3 repeat 24/24, combined 48/48, 6/6 pairs faster; second run 13.160 → 6.862 s. New single DIL research job uses 4.5.15, adds sampled descendant RSS/host available and bounded static-preflight failure control. Pending native results; no shared CI change or adoption.

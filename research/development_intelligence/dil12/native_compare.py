@@ -9,6 +9,7 @@ import resource
 import statistics
 import sys
 import time
+import threading
 
 PIN = "95117011924588a7b57758a4d26d7564859539bd"
 CASES = (
@@ -44,7 +45,7 @@ def prepare(root):
     from scripts import blender_surface_inventory_smoke as smoke
     require(Path(smoke.__file__).resolve() == root / "scripts/blender_surface_inventory_smoke.py",
             "unexpected original fixture module")
-    require(bpy.app.background and bpy.app.version_string.startswith("4.4.3"), "wrong Blender")
+    require(bpy.app.background and bpy.app.version_string.startswith(os.environ["BLENDER_VERSION"]), "wrong Blender")
     target = root / "reports/ci/dil12-prep"
     target.mkdir(parents=True, exist_ok=False)
     start = time.perf_counter()
@@ -57,6 +58,74 @@ def prepare(root):
 def cpu():
     usage = resource.getrusage(resource.RUSAGE_CHILDREN)
     return usage.ru_utime + usage.ru_stime
+
+
+def descendants(pid):
+    # Each worker thread can launch children; /proc/PID/task/TID/children
+    # must be read for every thread, not just the process leader.
+    seen, pending = {pid}, [pid]
+    while pending:
+        current = pending.pop()
+        for path in Path(f"/proc/{current}/task").glob("*/children"):
+            try:
+                children = [int(v) for v in path.read_text().split()]
+            except (FileNotFoundError, ProcessLookupError):
+                continue
+            for child in children:
+                if child not in seen:
+                    seen.add(child)
+                    pending.append(child)
+    seen.remove(pid)
+    return seen
+
+
+def sample_memory():
+    total, count = 0, 0
+    for pid in descendants(os.getpid()):
+        try:
+            fields = Path(f"/proc/{pid}/status").read_text().splitlines()
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        for line in fields:
+            if line.startswith("VmRSS:"):
+                total += int(line.split()[1])
+                count += 1
+                break
+    available = next(int(line.split()[1]) for line in Path("/proc/meminfo").read_text().splitlines()
+                     if line.startswith("MemAvailable:"))
+    return total, count, available
+
+
+class MemorySampler:
+    def __init__(self):
+        self.stop = threading.Event()
+        self.rows = []
+        self.error = None
+        self.thread = threading.Thread(target=self.collect)
+
+    def collect(self):
+        try:
+            while not self.stop.is_set():
+                self.rows.append(sample_memory())
+                self.stop.wait(0.05)
+        except Exception as exc:
+            self.error = exc
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def __exit__(self, *args):
+        self.stop.set()
+        self.thread.join()
+
+    def report(self):
+        require(self.error is None and self.rows and max(r[1] for r in self.rows) > 0,
+                "memory sampler did not observe child processes")
+        return {"sample_count": len(self.rows), "peak_descendant_rss_sum_kib": max(r[0] for r in self.rows),
+                "peak_observed_descendants": max(r[1] for r in self.rows),
+                "min_host_available_kib": min(r[2] for r in self.rows),
+                "sample_interval_seconds": 0.05}
 
 
 def compare(root, blender, out):
@@ -72,7 +141,7 @@ def compare(root, blender, out):
     # original assertions. Compare all fields exactly, no ignored fields.
     expected = {label: load(prep / ("r20_" + label + ".json"))
                 for label, *_ in CASES}
-    require(all(v["blender_version"].startswith("4.4.3") for v in expected.values()),
+    require(all(v["blender_version"].startswith(os.environ["BLENDER_VERSION"]) for v in expected.values()),
             "unexpected original report version")
     meta = {"pinned_source": PIN, "blender_executable_sha256": digest(blender),
             "prep": load(prep / "prep_metadata.json"), "inputs_sha256": hashes,
@@ -81,7 +150,7 @@ def compare(root, blender, out):
                 "scripts/blender_glb_surface_review.py", "cbdk/glb_surface_pipeline.py")},
             "platform": platform.platform(), "python": platform.python_version(),
             "logical_cores": os.cpu_count(),
-            "affinity": len(os.sched_getaffinity(0)), "peak_memory": "not_measured"}
+            "affinity": len(os.sched_getaffinity(0)), "memory_metric": "sampled descendant RSS sum; shared pages may be counted repeatedly"}
     save(out / "metadata.json", meta)
 
     def arm(pair, workers):
@@ -101,19 +170,21 @@ def compare(root, blender, out):
             require(report == load(target) == expected[label], "full report mismatch: " + label)
             return {"case": label, "seconds": elapsed, "status": "matched"}
         start_cpu, start = cpu(), time.perf_counter()
-        if workers == 1:
-            rows = [run_case(case) for case in CASES]
-        else:
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                rows = list(pool.map(run_case, CASES))
+        with MemorySampler() as sampler:
+            if workers == 1:
+                rows = [run_case(case) for case in CASES]
+            else:
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    rows = list(pool.map(run_case, CASES))
         seconds, child_cpu = time.perf_counter() - start, cpu() - start_cpu
+        memory = sampler.report()
         require([row["case"] for row in rows] == [case[0] for case in CASES], "case coverage")
         require({p.name for p in directory.iterdir()} == {c[0]+".json" for c in CASES},
                 "output coverage")
         require({name: digest(path) for name, path in inputs.items()} == hashes, "input drift")
         data = {"pair": pair, "workers": workers, "wall_seconds": seconds,
                 "sum_case_seconds": sum(row["seconds"] for row in rows),
-                "child_cpu_seconds": child_cpu, "rows": rows}
+                "child_cpu_seconds": child_cpu, "memory": memory, "rows": rows}
         save(out / f"pair{pair}-workers{workers}.json", data)
         print("DIL12_ARM " + json.dumps(data, sort_keys=True), flush=True)
         return data
@@ -133,6 +204,35 @@ def compare(root, blender, out):
                "paired_wall_ratios": ratios, "paired_child_cpu_ratios": cpu_ratios,
                "all_pairs_faster": all(r < 1 for r in ratios),
                "scope": "four untimed R20 cases only; not CI speedup or adoption"}
+    # Bounded failure control: corrupt synthetic input is rejected by the
+    # existing strict preflight; a valid sibling must still finish correctly.
+    # A failed batch is never recorded as a successful complete batch.
+    fault_dir = out / "failure-control"
+    fault_dir.mkdir()
+    invalid = fault_dir / "invalid.glb"
+    invalid.write_bytes(b"not a GLB")
+    bad_output, good_output = fault_dir / "bad.json", fault_dir / "good.json"
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        bad = pool.submit(pipeline.run_glb_surface_review, blender, invalid,
+                          inputs["2048_base"], bad_output, profile="expanded_2048")
+        good = pool.submit(pipeline.run_glb_surface_review, blender,
+                           inputs["2048_base"], inputs["retessellated"], good_output,
+                           profile="expanded_2048")
+        try:
+            bad.result()
+        except pipeline.GLBSurfacePipelineError as exc:
+            require("static preflight" in str(exc), "unexpected failure reason")
+        else:
+            raise RuntimeError("invalid input accepted")
+        require(good.result() == load(good_output) == expected["same"], "sibling report changed")
+    require(not bad_output.exists(), "failed case published report")
+    require({name: digest(path) for name, path in inputs.items()} == hashes, "failure changed inputs")
+    fault = {"bad_input_rejected": True, "good_sibling_matched": True,
+             "bad_output_absent": True, "batch_success": False, "scope": "static preflight only"}
+    save(out / "failure_control.json", fault)
+    print("DIL12_FAILURE_CONTROL " + json.dumps(fault, sort_keys=True), flush=True)
+
+    summary["failure_control"] = fault
     save(out / "summary.json", summary)
     print("DIL12_NATIVE_RESULT " + json.dumps(summary, sort_keys=True), flush=True)
 
