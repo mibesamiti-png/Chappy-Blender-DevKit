@@ -1,0 +1,58 @@
+name: CJM isolated double fixture reproduction
+on:
+  pull_request:
+    paths:
+      - 'experiments/cjm_double_debug_20261130/**'
+      - '.github/workflows/cjm-double-debug-20261130.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cjm-double-debug-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  double-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BLENDER_VERSION: '4.4.3'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install headless libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1
+      - name: Download official Blender and validate digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://download.blender.org/release/Blender${BLENDER_VERSION%.*}"
+          archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --connect-timeout 30 "$base/blender-${BLENDER_VERSION}.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --connect-timeout 30 "$base/$archive" -o "$archive"
+          grep -F "$archive" blender.sha256 | sha256sum --check --status
+          tar -xJf "$archive"
+          echo "BLENDER_PATH=$PWD/blender-${BLENDER_VERSION}-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Run both original CJM fixtures independently
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p cjm-double-evidence
+          provider=experiments/team_a_staged/providers/chappy_joint_maker_v042_debug_fix.zip
+          echo "91700f02210e03940eee38f1939f6a7d9778ed9406f902e9359f73bf5f4a88c1  $provider" | sha256sum -c || exit 1
+          failed=0
+          for case in DOUBLE DOUBLE_CENTRAL; do
+            "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python experiments/cjm_double_debug_20261130/probe.py -- "$provider" "$case" "cjm-double-evidence/$case.json" 2>&1 | tee "cjm-double-evidence/$case.log" || failed=1
+            test -s "cjm-double-evidence/$case.json" || failed=1
+          done
+          exit "$failed"
+      - name: Preserve diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cjm-double-debug-evidence
+          path: cjm-double-evidence/
+          if-no-files-found: warn
+          retention-days: 30
