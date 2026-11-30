@@ -6,3 +6,6 @@ ACTIVE — first frozen decision-snapshot experiment, not adopted. [Method](METH
 
 ## Phase 2 frozen
 [TRACE_METHOD.md](TRACE_METHOD.md), [trace replay](trace.js), [fixtures](TRACE_CASES.json). 3 development + 8 holdout traces; one replay from frozen commit, then bounded stop decision. Previous ordinary workflows 3/3 succeeded; DIL-12 intent-only result is not DIL-13 proof.
+
+## Phase 2 result
+[TRACE_RESULTS.md](TRACE_RESULTS.md), [raw](TRACE_FIRST_RESULT.json): held-out 8/8 exact traces, 32/32 exact events, 0 unexpected effects, 0 missed, 0 budget overrun. PASS; next advisory final handoff only, no more experiments.

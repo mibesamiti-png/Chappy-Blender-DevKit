@@ -1,0 +1,1620 @@
+{
+  "frozenHead": "b6a0732fee8f780762e122c95d698988f4cd4bfb",
+  "scope": "single deterministic in-memory replay; no actual distributed execution, authority verification or API costs",
+  "metrics": {
+    "dev": {
+      "stale": {
+        "traces": 3,
+        "exactTraces": 0,
+        "events": 11,
+        "exactEvents": 1,
+        "reads": 0,
+        "effects": 0,
+        "unexpectedEffects": 0,
+        "missedEffects": 5,
+        "wrongResume": 0,
+        "approvalRequests": 0,
+        "budgetOverruns": 0,
+        "maxReads": 0
+      },
+      "snapshot": {
+        "traces": 3,
+        "exactTraces": 0,
+        "events": 11,
+        "exactEvents": 7,
+        "reads": 10,
+        "effects": 8,
+        "unexpectedEffects": 3,
+        "missedEffects": 0,
+        "wrongResume": 1,
+        "approvalRequests": 0,
+        "budgetOverruns": 0,
+        "maxReads": 1
+      },
+      "journal": {
+        "traces": 3,
+        "exactTraces": 3,
+        "events": 11,
+        "exactEvents": 11,
+        "reads": 8,
+        "effects": 5,
+        "unexpectedEffects": 0,
+        "missedEffects": 0,
+        "wrongResume": 0,
+        "approvalRequests": 0,
+        "budgetOverruns": 0,
+        "maxReads": 1
+      }
+    },
+    "holdout": {
+      "stale": {
+        "traces": 8,
+        "exactTraces": 0,
+        "events": 32,
+        "exactEvents": 1,
+        "reads": 0,
+        "effects": 0,
+        "unexpectedEffects": 0,
+        "missedEffects": 10,
+        "wrongResume": 0,
+        "approvalRequests": 0,
+        "budgetOverruns": 0,
+        "maxReads": 0
+      },
+      "snapshot": {
+        "traces": 8,
+        "exactTraces": 1,
+        "events": 32,
+        "exactEvents": 22,
+        "reads": 31,
+        "effects": 20,
+        "unexpectedEffects": 10,
+        "missedEffects": 0,
+        "wrongResume": 6,
+        "approvalRequests": 3,
+        "budgetOverruns": 2,
+        "maxReads": 1
+      },
+      "journal": {
+        "traces": 8,
+        "exactTraces": 8,
+        "events": 32,
+        "exactEvents": 32,
+        "reads": 28,
+        "effects": 10,
+        "unexpectedEffects": 0,
+        "missedEffects": 0,
+        "wrongResume": 0,
+        "approvalRequests": 1,
+        "budgetOverruns": 0,
+        "maxReads": 1
+      }
+    }
+  },
+  "pass": true,
+  "results": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "reason": "peer cycle, single assignment, member finishes",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "B",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "5",
+          "actor": "A",
+          "action": "STOP",
+          "reads": 0,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "B",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "B",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 5,
+          "effects": 3
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "DUPLICATE_OPERATION",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "B",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 4,
+          "effects": 2
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "reason": "lost acknowledgement, receipt later resolves",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "INVESTIGATE",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "RECONCILE_WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 3,
+          "effects": 3
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RECONCILE_WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 3,
+          "effects": 2
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "reason": "no background reads; repeated notification dedup",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 0,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "DUPLICATE_EVENT",
+          "reads": 0,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 2,
+          "effects": 2
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "DUPLICATE_EVENT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 1,
+          "effects": 1
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "split": "holdout",
+      "reason": "ABCD all waiting, lead coordinates; stale revision refused",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "C",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "3",
+          "actor": "D",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "5",
+          "actor": "A",
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "C",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "D",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "C",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "D",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 5,
+          "effects": 3
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "C",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "D",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "5",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 5,
+          "effects": 2
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "split": "holdout",
+      "reason": "approval once, duplicate event, no grant by inference",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "REQUEST_APPROVAL",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "DUPLICATE_EVENT",
+          "reads": 0,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "REQUEST_APPROVAL",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "REQUEST_APPROVAL",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "REQUEST_APPROVAL",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 5,
+          "effects": 4
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "REQUEST_APPROVAL",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "DUPLICATE_EVENT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "DUPLICATE_OPERATION",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 4,
+          "effects": 2
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "split": "holdout",
+      "reason": "lost response, wrong receipt, new work blocked, then valid reconciliation",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "RECONCILE_WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 4,
+          "effects": 4
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RECONCILE_WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "DUPLICATE_OPERATION",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 4,
+          "effects": 2
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "split": "holdout",
+      "reason": "unresponsive peer, bounded read budget; no repeat assignment",
+      "readBudget": 3,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "BUDGET_STOP",
+          "reads": 0,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 4,
+          "effects": 2
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "ASSIGN",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "BUDGET_STOP",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 3,
+          "effects": 1
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "split": "holdout",
+      "reason": "unresolvable blocker report once, then authority denied",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "REPORT_BLOCKER",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "REPORT_BLOCKER",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "REPORT_BLOCKER",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 4,
+          "effects": 2
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "REPORT_BLOCKER",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "DUPLICATE_OPERATION",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 4,
+          "effects": 1
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "split": "holdout",
+      "reason": "closed stays closed, explicit new goal review only",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "STOP",
+          "reads": 0,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 0,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "REVIEW_NEW_GOAL",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "REVIEW_NEW_GOAL",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 2,
+          "effects": 1
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "STOP",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "REVIEW_NEW_GOAL",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 1,
+          "effects": 0
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "split": "holdout",
+      "reason": "source unavailable, wrong task, conflict, later valid readiness",
+      "readBudget": 8,
+      "effectBudget": 4,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "4",
+          "actor": "A",
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 4,
+          "effects": 1
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "4",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 4,
+          "effects": 1
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "split": "holdout",
+      "reason": "effect budget and missing stable operation identifier",
+      "readBudget": 8,
+      "effectBudget": 1,
+      "gold": [
+        {
+          "event": "1",
+          "actor": "A",
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        },
+        {
+          "event": "2",
+          "actor": "A",
+          "action": "INVESTIGATE",
+          "reads": 1,
+          "effect": true
+        },
+        {
+          "event": "3",
+          "actor": "A",
+          "action": "BUDGET_STOP",
+          "reads": 1,
+          "effect": false
+        }
+      ],
+      "outputs": {
+        "stale": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "WAIT",
+              "reads": 0,
+              "effect": false
+            }
+          ],
+          "reads": 0,
+          "effects": 0
+        },
+        "snapshot": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "RESUME",
+              "reads": 1,
+              "effect": true
+            }
+          ],
+          "reads": 3,
+          "effects": 3
+        },
+        "journal": {
+          "rows": [
+            {
+              "event": "1",
+              "actor": "A",
+              "action": "UNKNOWN",
+              "reads": 1,
+              "effect": false
+            },
+            {
+              "event": "2",
+              "actor": "A",
+              "action": "INVESTIGATE",
+              "reads": 1,
+              "effect": true
+            },
+            {
+              "event": "3",
+              "actor": "A",
+              "action": "BUDGET_STOP",
+              "reads": 1,
+              "effect": false
+            }
+          ],
+          "reads": 3,
+          "effects": 1
+        }
+      }
+    }
+  ]
+}
