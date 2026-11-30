@@ -49,8 +49,21 @@ def run(path,row):
   mesh.calc_loop_triangles();tri=[tuple(t.vertices) for t in mesh.loop_triangles];areas=[t.area for t in mesh.loop_triangles]
   tess=audit(nv,tri);row['native_tessellation']=tess;row['min_triangle_area']=min(areas)
   for k in ('boundary','euler','components','invalid_links','nonmanifold','winding'):assert tess[k]==base[k],(k,tess[k],base[k])
-  assert all(math.isfinite(a) and a>1e-10 for a in areas)
-  assert abs(sum(areas)-sum(p.area for p in mesh.polygons))<1e-4
+  # The fixture is a graph over XY. A nonplanar polygon's Blender area
+  # need not equal its tessellated 3D area. Compare signed XY area per
+  # original face instead, preserving positive area and topology gates.
+  def xy_area(poly):
+   return .5*math.fsum(nv[a][0]*nv[b][1]-nv[b][0]*nv[a][1] for a,b in zip(poly,poly[1:]+poly[:1]))
+  expected=[xy_area(p) for p in nf];by_face=[[] for _ in nf]
+  for t,p in zip(mesh.loop_triangles,tri):by_face[t.polygon_index].append(xy_area(p))
+  residuals=[abs(math.fsum(vals)-a) for vals,a in zip(by_face,expected)]
+  row['max_projected_face_area_residual']=max(residuals)
+  row['legacy_3d_area_delta']=abs(math.fsum(areas)-math.fsum(p.area for p in mesh.polygons))
+  row['degenerate_triangles']=sum(not math.isfinite(a) or a<=1e-10 for a in areas)
+  row['nonpositive_xy_triangles']=sum(a<=1e-10 for vals in by_face for a in vals)
+  assert all(a>0 for a in expected)
+  assert max(residuals)<1e-8
+  assert row['degenerate_triangles']==0 and row['nonpositive_xy_triangles']==0, 'Degenerate or reversed native tessellation'
   if negative:row['subd']='SKIPPED_INVALID_CONTROL';return
   mod=obj.modifiers.new('Native Catmull-Clark','SUBSURF');mod.levels=2;mod.render_levels=2
   bpy.context.view_layer.update();ev=obj.evaluated_get(bpy.context.evaluated_depsgraph_get());em=ev.to_mesh()
@@ -69,9 +82,9 @@ def main():
  report={'blender_version':bpy.app.version_string,'script_sha256':hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),'cases':{}}
  for path in paths:
   row={'sha256':hashlib.sha256(path.read_bytes()).hexdigest()};report['cases'][path.stem]=row
-  try:run(path,row);row['status']='PASS'
+  try:run(path,row);row['status']='EXPECTED_REJECTION' if path.stem.endswith('_naive') else 'PASS'
   except Exception:row['status']='FAIL';row['error']=traceback.format_exc()
- report['status']='NATIVE_PASS' if all(row['status']=='PASS' for row in report['cases'].values()) else 'NATIVE_FAIL'
+ report['status']='NATIVE_PASS' if all(row['status'] in ('PASS','EXPECTED_REJECTION') for row in report['cases'].values()) else 'NATIVE_FAIL'
  (R/'native_result.json').write_text(json.dumps(report,indent=2));print(report['status'],flush=True)
  assert report['status']=='NATIVE_PASS'
 if __name__=='__main__':main()
