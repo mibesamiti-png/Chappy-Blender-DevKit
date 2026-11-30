@@ -1,0 +1,56 @@
+# DIL-12 — 長期開発に伴う回帰検証コストと検証資産の再利用
+
+登録日 2026-11-30 JST。状態: QUEUED / 未着手（登録・指定実測の読取確認のみ）。DIL独立研究 PR #115。個別アドオン利用パイロットを優先し、既存作業を中断しない。パイロットは別アドオン担当の実用開発であり、DIL側で対象アドオン実装を奪わない。利用時の所見が届けば参照するが、常時監視や報告義務は設けない。DIL-11初期研究は終了状態を維持。本課題は次の独立研究候補として登録し、別の継続指示で着手判断する。正式な通常開発CI変更の許可ではない。
+
+## 背景・確認済み観測
+
+指定 run [46274781472](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/actions/runs/46274781472)、attempt 1、head `95117011924588a7b57758a4d26d7564859539bd`、workflow `.github/workflows/blender-smoke.yml`、全4 job completed/success。2026-11-29 UTC。実際のGitHub run/job/step時刻を読み、ユーザー報告と一致を確認。
+
+| Job | ID | 経過秒 |
+|---|---:|---:|
+| Blender 4.4.3 | 141383463272 | 547 |
+| Blender 4.5.15 | 141383463228 | 389 |
+| Blender 5.2.1 | 141383463202 | 409 |
+| Windows provider | 141383463072 | 264 |
+
+run_started_at 14:47:40Z → updated_at 14:57:29Z = 589秒（API時刻差。最後のjob完了14:57:28Z）。4 job経過時間の合計1609秒は並列実行の各job経過秒の総和であり、CPU時間・課金時間・workflow実時間ではない。
+
+4.4.3の主要step:
+| Step | 経過秒 |
+|---|---:|
+| Bounded Team A actual CJM GL provider chain | 197 |
+| Verify anonymous inventory and weak hints through real GLB imports | 132 |
+| GLB-020 MVP joint-like 3-part end-to-end regression | 63 |
+| Restore pinned official Blender archive | 4 |
+| Extract verified Blender archive for this job | 17 |
+| R30 actual fixed-run GLB review panel connection | 6 |
+
+上位3step = 392/547秒（約71.7%）。これはステップ経過時間。内部の起動・幾何演算・I/O等への分解、重複性、削除可能性、長期増加率、短縮効果は未測定。単一runから傾向や環境間差の原因を断定しない。大きい既存回帰は独立検証上必要かもしれない。
+
+## 既存資産との接続（再開発禁止）
+- Aの [PR #109](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/109) head `5dc20802ddc8f8f7e1ec6df2ed8d05d9ab4362c4`: checksum-bound Blender archive cache、CI timing/preflight、Fast/Full提案。実装と提案を区別。A所有であり、同等メトリクスやCIを再実装しない。既存の scripts/ci_cycle_metrics.py はこのPRの参照版を確認し、利用時は来歴と適合性を照合。
+- [DIL-09 phase2](../dil09/phase2/RESULTS.md)、adapter.py / test_adapter.py: exact-context workflow照合、欠損・古い証拠の拒否、既存A checker再利用。これは取得済み証拠の確認で、異なるrevisionの実行結果を代用する許可ではない。
+- [DIL-03](../dil03/RESULTS.md): revision・チェックポイント境界、[DIL-05](../dil05/RESULTS.md): SHA固定と先行作業の総コスト増加、[DIL-06](../dil06/RESULTS.md): 時刻差の定義、[DIL-10](../dil10/PROTOCOL.md): 測定器・価値・方法・到達監査、[DIL-11](../dil11/OPERATIONAL_AUDIT.md): 異常と判断不能、再試行と障害の区別。DIL-01/02の鮮度・停止条件、DIL-04/07/08の必要範囲検索も利用。
+- CBDK dev参照SHA上の cbdk/evidence.py、cbdk/part_matrix.py、cbdk/*_evidence*.py と対応tests、blender-smoke.yml を着手時に必要範囲で精査。tree上の存在確認のみ、依存閉包や再利用適合性は未確認。GL/CJM固有テストは所有者の既存資産を参照し複製しない。
+- 個別アドオン [利用パイロット](../addon_workflow/PILOT.md) は別レーン。ローカル実機/クリップボードの経験は参考にできるが、共通CIの成功・独立性の代替とはしない。
+
+## 研究計画（開始時に条件・予算・実験ケースを固定）
+A. 過去の比較可能なrun/attempt/headを少数選び、待ち時間・job経過・step経過・総job秒を分離。実測可能なら既存テストの内部時間（起動/生成/演算/I/O/環境）を分ける。共有fixtureや起動の重複を同定し、独立性のための再実行は保護。単独観測で長期増加を主張しない。
+B. 変更パスとテスト/機能の直接・間接依存、共有設定、実行時依存、未知の依存を照合。未知・未解決なら全体検証へ。静的解析の漏れを検証する。
+C. 既存証拠の再利用: source/test/fixture/間接依存、設定・実行コマンド、Blender/Python/OS/依存版・実行環境、対象と結果の来歴を照合。照合不能・環境変化・期限切れ・テスト変更・失敗・証拠不整合で無効化。期限は事前に根拠と共に定義し、ハッシュ一致だけで真正性/独立性/権限を保証しない。fresh executed / reused historical / not run / invalid / unknown / failed を分ける。必須独立検証は再利用で置換しない。
+D. 軽量（変更+直接依存）、中量（関連・統合回帰）、全体（dev統合・正式受入・共通基盤/不確実時）の段階方式は仮説。選択と同じ対象の全実行を比較する。
+E. 隔離した人工fixture/テストへの故障注入で選択器を評価。直接/間接依存、共通関数・設定・fixture・テストコード変更、環境差、未知の依存、証拠の欠損/古さ、正常・無関係変更を含む。全検証で検出できる故障を分母とし、全検証自体の未検出を別記。開発用/保留ケースを分離し、初回結果と失敗を保存。
+
+### 比較する5方式
+1. 現行全検証（同じ入力で実測する基準）
+2. パスベース
+3. 依存関係ベース
+4. 3＋過去証拠の再利用
+5. 段階的検証＋安全側の全体切替
+
+全方式に同じ故障、品質基準、対象環境、予算を適用。比較用の省略は独立研究内に限定し、正式CIは変更しない。測定: 全体検証で検出可能な故障の保持率・見逃し率、不要選択率（必要性の基準を事前定義）、実際の経過時間と総計算資源、選定/証拠照合・維持の追加負担、再実行/全体切替、誤った成功表示。取得不能なCPU/トークン等は未測定。予測時間は実測と区別。必要な検証の見逃し、誤った証拠再利用、必須ゲートの緩和があれば候補不採用または全体へ戻す。効果が小さい・不明なら現行維持。固定した人工課題の成功だけで正式採用しない。
+
+## 次の作業・停止条件
+次の明示的な研究継続時に最新のDIL/通常開発状態と既存計測器を確認し、Aの限定構造分析から着手候補。分析→選定/証拠の限定実装→人工故障比較→必要な場合のみ実用比較、の順。最初から共通基盤や汎用サービスを新設しない。Chappy Hub/Trading Labへの応用は検証対象・環境・証拠契約の共通部分だけ検討し、複雑性が勝る場合は限定方式を選ぶ。各プロジェクトの独立性、研究データ公開・封印条件、実行許可を維持。今回の登録で実験・CI短縮・選定器実装・正式導入・他プロジェクト編集は未実施。
+
+正式導入は有効性を示した後にAおよび所有者の別途判断。共有STATE/HANDOFF/AGENTS/CI、main/dev、GL、ABCD、個別アドオンのコードを変更しない。必要な全検証を無断で省かない。私有ソース・モデル・データ・秘密を公開しない。

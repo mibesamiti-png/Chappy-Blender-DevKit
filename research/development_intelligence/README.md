@@ -11,7 +11,9 @@
 - [Historical PR description, preserved verbatim](archive/PR115_BODY_20261125.md)
 - [Original DIL-01 README, unchanged in prior commit](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8337d86142a285a2f92e68cfcb352bb85d23a24b/research/development_intelligence/README.md)
 
-## Research results (historical, not permissions)
+## Research results and queue (not permissions)
+
+Priority: individual add-on usage pilot remains independent and takes precedence when feedback is available. DIL-12 is registered as the next research topic; no implementation or shared CI changes authorized by registration.
 
 | Study | Evidence |
 |---|---|
@@ -26,6 +28,7 @@
 | DIL-09 resume planner | [Phase 1](dil09/RESULTS.md) · [CI context finding](dil09/CI_CONTEXT_FINDING.md) · [Phase 2](dil09/phase2/RESULTS.md) |
 | DIL-10 method self-audit | [Protocol](dil10/PROTOCOL.md) · [Cases](dil10/CASES.md) |
 | DIL-11 long-run behavior and supervision | [Method/roadmap](dil11/METHOD.md) · [Status](dil11/STATUS.md) |
+| DIL-12 regression verification cost and evidence reuse | [Queued research / roadmap](dil12/STATUS.md) — not started |
 | Similar-work batching | [Proposal only](batch_execution/BATCH_EXECUTION_PILOT.md) |
 
 ## Scope and resume
