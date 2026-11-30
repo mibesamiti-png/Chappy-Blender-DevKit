@@ -63,3 +63,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 [Profile](PROFILE.md), [observations](PROFILE_OBSERVED.json). Local Blender/bpy unavailable, no optimized native execution. Prior exact-head ordinary CI 3/3. No mandatory gates changed.
 ## Phase 2b checkpoint
 [Native experiment boundary](PHASE2B.md): pinned source audit identified 27 nominal child launches (54 import attempts) in R20/R21, 16 within warmup/measurement groups. Fixed a narrow four-case untimed candidate, keeping all independent assertions and clean child processes. BLOCKED_NATIVE_RUNTIME: blender/bpy absent and no authorized isolated runtime available. No actual optimization or speedup measured. Resume only at the native runtime gate; do not alter shared CI or substitute synthetic timing. Prior exact-head ordinary CI 3/3.
+
+## Phase 2b runtime route correction
+[CBDK reuse and experiment contract](NATIVE_REUSE.md); [native comparison harness](native_compare.py). Local-only blocker superseded by research-only GitHub Actions route, modeled on GL precedent. New workflow only, existing shared CI unchanged. Native run pending at commit, no speedup or success claimed. Verify exact-head research native run and result. Prior ordinary CI 3/3.
