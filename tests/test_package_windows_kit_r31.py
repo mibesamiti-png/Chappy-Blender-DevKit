@@ -16,7 +16,7 @@ import tomllib
 import unittest
 from unittest.mock import patch
 import warnings
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
 
 from scripts import package_windows_kit as builder
 
@@ -191,7 +191,15 @@ class R31KitIntegrityTests(unittest.TestCase):
                         warnings.simplefilter("ignore", UserWarning)
                         with ZipFile(path,"w") as archive:
                             for name, data in rows:
-                                archive.writestr(name,data)
+                                # ZipInfo(name) normalizes os.sep on Windows.
+                                # Preserve the deliberately malformed raw member
+                                # name identically across the CI platforms.
+                                info = ZipInfo(name)
+                                info.filename = name
+                                archive.writestr(info, data)
+                    with ZipFile(path) as archive:
+                        self.assertEqual([info.orig_filename for info in archive.infolist()],
+                                         [name for name, _ in rows])
                     with self.assertRaisesRegex(ValueError, reason):
                         _verify_fixed_archive(path,expected)
 
