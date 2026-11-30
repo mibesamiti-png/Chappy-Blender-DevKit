@@ -81,3 +81,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Runner-slot packing pilot (DIL-12 extension)
 [PACK_PLAN.md](PACK_PLAN.md), [R30 actual trace](PACK_TRACE.json). Cost guard success verified with native steps skipped. 13 executed PR jobs, observed peak overlap 11; bounded one-runner Python 3-version serial/parallel comparison submitted, separate worktrees and explicit interpreters. Native Blender steps not requested. New CI pending; no production packing or actual queue savings claimed.
+
+## Packing first result and worker tradeoff
+[PACK_RESULTS.md](PACK_RESULTS.md), [raw first result](PACK_FIRST_RESULT.json). Exact head f6a7033429927229691f5b2e263dc6d3372cd8f1 ordinary 3/3, packing success, Blender skipped. 6 suites ×1415 reported entries, same-version result and 1356 recognizable rows match; serial 110.504 s → 3 workers 47.371 s, child CPU +31.70%. Next one round 3/2/1, nine suites; add resource sampling and version-specific child environment, separate stdout/stderr. New CI pending. No separate-VM counterfactual or actual queue savings, no shared CI edits.
