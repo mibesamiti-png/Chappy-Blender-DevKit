@@ -282,6 +282,69 @@ def positive_direct_probe(role):
         fh._destroy_collection(col)
 
 
+
+def install_voxel_sweep_prototype(root, pitch):
+    """Bounded experimental sweep of tool copies, never remesh a receiver."""
+    folder=root/"chappy_joint_maker"
+    source=folder/"central_joint.py"
+    data=source.read_text(encoding="utf-8")
+    start=data.index("        try:\n            # Interleave")
+    end=data.index("            with diag.operation('逃げ加工後検査'",start)
+    data=data[:start]+"""        try:
+            with diag.operation('ボクセル掃引工具',side,component):
+                from . import voxel_sweep_probe
+                voxel_sweep_probe.apply(context,target,probe,neutral,p,j,index,col)
+"""+data[end:]
+    compile(data,str(source),"exec")
+    source.write_text(data,encoding="utf-8")
+    helper="""import bpy
+from math import ceil
+from . import central_joint as cj, central_math as cm
+from .geometry_ops import solid
+from .hinge_maker import face_hinge as fh
+from . import ball_joint as bj
+
+PITCH = """+repr(pitch)+"""
+def apply(context,target,probe,neutral,p,j,index,col):
+    # A single sampled solid-sweep cutter. All vertices in world coordinates.
+    angles=sorted(set(p['angles'])|set(cm.inspection_angles(j.minimum_angle,j.maximum_angle,j.angle_step)))
+    if not 0<PITCH<=0.2 or len(angles)>100:
+        raise ValueError('掃引試験の角度・解像度上限')
+    verts=[];faces=[]
+    if len(probe.data.vertices)*len(angles)>250000:
+        raise ValueError('掃引試験の頂点数上限')
+    for angle in angles:
+        m=cj.pose(p,cm.relative_angle(index,angle),neutral)
+        base=len(verts)
+        verts.extend(tuple(m@v.co) for v in probe.data.vertices)
+        faces.extend(tuple(base+i for i in f.vertices) for f in probe.data.polygons)
+    extent=[max(v[k] for v in verts)-min(v[k] for v in verts) for k in range(3)]
+    cells=1
+    for e in extent:cells*=ceil(e/PITCH)+4
+    if cells>12000000:raise ValueError('掃引試験の格子上限')
+    cutter=fh._link_new_mesh('CJM_Sampled_Sweep_Tool',verts,faces,col)
+    try:
+        # Only the cutter is voxel-remeshed. The original receiver retains its mesh.
+        bj.ensure_object_mode();bj.set_active(cutter)
+        cutter.data.remesh_voxel_size=PITCH
+        result=bpy.ops.object.voxel_remesh()
+        if result!={'FINISHED'}:raise ValueError('掃引工具のボクセル化失敗')
+        context.view_layer.update()
+        v=solid(cutter)
+        before=solid(target)
+        bj.boolean_apply(target,cutter,'DIFFERENCE')
+        after=solid(target)
+        if after>before+cj.tolerance(before):raise ValueError('掃引切削で体積が増加')
+        target['cjm_voxel_sweep_pitch']=PITCH
+        target['cjm_voxel_sweep_poses']=len(angles)
+        target['cjm_voxel_sweep_tool_volume']=v
+        target['cjm_voxel_sweep_removed']=before-after
+    finally:fh._remove(cutter)
+"""
+    path=folder/"voxel_sweep_probe.py"
+    compile(helper,str(path),"exec");path.write_text(helper,encoding="utf-8")
+
+
 def mesh_digest(obj):
     m = obj.data
     data = [[list(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons]]
@@ -319,6 +382,9 @@ def main():
                 install_shift_prototype(root)
                 install_central_prototype(root)
                 install_direct_prototype(root)
+                if len(offset_args)>3:
+                    install_voxel_sweep_prototype(root,float(offset_args[3]))
+                    report["sweep_pitch"]=float(offset_args[3])
                 report["prototype"] = "direct_ac_relief"
             sys.path.insert(0, str(root))
             report["stage"] = "register"
@@ -393,7 +459,7 @@ def main():
                 report["outputs"] = [
                     {"owner": o.get("cjm_owner"), "vertices": len(o.data.vertices),
                      "faces": len(o.data.polygons), "name": o.name,
-                     "central_body_removed": o.get("cjm_central_body_removed"), "central_fallback_poses": o.get("cjm_central_fallback_poses"), "ac": {k:o.get("cjm_ac_"+k) for k in ("poses","hits","removed","peak_after")} }
+                     "central_body_removed": o.get("cjm_central_body_removed"), "central_fallback_poses": o.get("cjm_central_fallback_poses"), "ac": {k:o.get("cjm_ac_"+k) for k in ("poses","hits","removed","peak_after")}, "voxel": {k:o.get("cjm_voxel_sweep_"+k) for k in ("pitch","poses","tool_volume","removed")} }
                     for o in bpy.context.scene.objects if o.as_pointer() not in before_ptr and o.type == "MESH"
                 ]
             assert report["source_meshes_unchanged"]
@@ -457,4 +523,16 @@ if __name__ == "__main__":
             subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "direct", role], check=True, timeout=120)
 
         output = str(Path(destination).with_name("direct_ac_positive_joint.json"))
-        subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "direct", "A", "positive_joint"], check=True, timeout=120)
+        # Always run all bounded comparisons, even if the known baseline rejects.
+        outcomes=[]
+        for pitch in (None,0.12,0.08):
+            output=str(Path(destination).with_name("direct_ac_positive_joint_"+("ordered" if pitch is None else str(pitch))+".json"))
+            args=[bpy.app.binary_path,"--background","--factory-startup","--python-exit-code","7","--python",str(Path(__file__).resolve()),"--",archive,case,output,"direct","A","positive_joint"]
+            if pitch is not None:args.append(str(pitch))
+            try:
+                result=subprocess.run(args,check=False,timeout=120)
+                outcomes.append((pitch,result.returncode))
+            except subprocess.TimeoutExpired:
+                outcomes.append((pitch,-1))
+        print("CJM_SWEEP_COMPARISON",json.dumps(outcomes),flush=True)
+        assert all(code==0 for _,code in outcomes), outcomes
