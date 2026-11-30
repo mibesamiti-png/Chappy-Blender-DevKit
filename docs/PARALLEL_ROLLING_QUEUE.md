@@ -529,3 +529,8 @@ v0.22限定2/3、F022-03/R31未割当。正式v0.17.0/main/last_verified/44要�
 ### DIL運用反映（同じ節目候補）
 
 2026-11-30 JST、[ABCD共通方針のDIL節](PARALLEL_DEVELOPMENT.md#dil研究成果の運用採用2026-11-30-jst) とAGENTS/Skill/Handoff入口を更新。既存#216に集約。運用採用のみ、通常CI変更・並列化採用・必須検証省略なし。R31開始前に節目候補と独立CIを確認し、Notion/#125を既存手順で同期する。DIL #115/GL #114は独立。新規専門割当なし。
+
+
+## 2026-11-30 JST — R31 / F022-03 allocation candidate
+
+#216 dev 4e42e765a30f09d912888cae6402485d556d7ba8 independent seven CI success, Notion synchronized, #125 rev33 paused. R30/F022-02 scoped accepted, v0.22 2/3, overall future scoped 11/12. [R31 bounded package and usage allocation](R31_ABCD_START.md). Existing Windows development kit, R25 staged preview, R29/R30 opt-in paths and guide assets reused. B one read-only GLB contract review (no PR/CI), C coherent usage/recovery instructions, D fixed kit inventory/byte verification, A package/README/CI integration. Adopt DIL operational rules; no experimental parallelism or required gate relaxation. Allocation merge + independent seven CI + rev34 active before specialist implementation. No installer, distribution, main/release, arbitrary model or automatic R32. Formal v0.17.0/44 requirements/24 NEXT/last_verified unchanged.
