@@ -7,11 +7,7 @@ on:
         description: 'Explicitly attempt Windows desktop input after native smoke (experimental)'
         type: boolean
         default: false
-  # Prime the shared dev-branch cache after a reviewed cache-policy change.
-  # PR merge-ref caches cannot be restored by sibling PRs.
-  push:
-    branches: ['feature/v0.18-shape-diagnostics']
-    paths: ['.github/workflows/blender-smoke.yml']
+  # Trusted dev cache priming is a separate cache-only workflow.
   pull_request:
     paths:
       - 'cbdk/joint_integration.py'

@@ -41,5 +41,28 @@ class WorkflowEfficiencyTests(unittest.TestCase):
         ])
         self.assertIn('scripts/blender_audit_scaling_smoke.py', content)
 
+    def test_cache_priming_is_separate_from_required_native_smoke(self):
+        smoke = (WORKFLOWS / 'blender-smoke.yml').read_text(encoding='utf-8')
+        prime = (WORKFLOWS / 'blender-cache-prime.yml').read_text(encoding='utf-8')
+        self.assertNotIn('  push:\n', smoke)
+        self.assertIn('  pull_request:\n', smoke)
+        self.assertIn('  workflow_dispatch:\n', smoke)
+        self.assertIn("branches: ['feature/v0.18-shape-diagnostics']", prime)
+        self.assertIn('  push:\n', prime)
+        self.assertIn('  pull_request:\n', prime)
+        for name in ('blender-smoke.yml', 'blender-cache-prime.yml'):
+            self.assertIn(f"      - '.github/workflows/{name}'", prime)
+        def matrix(s):
+            return s.split('    strategy:\n', 1)[1].split('    timeout-minutes:', 1)[0]
+        def cache_steps(s, end):
+            return s.split('      # Archive bytes only:', 1)[1].split(end, 1)[0]
+        self.assertEqual(matrix(smoke), matrix(prime))
+        self.assertEqual(cache_steps(smoke, '      - name: Extract verified Blender archive'),
+                         cache_steps(prime, '      - name: Record cache-only result'))
+        self.assertIn('CBDK_BLENDER_CACHE_PRIME_ONLY_PASS', prime)
+        self.assertNotIn('tar -xJf', prime)
+        self.assertNotIn('scripts/blender_', prime)
+        self.assertNotIn('pull_request_target', prime)
+
 if __name__ == "__main__":
     unittest.main()
