@@ -23,16 +23,32 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Check explicit native experiment intent
+        id: native-intent
+        shell: bash
+        run: |
+          set -euo pipefail
+          subject="$(git log -1 --format=%s)"
+          if [[ "$subject" == 'DIL-12: run native '* ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "DIL12_NATIVE_EXPLICIT_RUN"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "DIL12_NATIVE_NOT_REQUESTED (no native evidence for this HEAD)"
+          fi
       - uses: actions/checkout@v4
+        if: steps.native-intent.outputs.run == 'true'
         with:
           ref: 95117011924588a7b57758a4d26d7564859539bd
           path: pinned-r30
           persist-credentials: false
       - name: Set up Python for CBDK CLI
+        if: steps.native-intent.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install headless EGL/OpenGL runtime for preview rendering
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -40,12 +56,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends libegl1 libgl1
       # Archive bytes only: exact key, no fallback key, no cached executable.
       - name: Restore pinned official Blender archive
+        if: steps.native-intent.outputs.run == 'true'
         id: blender-archive-cache
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/blender-4.5.15-linux-x64.tar.xz
           key: cbdk-official-blender-linux-x64-pinned-v1-4.5.15-0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e
       - name: Obtain and verify pinned official Blender archive
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         env:
           CACHE_HIT: ${{ steps.blender-archive-cache.outputs.cache-hit }}
@@ -78,12 +96,13 @@ jobs:
       # Save immediately after successful SHA verification, not at job end.
       # This also primes a trusted dev push even if a later runtime test fails.
       - name: Save verified Blender archive on exact cache miss
-        if: steps.blender-archive-cache.outputs.cache-hit != 'true'
+        if: steps.native-intent.outputs.run == 'true' && steps.blender-archive-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/blender-4.5.15-linux-x64.tar.xz
           key: ${{ steps.blender-archive-cache.outputs.cache-primary-key }}
       - name: Extract verified Blender archive for this job
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -93,11 +112,13 @@ jobs:
           tar -xJf "$archive_path"
           echo "BLENDER_PATH=$PWD/blender-${BLENDER_VERSION}-linux-x64/blender" >> "$GITHUB_ENV"
       - name: Check Blender is executable
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
           "$BLENDER_PATH" --version | head -n 3
       - name: Prepare original R20 synthetic fixtures using CBDK
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -105,12 +126,13 @@ jobs:
           python -m py_compile research/development_intelligence/dil12/native_compare.py
           "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python research/development_intelligence/dil12/native_compare.py -- prepare "$GITHUB_WORKSPACE/pinned-r30"
       - name: Compare independent native subprocesses
+        if: steps.native-intent.outputs.run == 'true'
         shell: bash
         run: |
           set -euo pipefail
           python research/development_intelligence/dil12/native_compare.py compare "$GITHUB_WORKSPACE/pinned-r30" "$BLENDER_PATH" "$RUNNER_TEMP/dil12-results"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.native-intent.outputs.run == 'true'
         with:
           name: dil12-native-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/dil12-results/

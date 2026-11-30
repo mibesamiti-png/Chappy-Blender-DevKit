@@ -75,3 +75,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Phase 2d checkpoint
 [Worker-count experiment](NATIVE_SCALING_PLAN.md), [4.5.15 resource/failure evidence](NATIVE_RESOURCE_RESULT.json). Prior native success 24/24, combined 72/72; median 8.177→4.239 s, sampled RSS median 294828→570732 KiB. Preflight failure isolation passed. Next fixed 1/2/3/4 workers ×3 rounds, 48 comparisons, one DIL job; parent CPU and cgroup context added. Pending new CI. No 8-worker extrapolation or production change.
+
+## Phase 2d result and cost guard
+[NATIVE_SCALING_RESULTS.md](NATIVE_SCALING_RESULTS.md), [raw markers](NATIVE_SCALING_RESULT.json). Native 1/1 and ordinary 3/3 at 131dfe7ba492283333e097bb58f5ac7b43a5c066. 48/48 new exact matches, cumulative 120/120; median 1/2/3/4 workers 9.109/4.764/4.516/4.510 s, heuristic 3, 2 resource-efficient alternative. DIL-only workflow explicit intent guard added: next native experiment commit subject must begin `DIL-12: run native `; documentation-only HEAD must not be counted as native-tested. Guard CI pending. No shared CI change. Next first analyze genuinely independent larger workload and scheduling, then at most one justified bounded native run. Avoid repeating narrow benchmark.
