@@ -329,6 +329,18 @@ def main():
                 s.relief_mode = "CENTRAL_FIRST"
                 s.ac_relief = offset_args[1]
                 report["ac_target"] = s.ac_relief
+                if len(offset_args)>2 and offset_args[2]=="positive_joint":
+                    assert s.ac_relief=="A"
+                    # Extend only the outer body's upper Z surface; keep the
+                    # registered receiver face, axis and vertex indices intact.
+                    s.upper.maximum_angle=90.
+                    s.lower.maximum_angle=90.
+                    for v in s.object_a.data.vertices:
+                        if v.co.z>0:v.co.z=22.
+                    s.object_a.data.update()
+                    bpy.context.view_layer.update()
+                    report["positive_joint"]=True
+                    report["angle_ranges"]=[[s.upper.minimum_angle,s.upper.maximum_angle],[s.lower.minimum_angle,s.lower.maximum_angle]]
             sources = [s.object_a, s.object_b, s.object_c]
             before = [mesh_digest(o) for o in sources]
             before_ptr = {o.as_pointer() for o in bpy.context.scene.objects}
@@ -382,6 +394,9 @@ def main():
                 if direct:
                     report["ac_integrated"] = next(o["ac"] for o in outputs if o["owner"]==s.ac_relief)
                     assert report["ac_integrated"]["poses"]>0, report
+                    if report.get("positive_joint"):
+                        assert report["ac_integrated"]["hits"]>0 and report["ac_integrated"]["removed"]>0, report
+                        assert report["ac_integrated"]["peak_after"]<=1e-6, report
                     report["ac_positive_box"] = positive_direct_probe(s.ac_relief)
                 if central:
                     removed = next(o["central_body_removed"] for o in outputs if o["owner"]=="B")
@@ -429,3 +444,6 @@ if __name__ == "__main__":
         for role in ("A","C"):
             output = str(Path(destination).with_name("direct_ac_" + role + ".json"))
             subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "direct", role], check=True, timeout=120)
+
+        output = str(Path(destination).with_name("direct_ac_positive_joint.json"))
+        subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "direct", "A", "positive_joint"], check=True, timeout=120)
