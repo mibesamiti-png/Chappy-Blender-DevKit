@@ -168,7 +168,7 @@ class R31KitIntegrityTests(unittest.TestCase):
         cases = [
             ("entry_missing", entries[1:]),
             ("duplicate_entry", entries + [(first, body)]),
-            ("duplicate_entry", entries + [(first.upper(), body)]),
+            ("duplicate_entry", entries + [(PREFIX+first[len(PREFIX):].upper(), body)]),
             ("unexpected_entry", entries + [(PREFIX+"unknown.txt", b"x")]),
             ("excluded_entry", entries + [(PREFIX+PROVIDER_ZIP, b"x")]),
             ("excluded_entry", entries + [(PREFIX+PROVIDER+"README.md", b"x")]),
