@@ -128,6 +128,38 @@ class MemorySampler:
                 "sample_interval_seconds": 0.05}
 
 
+def resource_context():
+    # Capture Linux cgroup v2 limits along the actual process's hierarchy.
+    # Missing/unsupported files are unknown, not unlimited.
+    line = next((v for v in Path("/proc/self/cgroup").read_text().splitlines()
+                 if v.startswith("0::")), None)
+    result = {"affinity": len(os.sched_getaffinity(0)), "logical_cores": os.cpu_count(),
+              "cgroup_v2": []}
+    if line is None:
+        return result
+    root = Path("/sys/fs/cgroup")
+    path = root / line[3:].lstrip("/")
+    if not path.is_dir():
+        return result
+    while True:
+        row = {"depth": len(path.relative_to(root).parts)}
+        for key in ("cpu.max", "memory.max", "memory.current", "memory.events"):
+            try:
+                row[key] = (path / key).read_text().strip()
+            except OSError:
+                row[key] = None
+        result["cgroup_v2"].append(row)
+        if path == root:
+            break
+        path = path.parent
+    return result
+
+
+def self_cpu():
+    usage = resource.getrusage(resource.RUSAGE_SELF)
+    return usage.ru_utime + usage.ru_stime
+
+
 def compare(root, blender, out):
     from cbdk import glb_surface_pipeline as pipeline
     require(Path(pipeline.__file__).resolve() == root / "cbdk/glb_surface_pipeline.py",
@@ -151,7 +183,9 @@ def compare(root, blender, out):
             "platform": platform.platform(), "python": platform.python_version(),
             "logical_cores": os.cpu_count(),
             "affinity": len(os.sched_getaffinity(0)), "memory_metric": "sampled descendant RSS sum; shared pages may be counted repeatedly"}
+    meta["resources"] = resource_context()
     save(out / "metadata.json", meta)
+    print("DIL12_RESOURCE_CONTEXT " + json.dumps(meta["resources"], sort_keys=True), flush=True)
 
     def arm(pair, workers):
         directory = out / f"pair{pair}-workers{workers}"
@@ -169,7 +203,7 @@ def compare(root, blender, out):
             require([digest(path) for path in paths] == before, "input changed during case")
             require(report == load(target) == expected[label], "full report mismatch: " + label)
             return {"case": label, "seconds": elapsed, "status": "matched"}
-        start_cpu, start = cpu(), time.perf_counter()
+        start_cpu, start_self, start = cpu(), self_cpu(), time.perf_counter()
         with MemorySampler() as sampler:
             if workers == 1:
                 rows = [run_case(case) for case in CASES]
@@ -177,6 +211,7 @@ def compare(root, blender, out):
                 with ThreadPoolExecutor(max_workers=workers) as pool:
                     rows = list(pool.map(run_case, CASES))
         seconds, child_cpu = time.perf_counter() - start, cpu() - start_cpu
+        parent_cpu = self_cpu() - start_self
         memory = sampler.report()
         require([row["case"] for row in rows] == [case[0] for case in CASES], "case coverage")
         require({p.name for p in directory.iterdir()} == {c[0]+".json" for c in CASES},
@@ -184,26 +219,43 @@ def compare(root, blender, out):
         require({name: digest(path) for name, path in inputs.items()} == hashes, "input drift")
         data = {"pair": pair, "workers": workers, "wall_seconds": seconds,
                 "sum_case_seconds": sum(row["seconds"] for row in rows),
-                "child_cpu_seconds": child_cpu, "memory": memory, "rows": rows}
+                "child_cpu_seconds": child_cpu, "parent_cpu_seconds": parent_cpu,
+                "memory": memory, "rows": rows}
         save(out / f"pair{pair}-workers{workers}.json", data)
         print("DIL12_ARM " + json.dumps(data, sort_keys=True), flush=True)
         return data
 
+    # Three rounds, four worker counts; order varied to reduce warm-cache bias.
+    # Keep identical cases, source, fixture hashes and strict report oracle.
     arms = []
-    for pair, order in enumerate(((1, 2), (2, 1), (1, 2)), 1):
+    for pair, order in enumerate(((1, 2, 3, 4), (4, 3, 2, 1), (2, 4, 1, 3)), 1):
         for workers in order:
             arms.append(arm(pair, workers))
-    serial = [a for a in arms if a["workers"] == 1]
-    parallel = [a for a in arms if a["workers"] == 2]
-    ratios = [b["wall_seconds"] / a["wall_seconds"] for a, b in zip(serial, parallel)]
-    cpu_ratios = [b["child_cpu_seconds"] / a["child_cpu_seconds"]
-                  for a, b in zip(serial, parallel) if a["child_cpu_seconds"] > 0]
-    summary = {"report_matches": sum(len(a["rows"]) for a in arms), "expected_matches": 24,
-               "median_serial_seconds": statistics.median(a["wall_seconds"] for a in serial),
-               "median_parallel_seconds": statistics.median(a["wall_seconds"] for a in parallel),
-               "paired_wall_ratios": ratios, "paired_child_cpu_ratios": cpu_ratios,
-               "all_pairs_faster": all(r < 1 for r in ratios),
-               "scope": "four untimed R20 cases only; not CI speedup or adoption"}
+    medians = {}
+    for workers in (1, 2, 3, 4):
+        selected = [a for a in arms if a["workers"] == workers]
+        medians[str(workers)] = {
+            "wall_seconds": statistics.median(a["wall_seconds"] for a in selected),
+            "total_measured_cpu_seconds": statistics.median(
+                a["child_cpu_seconds"] + a["parent_cpu_seconds"] for a in selected),
+            "peak_descendant_rss_sum_kib": statistics.median(
+                a["memory"]["peak_descendant_rss_sum_kib"] for a in selected),
+            "peak_observed_descendants": max(a["memory"]["peak_observed_descendants"] for a in selected),
+        }
+    require(len(arms) == 12 and sum(len(a["rows"]) for a in arms) == 48, "arm coverage")
+    base = medians["1"]
+    for row in medians.values():
+        row["wall_ratio_to_serial"] = row["wall_seconds"] / base["wall_seconds"]
+        row["cpu_ratio_to_serial"] = row["total_measured_cpu_seconds"] / base["total_measured_cpu_seconds"]
+    # Fixed advisory decision before results: smallest worker count within 5%
+    # of the fastest median, subject to CPU <= 1.15x serial. No production use.
+    eligible = [k for k, v in medians.items() if v["cpu_ratio_to_serial"] <= 1.15]
+    fastest = min(medians[k]["wall_seconds"] for k in eligible)
+    recommended = min(int(k) for k in eligible if medians[k]["wall_seconds"] <= fastest * 1.05)
+    summary = {"report_matches": sum(len(a["rows"]) for a in arms), "expected_matches": 48,
+               "medians": medians, "advisory_worker_count": recommended,
+               "decision_rule": "smallest within 5% of fastest eligible median, CPU <= 1.15x serial",
+               "scope": "four untimed R20 cases only; no general resource policy or CI adoption"}
     # Bounded failure control: corrupt synthetic input is rejected by the
     # existing strict preflight; a valid sibling must still finish correctly.
     # A failed batch is never recorded as a successful complete batch.

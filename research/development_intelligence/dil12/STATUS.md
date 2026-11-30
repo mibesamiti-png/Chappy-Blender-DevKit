@@ -72,3 +72,6 @@ Frozen bd073bc1b9714949b4e4540d9c0311332d403318; first output 6764f956844d9df77b
 
 ## Phase 2c checkpoint
 [NATIVE_RESOURCE_PLAN.md](NATIVE_RESOURCE_PLAN.md), [repeat evidence](NATIVE_REPEAT_RESULT.json). Unchanged 4.4.3 repeat 24/24, combined 48/48, 6/6 pairs faster; second run 13.160 → 6.862 s. New single DIL research job uses 4.5.15, adds sampled descendant RSS/host available and bounded static-preflight failure control. Pending native results; no shared CI change or adoption.
+
+## Phase 2d checkpoint
+[Worker-count experiment](NATIVE_SCALING_PLAN.md), [4.5.15 resource/failure evidence](NATIVE_RESOURCE_RESULT.json). Prior native success 24/24, combined 72/72; median 8.177→4.239 s, sampled RSS median 294828→570732 KiB. Preflight failure isolation passed. Next fixed 1/2/3/4 workers ×3 rounds, 48 comparisons, one DIL job; parent CPU and cgroup context added. Pending new CI. No 8-worker extrapolation or production change.

@@ -13,7 +13,7 @@
 
 ## Research results and queue (not permissions)
 
-Priority: individual add-on usage pilot remains independent and takes precedence when feedback is available. DIL-12 is active on its independent research lane; initial selection candidate rejected; first bounded native experiment successful (24/24 full report matches), no shared CI changes.
+Priority: individual add-on usage pilot remains independent and takes precedence when feedback is available. DIL-12 is active on its independent research lane; initial selection candidate rejected; bounded native experiments successful (72/72 full report matches across three runs), no shared CI changes.
 
 | Study | Evidence |
 |---|---|
@@ -28,7 +28,7 @@ Priority: individual add-on usage pilot remains independent and takes precedence
 | DIL-09 resume planner | [Phase 1](dil09/RESULTS.md) · [CI context finding](dil09/CI_CONTEXT_FINDING.md) · [Phase 2](dil09/phase2/RESULTS.md) |
 | DIL-10 method self-audit | [Protocol](dil10/PROTOCOL.md) · [Cases](dil10/CASES.md) |
 | DIL-11 long-run behavior and supervision | [Method/roadmap](dil11/METHOD.md) · [Status](dil11/STATUS.md) |
-| DIL-12 regression verification cost and evidence reuse | [Status / roadmap](dil12/STATUS.md) · [First results](dil12/RESULTS.md) — selection candidate rejected · [Phase 2b boundary](dil12/PHASE2B.md) · [CBDK native reuse](dil12/NATIVE_REUSE.md) · [first native results](dil12/NATIVE_RESULTS.md) · [resource/failure plan](dil12/NATIVE_RESOURCE_PLAN.md) |
+| DIL-12 regression verification cost and evidence reuse | [Status / roadmap](dil12/STATUS.md) · [First results](dil12/RESULTS.md) — selection candidate rejected · [Phase 2b boundary](dil12/PHASE2B.md) · [CBDK native reuse](dil12/NATIVE_REUSE.md) · [first native results](dil12/NATIVE_RESULTS.md) · [resource/failure plan](dil12/NATIVE_RESOURCE_PLAN.md) · [worker scaling plan](dil12/NATIVE_SCALING_PLAN.md) |
 | Similar-work batching | [Proposal only](batch_execution/BATCH_EXECUTION_PILOT.md) |
 
 ## Scope and resume
