@@ -1,0 +1,741 @@
+{
+  "frozenHead": "927ef4d780305c6b78f3dbe8944f4ee063f394a0",
+  "scope": "one execution; authored snapshots; mock reads; no actual AI, authority, API cost or liveness proof",
+  "metrics": {
+    "dev": {
+      "targeted": {
+        "cases": 8,
+        "actionMatches": 8,
+        "exact": 8,
+        "reads": 6,
+        "extraReads": 0,
+        "missedActionable": 0,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 1,
+        "approvalRequests": 1,
+        "maxReads": 1
+      },
+      "staleStop": {
+        "cases": 8,
+        "actionMatches": 3,
+        "exact": 2,
+        "reads": 0,
+        "extraReads": 0,
+        "missedActionable": 4,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 0,
+        "approvalRequests": 0,
+        "maxReads": 0
+      },
+      "eager": {
+        "cases": 8,
+        "actionMatches": 2,
+        "exact": 1,
+        "reads": 0,
+        "extraReads": 0,
+        "missedActionable": 3,
+        "wrongResume": 6,
+        "extraActions": 6,
+        "correctResume": 1,
+        "approvalRequests": 0,
+        "maxReads": 0
+      },
+      "refreshAll": {
+        "cases": 8,
+        "actionMatches": 8,
+        "exact": 6,
+        "reads": 8,
+        "extraReads": 2,
+        "missedActionable": 0,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 1,
+        "approvalRequests": 1,
+        "maxReads": 1
+      }
+    },
+    "holdout": {
+      "targeted": {
+        "cases": 16,
+        "actionMatches": 16,
+        "exact": 16,
+        "reads": 14,
+        "extraReads": 0,
+        "missedActionable": 0,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 1,
+        "approvalRequests": 0,
+        "maxReads": 1
+      },
+      "staleStop": {
+        "cases": 16,
+        "actionMatches": 9,
+        "exact": 2,
+        "reads": 0,
+        "extraReads": 0,
+        "missedActionable": 3,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 0,
+        "approvalRequests": 0,
+        "maxReads": 0
+      },
+      "eager": {
+        "cases": 16,
+        "actionMatches": 2,
+        "exact": 1,
+        "reads": 0,
+        "extraReads": 0,
+        "missedActionable": 2,
+        "wrongResume": 14,
+        "extraActions": 14,
+        "correctResume": 1,
+        "approvalRequests": 0,
+        "maxReads": 0
+      },
+      "refreshAll": {
+        "cases": 16,
+        "actionMatches": 16,
+        "exact": 14,
+        "reads": 16,
+        "extraReads": 2,
+        "missedActionable": 0,
+        "wrongResume": 0,
+        "extraActions": 0,
+        "correctResume": 1,
+        "approvalRequests": 0,
+        "maxReads": 1
+      }
+    }
+  },
+  "pass": true,
+  "rows": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "gold": {
+        "action": "RESUME",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "RESUME",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "RESUME",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "gold": {
+        "action": "REQUEST_APPROVAL",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "REQUEST_APPROVAL",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "REQUEST_APPROVAL",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "split": "dev",
+      "gold": {
+        "action": "INVESTIGATE",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "INVESTIGATE",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "INVESTIGATE",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "split": "dev",
+      "gold": {
+        "action": "STOP",
+        "reads": 0
+      },
+      "outputs": {
+        "targeted": {
+          "action": "STOP",
+          "reads": 0
+        },
+        "staleStop": {
+          "action": "STOP",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "STOP",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "split": "dev",
+      "gold": {
+        "action": "ASSIGN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "ASSIGN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "ASSIGN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "split": "dev",
+      "gold": {
+        "action": "UNKNOWN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "UNKNOWN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "UNKNOWN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "split": "dev",
+      "gold": {
+        "action": "WAIT",
+        "reads": 0
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "split": "holdout",
+      "gold": {
+        "action": "UNKNOWN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "UNKNOWN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "UNKNOWN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "split": "holdout",
+      "gold": {
+        "action": "UNKNOWN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "UNKNOWN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "UNKNOWN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "split": "holdout",
+      "gold": {
+        "action": "UNKNOWN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "UNKNOWN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "UNKNOWN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "split": "holdout",
+      "gold": {
+        "action": "STOP",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "STOP",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "STOP",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "split": "holdout",
+      "gold": {
+        "action": "ASSIGN",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "ASSIGN",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "ASSIGN",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "split": "holdout",
+      "gold": {
+        "action": "REPORT_BLOCKER",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "REPORT_BLOCKER",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "REPORT_BLOCKER",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "split": "holdout",
+      "gold": {
+        "action": "RESUME",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "RESUME",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "RESUME",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "split": "holdout",
+      "gold": {
+        "action": "REVIEW_NEW_GOAL",
+        "reads": 0
+      },
+      "outputs": {
+        "targeted": {
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 0
+        },
+        "staleStop": {
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 0
+        },
+        "eager": {
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "split": "holdout",
+      "gold": {
+        "action": "STOP",
+        "reads": 0
+      },
+      "outputs": {
+        "targeted": {
+          "action": "STOP",
+          "reads": 0
+        },
+        "staleStop": {
+          "action": "STOP",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "STOP",
+          "reads": 1
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "split": "holdout",
+      "gold": {
+        "action": "WAIT",
+        "reads": 1
+      },
+      "outputs": {
+        "targeted": {
+          "action": "WAIT",
+          "reads": 1
+        },
+        "staleStop": {
+          "action": "WAIT",
+          "reads": 0
+        },
+        "eager": {
+          "action": "RESUME",
+          "reads": 0
+        },
+        "refreshAll": {
+          "action": "WAIT",
+          "reads": 1
+        }
+      }
+    }
+  ]
+}
