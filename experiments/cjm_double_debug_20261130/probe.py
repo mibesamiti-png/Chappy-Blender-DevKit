@@ -76,6 +76,61 @@ class CJM_OT_double_clear(Operator):""")
     source.write_text(data, encoding="utf-8")
 
 
+
+def install_central_prototype(root):
+    """Test central-first relief on an isolated extraction, not the provider ZIP."""
+    folder = root / "chappy_joint_maker"
+    def edit(name, replacements):
+        source = folder / name
+        data = source.read_text(encoding="utf-8")
+        for old, new in replacements:
+            assert data.count(old) == 1, (name, old)
+            data = data.replace(old, new, 1)
+        compile(data, str(source), "exec")
+        source.write_text(data, encoding="utf-8")
+    edit("double_joint.py", [
+        ("def design_changed(self,context):", """def relief_changed(self,context):
+    self.status='';self.last_generation_diagnostic='';self.last_shape_candidates='';self.last_shape_comparison='';ui.redraw(context)
+
+def design_changed(self,context):"""),
+        ("    upper:PointerProperty(type=CJM_DoubleSpec)", """    relief_mode:EnumProperty(name='本体の逃げ加工',items=[('OUTER','外側優先（従来）','A/Cを加工'),('CENTRAL_FIRST','中央優先（試作）','B本体を先に切削し必要な残りをA/Cで加工')],default='OUTER',update=relief_changed)
+    upper:PointerProperty(type=CJM_DoubleSpec)"""),
+        ("        if s.live_enabled:\n", "        if s.design=='CENTRAL':l.prop(s,'relief_mode')\n        if s.live_enabled:\n"),
+        ("l.label(text='中央本体は余裕付き凸包で逃げ加工 / A-Cは検査のみ' if s.design=='CENTRAL' else '全可動範囲の外装干渉は未保証',icon='INFO')", "l.label(text=('中央優先：必要なA/C加工も実施' if s.relief_mode=='CENTRAL_FIRST' else '中央本体は余裕付き凸包で逃げ加工 / A-Cは検査のみ') if s.design=='CENTRAL' else '全可動範囲の外装干渉は未保証',icon='INFO')")
+    ])
+    edit("shape_candidates.py", [
+        ("return json.dumps([s.design,s.axis,reg,data],sort_keys=True,allow_nan=False)", "return json.dumps([s.design,s.axis,getattr(s,'relief_mode','OUTER'),reg,data],sort_keys=True,allow_nan=False)")
+    ])
+    edit("central_joint.py", [
+        ("    # Freeze the original evaluated B in world coordinates before adding hardware.", """    central_first=getattr(s,'relief_mode','OUTER')=='CENTRAL_FIRST'
+    if central_first:
+        # Move the OUTER body's envelope into B's frame (inverse relative angle).
+        # Work on the staged original B BEFORE adding protected hardware.
+        for index,((j,p),outer) in enumerate(zip(pairs,(a,c))):
+            side=('UPPER','LOWER')[index]
+            with diag.operation('中央側逃げ加工',side,'B'):
+                points,_=hull_geometry([outer.matrix_world @ v.co for v in outer.data.vertices])
+                envelope=body_envelope(points,p,j,col)
+                neutral=envelope.matrix_world.copy()
+                try:
+                    for angle in p['angles']:
+                        envelope.matrix_world=pose(p,-cm.relative_angle(index,angle),neutral)
+                        context.view_layer.update()
+                        before=solid(b)
+                        if intersect_volume(context,b,envelope,col)>tolerance(before):
+                            bj.boolean_apply(b,envelope,'DIFFERENCE')
+                            if before-solid(b)<=tolerance(before):raise ValueError('中央側逃げ加工で体積が減りませんでした')
+                    if fh._mesh_components(b.data)!=islands[1]:raise ValueError('中央本体の接続状態が変化しました')
+                finally:fh._remove(envelope)
+        b['cjm_central_body_removed']=original_vol[1]-solid(b)
+    # Freeze the original evaluated B in world coordinates before adding hardware."""),
+        ("            envelope=body_envelope(body_points,p,j,col);body_neutral=envelope.matrix_world.copy()", "            envelope=None if central_first else body_envelope(body_points,p,j,col);body_neutral=None if envelope is None else envelope.matrix_world.copy()"),
+        ("                    envelope.matrix_world=pose(p,rel,body_neutral)", "                    if envelope is not None:envelope.matrix_world=pose(p,rel,body_neutral)"),
+        ("                    if intersect_volume(context,target,envelope,col)>tolerance(before):", "                    if envelope is not None and intersect_volume(context,target,envelope,col)>tolerance(before):"),
+        ("        finally:fh._remove(envelope);fh._remove(probe)", "        finally:\n            if envelope is not None:fh._remove(envelope)\n            fh._remove(probe)")
+    ])
+
+
 def mesh_digest(obj):
     m = obj.data
     data = [[list(v.co) for v in m.vertices], [list(p.vertices) for p in m.polygons]]
@@ -83,7 +138,8 @@ def mesh_digest(obj):
 
 def main():
     archive, case, destination, *offset_args = sys.argv[sys.argv.index("--")+1:]
-    offsets = tuple(map(float, offset_args)) if offset_args else None
+    central = bool(offset_args and offset_args[0] == "central")
+    offsets = tuple(map(float, offset_args)) if offset_args and not central else None
     assert offsets is None or (case == "DOUBLE_CENTRAL" and len(offsets) == 2)
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,6 +160,9 @@ def main():
             if offsets is not None:
                 install_shift_prototype(root)
                 report["prototype"] = "incremental_world_axis_shift"
+            if central:
+                install_central_prototype(root)
+                report["prototype"] = "central_first_relief"
             sys.path.insert(0, str(root))
             report["stage"] = "register"
             import chappy_joint_maker as addon
@@ -116,6 +175,10 @@ def main():
             bpy.context.scene.cjm_settings.debug_enabled = True
             assert bpy.ops.cjm.debug_fixture(case=case) == {"FINISHED"}
             s = bpy.context.scene.cjm_double
+            if central:
+                s.relief_mode = "CENTRAL_FIRST"
+                s.lower.maximum_angle = float(offset_args[1])
+                report["lower_angle"] = s.lower.maximum_angle
             sources = [s.object_a, s.object_b, s.object_c]
             before = [mesh_digest(o) for o in sources]
             before_ptr = {o.as_pointer() for o in bpy.context.scene.objects}
@@ -156,7 +219,8 @@ def main():
                 report["source_meshes_unchanged"] = before == [mesh_digest(o) for o in sources]
                 report["outputs"] = [
                     {"owner": o.get("cjm_owner"), "vertices": len(o.data.vertices),
-                     "faces": len(o.data.polygons), "name": o.name}
+                     "faces": len(o.data.polygons), "name": o.name,
+                     "central_body_removed": o.get("cjm_central_body_removed") }
                     for o in bpy.context.scene.objects if o.as_pointer() not in before_ptr and o.type == "MESH"
                 ]
             assert report["source_meshes_unchanged"]
@@ -165,8 +229,12 @@ def main():
                 assert len(outputs) == 3 and {o["owner"] for o in outputs} == {"A", "B", "C"}
                 assert all(o["vertices"] > 0 and o["faces"] > 0 for o in outputs)
                 report["generation_outcome"] = "generated"
+                if central:
+                    removed = next(o["central_body_removed"] for o in outputs if o["owner"]=="B")
+                    assert removed is not None and removed >= -1e-9, report
+                    report["central_body_removed"] = removed
             else:
-                assert offsets is not None, report
+                assert offsets is not None or central, report
                 assert report["diagnostic"], report
                 assert not outputs, report
                 assert before_collections == {c.as_pointer() for c in bpy.data.collections}
@@ -198,3 +266,7 @@ if __name__ == "__main__":
         for label, upper, lower in [("both_plus1", 1, 1), ("both_minus1", -1, -1), ("both_plus3", 3, 3), ("split", 1, -1)]:
             output = str(Path(destination).with_name(label + ".json"))
             subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, str(upper), str(lower)], check=True, timeout=120)
+
+        for angle in (45, 90):
+            output = str(Path(destination).with_name("central_relief_" + str(angle) + ".json"))
+            subprocess.run([bpy.app.binary_path, "--background", "--factory-startup", "--python-exit-code", "7", "--python", str(Path(__file__).resolve()), "--", archive, case, output, "central", str(angle)], check=True, timeout=120)
