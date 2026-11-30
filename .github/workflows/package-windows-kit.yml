@@ -12,6 +12,7 @@ on:
       - 'docs/project/STATE.json'
       - 'scripts/windows_run_blender_tests.ps1'
       - 'scripts/package_windows_kit.py'
+      - 'tests/test_package_windows_kit_r31.py'
       - 'experiments/team_a_staged/providers/**'
       - 'run_blender_tests_windows.bat'
       - 'docs/TEST_ENVIRONMENT.md'
@@ -54,6 +55,10 @@ jobs:
               assert not any('/experiments/team_a_staged/providers/' in s for s in names)
               print('Verified Windows kit, files:', len(names))
           PY
+      - name: Verify exact built development kit against tracked checkout (R31)
+        env:
+          CBDK_R31_VERIFY_BUILT_KIT: '1'
+        run: python -m unittest discover -s tests -p test_package_windows_kit_r31.py -v
       - uses: actions/upload-artifact@v4
         with:
           name: cbdk-windows-hotfix-kit
