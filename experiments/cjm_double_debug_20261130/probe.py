@@ -150,6 +150,20 @@ def design_changed(self,context):"""),
         ("            envelope=body_envelope(body_points,p,j,col);body_neutral=envelope.matrix_world.copy()", "            envelope=body_envelope(body_points,p,j,col) if not central_first or fallback[index] else None;body_neutral=None if envelope is None else envelope.matrix_world.copy()"),
         ("                    envelope.matrix_world=pose(p,rel,body_neutral)", "                    if envelope is not None:envelope.matrix_world=pose(p,rel,body_neutral)"),
         ("                    if intersect_volume(context,target,envelope,col)>tolerance(before):", "                    if envelope is not None and (not central_first or angle in fallback[index]) and intersect_volume(context,target,envelope,col)>tolerance(before):"),
+        ("            with diag.operation('逃げ加工後検査',side,component):", """            # Central-first can leave exact hardware/body slivers at the
+            # independent midpoint poses. One bounded residual pass only.
+            if central_first:
+                for angle in cm.inspection_angles(j.minimum_angle,j.maximum_angle,j.angle_step):
+                    with diag.operation('中間姿勢の残存干渉加工',side,component,angle):
+                        probe.matrix_world=pose(p,cm.relative_angle(index,angle),neutral)
+                        context.view_layer.update()
+                        before=solid(target)
+                        limit=tolerance(min(before,solid(probe)))
+                        if intersect_volume(context,target,probe,col)>limit:
+                            bj.boolean_apply(target,probe,'DIFFERENCE')
+                            if before-solid(target)<=limit:
+                                raise ValueError('中間姿勢の逃げ加工で体積が減りませんでした')
+            with diag.operation('逃げ加工後検査',side,component):"""),
         ("        finally:fh._remove(envelope);fh._remove(probe)", "        finally:\n            if envelope is not None:fh._remove(envelope)\n            fh._remove(probe)")
     ])
 
