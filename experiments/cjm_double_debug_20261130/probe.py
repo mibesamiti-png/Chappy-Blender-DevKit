@@ -160,9 +160,25 @@ def design_changed(self,context):"""),
                         before=solid(target)
                         limit=tolerance(min(before,solid(probe)))
                         if intersect_volume(context,target,probe,col)>limit:
-                            bj.boolean_apply(target,probe,'DIFFERENCE')
-                            if before-solid(target)<=limit:
-                                raise ValueError('中間姿勢の逃げ加工で体積が減りませんでした')
+                            # Use only the measured residual overlap as a cutter.
+                            # A small fixed padding avoids coincident Boolean faces
+                            # without inflating all of B or changing guard tolerance.
+                            residual=stage(context,target,col,'CJM_Residual_Overlap')
+                            try:
+                                bj.boolean_apply(residual,probe,'INTERSECT')
+                                if solid(residual)<=limit:
+                                    raise ValueError('残存干渉の再取得に失敗しました')
+                                points=[residual.matrix_world@v.co for v in residual.data.vertices]
+                                margin=min(0.01,j.swing_clearance*0.025)
+                                vertices,faces=hull_geometry(cm.padded_points(points,margin))
+                                cutter=fh._link_new_mesh('CJM_Local_Residual_Cutter',vertices,faces,col)
+                                try:
+                                    solid(cutter)
+                                    bj.boolean_apply(target,cutter,'DIFFERENCE')
+                                    if before-solid(target)<=limit:
+                                        raise ValueError('中間姿勢の逃げ加工で体積が減りませんでした')
+                                finally:fh._remove(cutter)
+                            finally:fh._remove(residual)
             with diag.operation('逃げ加工後検査',side,component):"""),
         ("        finally:fh._remove(envelope);fh._remove(probe)", "        finally:\n            if envelope is not None:fh._remove(envelope)\n            fh._remove(probe)")
     ])
