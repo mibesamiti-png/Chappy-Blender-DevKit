@@ -84,304 +84,202 @@ jobs:
         run: |
           set -euo pipefail
           "$BLENDER_PATH" --version | head -n 3
-      - name: R11 generate fixed parallel-axis dual rotation tools
+      - name: Reconstruct exact v0.4.5 runtime from pinned v0.4.2 and verified overlay
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p cjm-double-evidence
-          python3 -m venv "$RUNNER_TEMP/cjm-r8-env"
-          "$RUNNER_TEMP/cjm-r8-env/bin/pip" install --disable-pip-version-check --retries 1 --timeout 20 'numpy==2.2.6' 'shapely==2.1.2'
-          cat > "$RUNNER_TEMP/cjm_r8_generate.py" <<'PY'
-          import math,json
+          export CJM_STAGE="$RUNNER_TEMP/cjm-v045"
+          export CJM_OVERLAY="$PWD/experiments/cjm_double_debug_20261130/v045_overlay"
+          export CJM_BASE="$PWD/experiments/team_a_staged/providers/chappy_joint_maker_v042_debug_fix.zip"
+          python3 - <<'PY'
+          import hashlib,os,zipfile,shutil,json
           from pathlib import Path
-          import numpy as np
-          from shapely import constrained_delaunay_triangles
-          from shapely.geometry import box,Polygon
-          from shapely.geometry.polygon import orient
-          from shapely.affinity import rotate
-          from shapely.ops import unary_union
-          CASES={
-           'anisotropic_taper':([((3,-.8,5,.8),(3.3,-.35,4.5,.35))],(2.7,2.7,5.5,5.5)),
-           'skew_tip':([((3,-.45,5,.45),(3.3,.25,5.2,1.15))],(2.7,2.7,5.5,5.5)),
-           'two_changing_tabs':([((2.7,-.3,4.7,.3),(2.9,-.45,4.8,.45)),((3.9,.3,4.7,1.2),(3.7,.45,4.7,1.35)),((3.9,-1.2,4.7,-.3),(3.8,-1.05,4.6,-.45))],(2.9,2.9,5.6,5.6)),
-          }
-          def section(pair,z):
-              a,b=map(np.array,pair);return box(*((1-z)*a+z*b))
-          def sweep(parts,step,bridge=False):
-              out=[]
-              for p in parts:
-                  poses=[rotate(p,i*step,origin=(0,0)) for i in range(round(90/step)+1)]
-                  if not bridge:out.extend(poses);continue
-                  sag=max(math.hypot(x,y) for x,y in p.exterior.coords)*(1-math.cos(math.radians(step/2)))
-                  out.extend(a.union(b).convex_hull.buffer(sag/math.cos(math.pi/64),quad_segs=16) for a,b in zip(poses,poses[1:]))
-              return unary_union(out)
-          def ring(g,n=256):
-              if g.geom_type!='Polygon' or len(g.interiors):raise ValueError('unsupported topology')
-              p=np.asarray(orient(g,sign=1).exterior.coords)[:-1];p=np.roll(p,-int(np.argmin(np.arctan2(p[:,1],p[:,0]))),axis=0);p=np.vstack([p,p[0]])
-              d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
-              u=np.arange(n)*d[-1]/n
-              return np.column_stack([np.interp(u,d,p[:,i]) for i in range(2)])
-          def loft(rs):
-              n=len(rs[0]);vs=[];fs=[]
-              for k,r in enumerate(rs):vs.extend([(float(x),float(y),k/8) for x,y in r])
-              for k in range(8):
-                  for i in range(n):
-                      a=k*n+i;b=k*n+(i+1)%n;c=b+n;d=a+n
-                      fs.extend([(a,b,c),(a,c,d)])
-              for k,up in ((0,False),(8,True)):
-                  r=rs[k];ids={tuple(p):i+k*n for i,p in enumerate(r)}
-                  for t in constrained_delaunay_triangles(Polygon(r)).geoms:
-                      f=[ids[tuple(x)] for x in list(orient(t,sign=1).exterior.coords)[:3]]
-                      fs.append(f if up else f[::-1])
-              return vs,fs
-          from shapely import contains_xy
-          from shapely.geometry import Point,LineString
-          def extrusion(g,z0,z1):
-              g=orient(g,sign=1)
-              vs=[];fs=[];ids={}
-              def vid(p,z):
-                  q=(float(p[0]),float(p[1]),z)
-                  if q not in ids:ids[q]=len(vs);vs.append(q)
-                  return ids[q]
-              for r in [g.exterior,*g.interiors]:
-                  q=list(r.coords)
-                  for a,b in zip(q,q[1:]):
-                      A,B,C,D=vid(a,z0),vid(b,z0),vid(b,z1),vid(a,z1)
-                      fs.extend([(A,B,C),(A,C,D)])
-              for t in constrained_delaunay_triangles(g).geoms:
-                  ps=list(orient(t,sign=1).exterior.coords)[:3]
-                  fs.append([vid(p,z0) for p in ps[::-1]])
-                  fs.append([vid(p,z1) for p in ps])
-              return dict(vertices=vs,faces=fs)
-          # Parallel-axis serial chain: T(u,l) = R(u) [P + R(l)(q-P)].
-          # Fixed axial section first; do not claim arbitrary 3D or skew axes.
-          from shapely.geometry import MultiPoint
-          from shapely.affinity import translate
-          tb=(2.7,2.7,5.5,5.5)
-          pivot=(2.6,0.)
-          tip=box(4.1,-.35,5.7,.35)
-          collar=Point(0,0).buffer(1.2,quad_segs=32)
-          bore=Point(0,0).buffer(.65,quad_segs=32)
-          target=unary_union([collar,LineString([(0,0),(3.8,3.8)]).buffer(.85,cap_style=2),box(*tb)]).difference(bore)
-          assert target.geom_type=='Polygon' and len(target.interiors)==1
-          original=extrusion(target,-.1,1.1)
-          def pose(u,l):
-              return rotate(rotate(tip,l,origin=pivot),u,origin=(0,0))
-          # Dense independent discrete reference includes both joint angles,
-          # not just synchronous movement along u=l.
-          ref=unary_union([pose(u,l) for u in range(61) for l in range(61)]).intersection(target)
-          assert ref.area>0
-          lo,bo,hi,to=target.bounds
-          xy=np.stack(np.meshgrid(np.linspace(lo,hi,88)[1:-1],np.linspace(bo,to,88)[1:-1]),-1).reshape(-1,2)
-          xy=xy[contains_xy(target.buffer(-.0001),xy[:,0],xy[:,1])]
-          inside=contains_xy(ref,xy[:,0],xy[:,1])
-          stable=contains_xy(ref.buffer(-.0001),xy[:,0],xy[:,1])|~contains_xy(ref.buffer(.0001),xy[:,0],xy[:,1])
-          witnesses=[];guard=[];holes=[]
-          for i in range(8):
-              z=(i+.5)/8
-              witnesses.extend([[float(xy[j,0]),float(xy[j,1]),z,int(inside[j])] for j in np.where(stable)[0]])
-              for r in (.75,.9,1.08):
-                  for t in np.linspace(0,2*np.pi,32,endpoint=False):
-                      guard.append([float(r*np.cos(t)),float(r*np.sin(t)),z])
-              for r in (.0,.3,.55):
-                  for t in np.linspace(0,2*np.pi,8,endpoint=False):
-                      holes.append([float(r*np.cos(t)),float(r*np.sin(t)),z])
-          center=ref.buffer(-.1).representative_point()
-          assert ref.buffer(-.1).contains(center)
-          distal=[[center.x+dx,center.y+dy,z] for dx in (-.03,0,.03) for dy in (-.03,0,.03) for z in (.211,.511,.811)]
-          r2=max(math.hypot(x-pivot[0],y-pivot[1]) for x,y in tip.exterior.coords)
-          r1=math.hypot(*pivot)+r2
-          data=[]
-          for step in (10,5):
-              poses={(u,l):pose(u,l) for u in range(0,61,step) for l in range(0,61,step)}
-              # Sequential linear interpolation of the two rotations:
-              # ||f''|| <= R, interpolation error <= R*h^2/8 each.
-              # Sum both bounds; polygon buffer is inflated to enclose disk.
-              pad=(r1+r2)*math.radians(step)**2/8
-              patches=[]
-              for u in range(0,60,step):
-                  for l in range(0,60,step):
-                      pts=[p for k in ((u,l),(u+step,l),(u,l+step),(u+step,l+step)) for p in poses[k].exterior.coords]
-                      patches.append(MultiPoint(pts).convex_hull.buffer(pad/math.cos(math.pi/64),quad_segs=16))
-              tool=unary_union(patches)
-              assert tool.geom_type=='Polygon' and tool.is_valid
-              mesh=extrusion(tool,0.,1.)
-              # Distinguish theoretical cell bound from the actual sampled
-              # numerical union/triangulation/native mesh validation.
-              ref_missed=ref.difference(tool).area
-              excess=tool.intersection(target).difference(ref).area
-              for mode in (('safe_guard_10',) if step==10 else ('safe_guard_5','conflict_guard')):
-                  data.append(dict(case='parallel_dual_axis',mode=mode,bounds=tb,vertices=mesh['vertices'],faces=mesh['faces'],original=original,witnesses=witnesses,reference_volume=ref.area,guard=guard+(distal if mode=='conflict_guard' else []),holes=holes,step=step,angle_cells=len(patches),sampled_poses=len(poses),pad=pad,planar_reference_missed=ref_missed,planar_reference_excess=excess))
-          Path('cjm-double-evidence/r8_inputs.json').write_text(json.dumps(data,separators=(',',':')))
+          src=Path(os.environ['CJM_BASE']);root=Path(os.environ['CJM_STAGE']);overlay=Path(os.environ['CJM_OVERLAY'])
+          assert hashlib.sha256(src.read_bytes()).hexdigest()=='91700f02210e03940eee38f1939f6a7d9778ed9406f902e9359f73bf5f4a88c1'
+          with zipfile.ZipFile(src) as z:z.extractall(root)
+          d=root/'chappy_joint_maker'
+          def replace(path,pairs):
+              s=path.read_text(encoding='utf-8')
+              for a,b in pairs:
+                  assert s.count(a)==1,(path,a)
+                  s=s.replace(a,b)
+              path.write_text(s,encoding='utf-8')
+          replace(d/'__init__.py',[
+              ("'version':(0,4,2)","'version':(0,4,5)"),
+              ('double_live,constraints\n','double_live,constraints,sphere_joint\n'),
+              ("'cjm_double','ball_joint_settings'","'cjm_double','cjm_sphere','ball_joint_settings'"),
+              ('*constraints.CLASSES):','*constraints.CLASSES,*sphere_joint.CLASSES):'),
+              ('        bpy.types.Scene.cjm_double=PointerProperty(type=double_joint.CJM_DoubleSettings)\n','        bpy.types.Scene.cjm_double=PointerProperty(type=double_joint.CJM_DoubleSettings)\n        bpy.types.Scene.cjm_sphere=PointerProperty(type=sphere_joint.CJM_SphereSettings)\n'),
+              ("    if hasattr(bpy.types.Scene,'cjm_double'): del bpy.types.Scene.cjm_double\n","    if hasattr(bpy.types.Scene,'cjm_sphere'): del bpy.types.Scene.cjm_sphere\n    if hasattr(bpy.types.Scene,'cjm_double'): del bpy.types.Scene.cjm_double\n"),
+          ])
+          replace(d/'constraints.py',[
+              ("def current(context):\n    mode=context.scene.cjm_settings.mode\n","def current(context):\n    mode=context.scene.cjm_settings.mode\n    if mode=='SPHERE_SPLIT_HINGE':return []\n")
+          ])
+          replace(d/'ui.py',[
+              ("('DOUBLE','二重関節','上下2軸・3部品'))","('DOUBLE','二重関節','上下2軸・3部品'),('SPHERE_SPLIT_HINGE','球体分割ヒンジ','球面・単軸・2/3部品'))"),
+              ('        from . import constraints\n        constraints.panel(l,context)','        from . import constraints\n        if s.mode==\'SPHERE_SPLIT_HINGE\': return\n        constraints.panel(l,context)'),
+          ])
+          for k in ('sphere_joint.py','sphere_math.py'):shutil.copyfile(overlay/'chappy_joint_maker'/k,d/k)
+          expected={'__init__.py':'718b0d9669acb5e6c184518b8ffb0fa0f95bf76819db5ec16de3e04fdbd71b13','constraints.py':'ee3897619d719d071f2296a37b136b182ffde4a04f8765d2b073f78204ca9514','ui.py':'be2495bc4606ff12baf37652cd5a4e2f2c8b01b57f8a9a9975aeacbf32d4a67d','sphere_joint.py':'38dbe8b434dd0b4e4c159f200b376b1f00900a08feccc6e30d057c5f5ffccefa','sphere_math.py':'64a8dbaef4cddb68375c970da535fb51156d9de44554d2f648cd2bb645a8ba92'}
+          actual={k:hashlib.sha256((d/k).read_bytes()).hexdigest() for k in expected}
+          Path('cjm-double-evidence/v045_runtime_hashes.json').write_text(json.dumps(actual,indent=2))
+          assert actual==expected,(actual,expected)
+          print('CJM_V045_RUNTIME_HASH_PASS',json.dumps(actual))
           PY
-          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r8_generate.py"
-      - name: R11 native single cut with dual-axis tool
+          echo "CJM_STAGE=$CJM_STAGE" >> "$GITHUB_ENV"
+      - name: Run supplied v044 and v045 Blender smoke scripts with exact runtime
         shell: bash
         run: |
           set -euo pipefail
-          cat > "$RUNNER_TEMP/cjm_r8_native.py" <<'PY'
-          import bpy,bmesh,json,time,traceback
+          testdir="$CJM_STAGE/chappy_joint_maker/tests"
+          mkdir -p "$testdir"
+          cat > "$testdir/blender_sphere_smoke_v044.py" <<'PY'
+          """Run: blender -b --factory-startup --python-exit-code 1 --python tests/blender_sphere_smoke_v044.py
+          Native test only, not executed by offline unittest discovery.
+          """
+          import sys,json,math
           from pathlib import Path
-          from mathutils import Vector
-          from mathutils.bvhtree import BVHTree
-          
-          def make(name,vertices,faces):
-              mesh=bpy.data.meshes.new(name);mesh.from_pydata(vertices,[],faces);mesh.update()
-              o=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(o);return o
-          def cube(tb):
-              x,y,X,Y=tb;z,Z=-.1,1.1
-              return make('receiver',[(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)])
+          import bpy
+          sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+          import chappy_joint_maker as cjm
+          from chappy_joint_maker.geometry_ops import solid
+          from chappy_joint_maker.hinge_maker import face_hinge as fh
+          cjm.register()
+          try:
+              scene=bpy.context.scene;scene.cjm_settings.auto_constraints=True
+              scene.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=scene.cjm_sphere
+              cases=[]
+              for mode in ('A','B','FREE'):
+                  for bore in ('BLIND','THROUGH'):
+                      s.pin_mode=mode;s.bore=bore;s.axis='X';s.inspect=True
+                      s.arms=True;s.angle=0
+                      assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
+                      col=s.result;parts=list(col.objects)
+                      assert len(parts)==(3 if mode=='FREE' else 2)
+                      assert all(solid(o)>0 and fh._mesh_components(o.data)==1 for o in parts)
+                      assert col['cjm_sphere_peak_overlap']<=1e-6
+                      s.angle=60;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'}
+                      assert bpy.ops.cjm.sphere_pose(verify=True)=={'FINISHED'}
+                      cases.append(dict(mode=mode,bore=bore,parts=len(parts),poses=col['cjm_sphere_checked_poses']))
+                      fh._destroy_collection(col)
+              # Legacy opt-out and independent offsets; native operator path.
+              s.pin_mode='A';s.bore='BLIND';s.angle=0;s.center_arms=False
+              assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
+              fh._destroy_collection(s.result)
+              s.center_arms=True;s.offset_a=.5;s.offset_b=-.5
+              assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
+              fh._destroy_collection(s.result)
+              s.offset_a=0;s.offset_b=0;s.shoulder=True;s.angle=0
+              assert bpy.ops.cjm.sphere_generate(preview=True)=={'FINISHED'},s.status
+              assert bpy.ops.cjm.sphere_clear()=={'FINISHED'} and s.preview is None
+              s.radius=.5;before=set(o.name for o in bpy.data.objects)
+              try:result=bpy.ops.cjm.sphere_generate()
+              except RuntimeError:result={'CANCELLED'}
+              assert result=={'CANCELLED'} and set(o.name for o in bpy.data.objects)==before
+              print('CJM_SPHERE_CENTERED_SMOKE',json.dumps(cases))
+          finally:cjm.unregister()
+          PY
+          cat > "$testdir/blender_sphere_relief_smoke_v045.py" <<'PY'
+          """Native-only test. blender -b --factory-startup --python-exit-code 1 --python tests/blender_sphere_relief_smoke_v045.py"""
+          import sys,json
+          from pathlib import Path
+          import bpy
+          sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+          import chappy_joint_maker as cjm
+          from chappy_joint_maker.geometry_ops import solid
+          from chappy_joint_maker.hinge_maker import face_hinge as fh
+
+          def cube(name,z):
+              bpy.ops.mesh.primitive_cube_add(size=2,location=(0,0,z))
+              o=bpy.context.object;o.name=name;o.scale=(2,2,2.4)
+              bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+              return o
+
           def digest(o):
-              return tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(f.vertices) for f in o.data.polygons)
-          def quality(o):
-              bm=bmesh.new()
-              try:
-                  bm.from_mesh(o.data)
-                  seen=set();components=0
-                  for v in bm.verts:
-                      if v in seen:continue
-                      seen.add(v);stack=[v];components+=1
-                      while stack:
-                          for e in stack.pop().link_edges:
-                              for w in e.verts:
-                                  if w not in seen:seen.add(w);stack.append(w)
-                  q=dict(closed=bool(bm.faces) and all(e.is_manifold and e.is_contiguous for e in bm.edges) and all(v.link_faces for v in bm.verts),volume=bm.calc_volume(signed=True),faces=len(bm.faces),components=components)
-                  if not q['closed'] or q['volume']<=0 or components!=1:raise ValueError(str(q))
-                  return q
-              finally:bm.free()
-          def tree(o):
-              bm=bmesh.new()
-              try:
-                  bm.from_mesh(o.data);return BVHTree.FromBMesh(bm,epsilon=0)
-              finally:bm.free()
-          def snapshot(o):
-              o.data.calc_loop_triangles()
-              return dict(vertices=[list(v.co) for v in o.data.vertices],faces=[list(t.vertices) for t in o.data.loop_triangles])
-          rows=[]
-          for case in json.loads(Path('cjm-double-evidence/r8_inputs.json').read_text()):
-              bpy.ops.wm.read_factory_settings(use_empty=True)
-              row=dict(case=case['case'],mode=case['mode'],outcome='rejected',stage='construct')
-              t=time.monotonic()
-              try:
-                  original=make('bearing_receiver',case['original']['vertices'],case['original']['faces']);before=digest(original);initial=quality(original)['volume']
-                  target=original.copy();target.data=original.data.copy();bpy.context.collection.objects.link(target)
-                  tool=make('R7_direct_loft',case['vertices'],case['faces']);row['tool']=quality(tool)
-                  row['stage']='cut'
-                  bpy.context.view_layer.objects.active=target
-                  mod=target.modifiers.new('cut','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=tool
-                  bpy.ops.object.modifier_apply(modifier=mod.name);bpy.context.view_layer.update()
-                  row['receiver']=quality(target);row['source_unchanged']=before==digest(original)
-                  row['removed']=initial-row['receiver']['volume'];row['reference_volume']=case['reference_volume']
-                  row['stage']='verify'
-                  key=case['case']+'_'+case['mode']
-                  Path('cjm-double-evidence/'+key+'_native_meshes.json').write_text(json.dumps(dict(tool=snapshot(tool),receiver=snapshot(target),original=snapshot(original)),separators=(',',':')))
-                  row['outcome']='exported_for_independent_verification'
-              except Exception:row['diagnostic']=traceback.format_exc()
-              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R11_EXPORT',json.dumps(row),flush=True)
-          Path('cjm-double-evidence/r11_native_export.json').write_text(json.dumps(dict(blender=bpy.app.version_string,scope='three parallel dual-axis fixed-section research cases; zero clearance, finite samples',results=rows),indent=2))
-          assert len(rows)==3
+              return tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(p.vertices) for p in o.data.polygons),tuple(tuple(row) for row in o.matrix_world)
+
+          def attempt():
+              try:return bpy.ops.cjm.sphere_generate()
+              except RuntimeError:return {'CANCELLED'}
+
+          cjm.register()
+          try:
+              scene=bpy.context.scene;scene.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=scene.cjm_sphere
+              scene.cursor.location=(0,0,0)
+              a,b=cube('thigh_fixture',6),cube('shin_fixture',-6)
+              for key,o in [('a',a),('b',b)]:
+                  f=min(o.data.polygons,key=lambda p:abs((o.matrix_world@p.center).z))
+                  setattr(s,'object_'+key,o);setattr(s,'face_'+key,f.index);setattr(s,'signature_'+key,','.join(map(str,f.vertices)))
+              original={o.name:digest(o) for o in (a,b)}
+              s.attach=True;s.arms=True;s.center_arms=True;s.embed=1.5;s.axis='X';s.angle=0;s.inspect=True
+              s.relief=False;before=set(o.name for o in bpy.data.objects)
+              assert attempt()=={'CANCELLED'} and set(o.name for o in bpy.data.objects)==before
+              s.relief=True;s.relief_clearance=.4
+              results=[]
+              for mode in ('A','B','FREE'):
+                  s.pin_mode=mode;s.bore='BLIND';s.angle=0
+                  assert attempt()=={'FINISHED'},s.status
+                  col=s.result;parts={o.get('cjm_sphere_role'):o for o in col.objects}
+                  assert len(parts)==(3 if mode=='FREE' else 2)
+                  assert all(solid(o)>0 and fh._mesh_components(o.data)==1 for o in parts.values())
+                  assert all(parts[k]['cjm_sphere_relief_removed']>0 for k in ('A','B'))
+                  assert all(digest(o)==original[o.name] for o in (a,b))
+                  s.angle=90;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'}
+                  assert bpy.ops.cjm.sphere_pose(verify=True)=={'FINISHED'}
+                  results.append(dict(mode=mode,removed=[parts[k]['cjm_sphere_relief_removed'] for k in ('A','B')],poses=col['cjm_sphere_checked_poses']))
+                  fh._destroy_collection(col)
+              # Too shallow: anchor falls within relief sphere. Must cancel cleanly.
+              s.pin_mode='A';s.embed=.6;s.angle=0;before=set(o.name for o in bpy.data.objects)
+              assert attempt()=={'CANCELLED'} and set(o.name for o in bpy.data.objects)==before
+              assert all(digest(o)==original[o.name] for o in (a,b))
+              print('CJM_SPHERE_RELIEF_SMOKE',json.dumps(results))
+          finally:cjm.unregister()
           PY
-          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_r8_native.py" 2>&1 | tee cjm-double-evidence/r11_native_export.log
-          test -s cjm-double-evidence/r11_native_export.json
-      - name: R11 independent dual-axis and bearing verification
+          printf '%s  %s\n' '9cbced2e00e1eebe3bea26e0734066e1262dd1729be8d28e2b55930cb6ad1e33' "$testdir/blender_sphere_smoke_v044.py" 'f9e1c1db8138a1fe89b3555c39c632c2b0d4a67231efb8bd43c0ab6b25c9125a' "$testdir/blender_sphere_relief_smoke_v045.py" | sha256sum --check --strict
+          failed=0
+          for file in blender_sphere_smoke_v044 blender_sphere_relief_smoke_v045; do
+            "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$testdir/$file.py" 2>&1 | tee "cjm-double-evidence/$file.log" || failed=1
+          done
+          grep -q '^CJM_SPHERE_CENTERED_SMOKE ' cjm-double-evidence/blender_sphere_smoke_v044.log || failed=1
+          grep -q '^CJM_SPHERE_RELIEF_SMOKE ' cjm-double-evidence/blender_sphere_relief_smoke_v045.log || failed=1
+          exit "$failed"
+      - name: Generate actual synthetic hinge GLB for CBDK render
+        if: success()
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/cjm-r8-env/bin/pip" install --disable-pip-version-check --retries 1 --timeout 20 'vtk==9.6.2'
-          cat > "$RUNNER_TEMP/cjm_r9_verify.py" <<'PY'
-          import json,time
+          cat > "$RUNNER_TEMP/cjm_export_v045.py" <<'PY'
+          import bpy,sys,os
           from pathlib import Path
-          import numpy as np
-          import vtk
-          from vtk.util.numpy_support import numpy_to_vtk,vtk_to_numpy
-          D=Path('cjm-double-evidence')
-          def vtk_inside(mesh,points):
-              v=np.asarray(mesh['vertices'],dtype=np.float64);f=np.asarray(mesh['faces'],dtype=np.int64)
-              vp=vtk.vtkPoints();vp.SetData(numpy_to_vtk(np.ascontiguousarray(v),deep=True))
-              poly=vtk.vtkPolyData();poly.SetPoints(vp)
-              cells=vtk.vtkCellArray();cells.SetData(numpy_to_vtk(np.arange(0,3*(len(f)+1),3,dtype=np.int64),deep=True),numpy_to_vtk(np.ascontiguousarray(f.ravel()),deep=True));poly.SetPolys(cells)
-              pp=vtk.vtkPoints();pp.SetData(numpy_to_vtk(np.ascontiguousarray(points),deep=True))
-              cloud=vtk.vtkPolyData();cloud.SetPoints(pp)
-              check=vtk.vtkSelectEnclosedPoints();check.SetInputData(cloud);check.SetSurfaceData(poly);check.SetTolerance(1e-9);check.SetCheckSurface(1);check.Update()
-              arr=check.GetOutput().GetPointData().GetArray('SelectedPoints')
-              if arr is None:raise ValueError('VTK rejected surface')
-              return vtk_to_numpy(arr).astype(bool)
-          def slice_inside(mesh,points):
-              # Independent horizontal triangle-section parity; no normal or 3D ray offset.
-              t=np.asarray(mesh['vertices'],float)[np.asarray(mesh['faces'],int)]
-              mask=np.zeros(len(points),bool);amb=np.zeros(len(points),bool)
-              for z in np.unique(points[:,2]):
-                  ii=np.flatnonzero(points[:,2]==z);p=points[ii,:2]
-                  # Witnesses coincident with vertex heights are explicitly unresolved.
-                  if np.any(np.abs(t[:,:,2]-z)<1e-10):
-                      amb[ii]=True;continue
-                  active=t[(t[:,:,2].min(1)<z)&(t[:,:,2].max(1)>z)]
-                  if not len(active):continue
-                  x=p[:,0];y=p[:,1];odd=np.zeros(len(p),bool);near=np.zeros(len(p),bool)
-                  for tri in active:
-                      q=[]
-                      for a,b in zip(tri,np.roll(tri,-1,axis=0)):
-                          if (a[2]>z)!=(b[2]>z):
-                              u=(z-a[2])/(b[2]-a[2]);q.append(a[:2]+u*(b[:2]-a[:2]))
-                      if len(q)!=2:raise ValueError('invalid section')
-                      a,b=q;dx,dy=b-a;l2=dx*dx+dy*dy
-                      if l2<1e-24:continue
-                      r=np.clip(((x-a[0])*dx+(y-a[1])*dy)/l2,0,1)
-                      near|=(x-a[0]-r*dx)**2+(y-a[1]-r*dy)**2<=1e-12
-                      if abs(dy)>1e-15:
-                          odd^=((a[1]>y)!=(b[1]>y))&(x<a[0]+(y-a[1])*dx/dy)
-                  mask[ii]=odd;amb[ii]=near
-              return mask,amb
-          def classify(mesh,points):
-              v=vtk_inside(mesh,points);s,a=slice_inside(mesh,points)
-              return v,s,a
-          inputs=json.loads((D/'r8_inputs.json').read_text())
-          exports=json.loads((D/'r11_native_export.json').read_text())['results']
-          # Known analytic occupancy on the actual bore, collar and exterior.
-          first=inputs[0];key=first['case']+'_'+first['mode']
-          m=json.loads((D/(key+'_native_meshes.json')).read_text())['original']
-          control=np.array([[0,0,.43],[.3,.1,.43],[.9,0,.43],[-.9,0,.43],[-2,0,.43],[.9,0,1.4]])
-          expected=np.array([False,False,True,True,False,False])
-          v,s,a=classify(m,control)
-          assert np.array_equal(v,expected) and np.array_equal(s,expected) and not a.any()
-          rows=[]
-          for case,e in zip(inputs,exports):
-              key=case['case']+'_'+case['mode'];row=dict(case=case['case'],mode=case['mode'],outcome='rejected')
-              if e['outcome']!='exported_for_independent_verification':
-                  row['reason']='native export unavailable';rows.append(row);continue
-              t=time.monotonic()
-              meshes=json.loads((D/(key+'_native_meshes.json')).read_text())
-              w=np.asarray(case['witnesses'],float);p=w[:,:3];ref=w[:,3].astype(bool)
-              tv,ts,ta=classify(meshes['tool'],p)
-              rv,rs,ra=classify(meshes['receiver'],p)
-              ov,os,oa=classify(meshes['original'],p)
-              unresolved=ta|ra|oa|(tv!=ts)|(rv!=rs)|(ov!=os)
-              certain=~unresolved
-              # Original box includes every reference witness. If no cut is made, all reference-inside witnesses remain.
-              row.update(points=len(p),tool_disagreement=int((tv!=ts).sum()),receiver_disagreement=int((rv!=rs).sum()),boundary_unresolved=int((ta|ra|oa).sum()),unresolved=int(unresolved.sum()),uncut_receiver_inside=int((ov&os&~oa).sum()),uncut_negative_control_misses=int((ref&ov&os&~oa).sum()),reference_inside=int(ref.sum()),cut_tool_disagreements=int((certain&(tv==rv)).sum()),missed=int((certain&ref&rv).sum()),excess=int((certain&~ref&~rv).sum()),removed=e['removed'],reference_volume=e['reference_volume'],source_unchanged=e['source_unchanged'])
-              g=np.asarray(case['guard'],float);h=np.asarray(case['holes'],float)
-              gv,gs,ga=classify(meshes['receiver'],g)
-              ovg,osg,oag=classify(meshes['original'],g)
-              hv,hs,ha=classify(meshes['receiver'],h)
-              ohv,ohs,oha=classify(meshes['original'],h)
-              gu=ga|oag|(gv!=gs)|(ovg!=osg);hu=ha|oha|(hv!=hs)|(ohv!=ohs)
-              # Check original collar/bore vertices retained exactly up to
-              # native float representation, independently of sampled occupancy.
-              origv=np.asarray(meshes['original']['vertices']);afterv=np.asarray(meshes['receiver']['vertices'])
-              protected=origv[np.linalg.norm(origv[:,:2],axis=1)<=1.200001]
-              lost=sum(not np.any(np.linalg.norm(afterv-v,axis=1)<1e-6) for v in protected)
-              row.update(step=case['step'],angle_cells=case['angle_cells'],sampled_poses=case['sampled_poses'],pad=case['pad'],planar_reference_missed=case['planar_reference_missed'],planar_reference_excess=case['planar_reference_excess'],guard_points=len(g),guard_unresolved=int(gu.sum()),guard_original_missing=int((~ovg&~gu).sum()),guard_removed=int((~gv&~gu).sum()),hole_points=len(h),hole_unresolved=int(hu.sum()),hole_original_filled=int((ohv&~hu).sum()),hole_filled=int((hv&~hu).sum()),protected_vertices=len(protected),protected_vertices_lost=int(lost))
-              cut_ok=(case['planar_reference_missed']<=1e-9 and row['unresolved']==0 and row['uncut_receiver_inside']==len(p) and row['uncut_negative_control_misses']==row['reference_inside']>0 and row['cut_tool_disagreements']==row['missed']==0 and e['removed']>0 and e['source_unchanged'])
-              guard_ok=all(row[k]==0 for k in ('guard_unresolved','guard_original_missing','guard_removed','hole_unresolved','hole_original_filled','hole_filled','protected_vertices_lost'))
-              if cut_ok and guard_ok and case['mode'].startswith('safe_guard_'):row['outcome']='accepted_sampled'
-              elif cut_ok and case['mode']=='conflict_guard' and row['guard_removed']>0 and row['guard_unresolved']==0 and row['guard_original_missing']==0:row['outcome']='expected_guard_rejection'
-              else:row['outcome']='measured_not_accepted'
-              row['seconds']=time.monotonic()-t;rows.append(row);print('CJM_R11_REPORT',json.dumps(row),flush=True)
-          (D/'r11_dual_axis_verification.json').write_text(json.dumps(dict(scope='VTK plus independent horizontal triangle section parity; sampled reference, no continuous clearance certification',vtk=vtk.vtkVersion.GetVTKVersion(),analytic_control_passed=6,rows=rows),indent=2))
-          assert len(rows)==3
+          sys.path.insert(0,os.environ['CJM_STAGE'])
+          import chappy_joint_maker as cjm
+          bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
+          cjm.register()
+          try:
+              scene=bpy.context.scene;scene.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=scene.cjm_sphere
+              scene.cursor.location=(0,0,0);s.pin_mode='A';s.angle=0
+              assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
+              for angle in (0,90):
+                  s.angle=angle;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'},s.status
+                  bpy.ops.export_scene.gltf(filepath=str(Path('cjm-double-evidence')/f'hinge_{angle}.glb'),export_format='GLB',use_selection=True)
+          finally:cjm.unregister()
           PY
-          "$RUNNER_TEMP/cjm-r8-env/bin/python" "$RUNNER_TEMP/cjm_r9_verify.py" | tee cjm-double-evidence/r11_dual_axis_verification.log
-          test -s cjm-double-evidence/r11_dual_axis_verification.json
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_export_v045.py" 2>&1 | tee cjm-double-evidence/glb_export.log
+      - name: Reuse CBDK trusted Blender GLB renderer
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,json
+          from pathlib import Path
+          from cbdk.glb_render import render_glb_preview
+          for angle in (0,90):
+              src=Path('cjm-double-evidence')/f'hinge_{angle}.glb'
+              target=Path('cjm-double-evidence')/f'render_{angle}'
+              print('CJM_CBDK_RENDER',angle,json.dumps(render_glb_preview(os.environ['BLENDER_PATH'],src,target,resolution=384,timeout=180)),flush=True)
+          PY
       - name: Preserve diagnostics even on failure
         if: always()
         uses: actions/upload-artifact@v4
