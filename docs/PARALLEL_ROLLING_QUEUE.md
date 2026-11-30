@@ -534,3 +534,14 @@ v0.22限定2/3、F022-03/R31未割当。正式v0.17.0/main/last_verified/44要�
 ## 2026-11-30 JST — R31 / F022-03 allocation candidate
 
 #216 dev 4e42e765a30f09d912888cae6402485d556d7ba8 independent seven CI success, Notion synchronized, #125 rev33 paused. R30/F022-02 scoped accepted, v0.22 2/3, overall future scoped 11/12. [R31 bounded package and usage allocation](R31_ABCD_START.md). Existing Windows development kit, R25 staged preview, R29/R30 opt-in paths and guide assets reused. B one read-only GLB contract review (no PR/CI), C coherent usage/recovery instructions, D fixed kit inventory/byte verification, A package/README/CI integration. Adopt DIL operational rules; no experimental parallelism or required gate relaxation. Allocation merge + independent seven CI + rev34 active before specialist implementation. No installer, distribution, main/release, arbitrary model or automatic R32. Formal v0.17.0/44 requirements/24 NEXT/last_verified unchanged.
+
+
+## 2026-11-30 JST — R31 / F022-03 限定受入・次期限定計画完了
+
+#221 dev `7414f1b8a1f0a1b882b2a90bae63f22f652d36a8`、候補 `c4a39fbde42401405ff58c8a72b2390620bf5ec5`、統合前後tree差分0。C #220/D #219各必須5CI＋Kit、A候補5CI＋Kit、独立7CI、最終必須22/22＋追加候補Kit3＋push Blender1成功。pushのWindows providerは既存event条件でskip、独立Windows provider成功。D初回Windowsの不正ZIP負例の区切り文字正規化をテストのみ修正、C/Dの当初未発火をA所有の既存CI path hookで解消。旧/途中CIは最終合格数に混ぜない。専門PRは祖先包含で自動closed/merged、重複マージなし。
+
+Cは既存TEST_ENVIRONMENTを日本語の現行利用ガイドへ更新し3静的検査、R25固定preview/R29別provider/R30既存viewerと開発者用接続を分離。AはREADME入口と古い私有データ同梱記述を修正。Bの読取報告は未確認、Aは実runner/fixture/CLIとガイド境界を読取照合。Dは既存kitの単一build後、Git HEADの全追跡バイト・許可member・重複/欠損/不正名/内容変更・除外を独立照合。D専門517/517、A候補518/518、独立518/518（追跡521、除外3）。独立kit job141903539270、内側ZIP SHA256 ceb7f05e3829c3a717da680c0fe684e9851ded7c91f309e993d4b53ad2e1356c、候補109ce0422c99ff7e8e3432453aaf1523130ac4134268f8b4dbb1f3d91962dec3。外側Actions artifactのdigestとは区別。元不変、provider/私有/生成物除外、distribution_authorized=false。二重build・新規native workloadなし。
+
+独立CI: Python46434727977 Windows46434728146 Blender46434728059 Chromium46434727946 Handoff46434728027 Kit46434728139 Skill46434727856。追加push Blender46434716358。独立native jobs 141903538190/141903538285/141903537415/141903538185。候補CI Python46433137945 Windows46433138091 Blender46433138039 Chromium46433137942 Handoff46433138070 Kit46433137997。
+
+F022-03限定受入、v0.22限定3/3、v0.19〜0.22限定12/12。全製品機能完成・正式配布ではない。実GUI/通常Undo/任意モデル/公式installer/権利/配布は未確認または別承認。正式v0.17.0/main/PR #25 draft/last_verified/44要件/24 NEXT維持。次期限定計画は終了判定候補、R32/新研究/CI並列化未開始。節目候補CI→独立7CI→Notion同期・#125 rev35 pausedを経て終了。GL/DIL独立。

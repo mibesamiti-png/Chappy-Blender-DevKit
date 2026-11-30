@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "plan_id": "CBDK-FUTURE-019-022",
-  "status": "ACTIVE_V022",
-  "active": true,
+  "status": "SCOPED_MILESTONES_ACCEPTED",
+  "active": false,
   "approved_on": "2026-11-07",
   "approval_basis": "User explicitly approved the future plan and transition policy; finish automatable v0.18 work and record remaining human blockers first.",
   "transition_authorized": true,
@@ -66,7 +66,7 @@
     },
     {
       "version": "0.22",
-      "status": "active",
+      "status": "scoped_milestones_accepted",
       "goal": "Integrated Blender UI and practical delivery",
       "candidates": [
         "Blender development panel and part/recipe/test visualization",
@@ -184,6 +184,12 @@
         "verified_dev_sha": "95117011924588a7b57758a4d26d7564859539bd",
         "blender_run": 46274781472,
         "scope": "Fixed authored shifted/control GLBs only; existing GLB-020 viewer and debug focus, B projection, C native draw/direct callbacks plus explicit SELECT, D independent evidence. Independent dev 6 native cases, 3 synthetic Chromium cases, 2 actual GLB-derived Chromium cases on 4.4.3 sharing native run ID/digest. No automatic peer selection, repair, approval, mesh commit, private upload, general equivalence, real Blender GUI or Undo, distribution. Caps unchanged."
+      },
+      "F022-03": {
+        "status": "scoped_milestone_accepted",
+        "verified_dev_sha": "7414f1b8a1f0a1b882b2a90bae63f22f652d36a8",
+        "blender_run": 46434728059,
+        "scope": "Bounded development kit and usage preparation only. C guide command and registration static checks, D independent exact Git HEAD source bytes and same built ZIP inventory/content; candidate and independent dev 518/518 allowed members, 521 tracked, 3 excluded. Existing native regressions unchanged. No general installer, Windows GUI, ordinary Undo, arbitrary user data or license/distribution approval. B read-only report not observed; A reviewed actual GLB runner/fixture and guide boundaries independently. Full product not completed."
       }
     }
   },
@@ -638,5 +644,78 @@
     "scope": "Fixed authored shifted/control GLBs only; existing GLB-020 viewer and debug focus, B projection, C native draw/direct callbacks plus explicit SELECT, D independent evidence. Independent dev 6 native cases, 3 synthetic Chromium cases, 2 actual GLB-derived Chromium cases on 4.4.3 sharing native run ID/digest. No automatic peer selection, repair, approval, mesh commit, private upload, general equivalence, real Blender GUI or Undo, distribution. Caps unchanged.",
     "dispatch": "rev32 integration support; pause after milestone; F022-03 unassigned",
     "notion": "pending milestone candidate and independent dev CI"
+  },
+  "v022_r31_evidence": {
+    "date": "2026-11-30",
+    "verified_dev_sha": "7414f1b8a1f0a1b882b2a90bae63f22f652d36a8",
+    "pr": 221,
+    "workflow_runs": {
+      "python": 46434727977,
+      "windows": 46434728146,
+      "blender": 46434728059,
+      "chromium": 46434727946,
+      "handoff": 46434728027,
+      "kit": 46434728139,
+      "skill": 46434727856
+    },
+    "additional_push_blender": 46434716358,
+    "additional_push_windows_provider": "skipped by existing event condition",
+    "candidate_head": "c4a39fbde42401405ff58c8a72b2390620bf5ec5",
+    "candidate_workflow_runs": {
+      "python": 46433137945,
+      "windows": 46433138091,
+      "blender": 46433138039,
+      "chromium": 46433137942,
+      "handoff": 46433138070,
+      "kit": 46433137997
+    },
+    "specialist_prs": {
+      "C": 220,
+      "D": 219
+    },
+    "specialist_heads": {
+      "C": "3759632524343dae981d706ae65025578dfeb175",
+      "D": "0dab417599212b41be2216320a51d285660497c5"
+    },
+    "specialist_workflow_runs": {
+      "C": [
+        46430339981,
+        46430339943,
+        46430339915,
+        46430339751,
+        46430339775,
+        46430339892
+      ],
+      "D": [
+        46430364590,
+        46430364638,
+        46430364843,
+        46430364626,
+        46430364519,
+        46430364703
+      ]
+    },
+    "final_required_workflows": 22,
+    "additional_candidate_kit_workflows": 3,
+    "independent_native_jobs": [
+      141903538190,
+      141903538285,
+      141903537415,
+      141903538185
+    ],
+    "kit": {
+      "job": 141903539270,
+      "tracked": 521,
+      "files": 518,
+      "sha256": "ceb7f05e3829c3a717da680c0fe684e9851ded7c91f309e993d4b53ad2e1356c",
+      "candidate_sha256": "109ce0422c99ff7e8e3432453aaf1523130ac4134268f8b4dbb1f3d91962dec3",
+      "source_bytes_match_HEAD": true,
+      "provider_excluded": true,
+      "distribution_authorized": false
+    },
+    "scope": "Bounded development kit and usage preparation only. C guide command and registration static checks, D independent exact Git HEAD source bytes and same built ZIP inventory/content; candidate and independent dev 518/518 allowed members, 521 tracked, 3 excluded. Existing native regressions unchanged. No general installer, Windows GUI, ordinary Undo, arbitrary user data or license/distribution approval. B read-only report not observed; A reviewed actual GLB runner/fixture and guide boundaries independently. Full product not completed.",
+    "dispatch": "rev34 active; pause after milestone candidate and independent CI; R32 unassigned",
+    "notion": "pending milestone candidate and independent dev CI",
+    "remaining": "No new phase activation; formal release, actual GUI/Undo, arbitrary user inputs, license approval and full phase goals remain distinct."
   }
 }
