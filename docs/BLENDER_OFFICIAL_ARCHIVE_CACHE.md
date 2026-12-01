@@ -39,3 +39,8 @@ PR [#109](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/109) HEAD
 - 公式配布元の転送失敗時のみ、Blender公式ミラーホスト `mirror.blender.org` への一度の代替取得（各URLはcurl retry 2、HTTPSのみ）。転送成功後のSHA不一致はfail closed、代替取得やSHA変更をしない。公式ミラーホストの出典 https://mirror.blender.org/ 。該当3ファイルのミラー実取得は未確認。
 - GL #114のhead c7a9b33には旧checksum＋archive取得方式が残る。研究ブランチを勝手に変更せず、Aの候補受入後に担当へ最新dev取り込みを依頼。B/C/Dも次の許可済み作業開始時に最新devを使用。独立native3版、既存gate、権限、研究境界は維持。
 - キャッシュ一覧/削除/手動dispatchの接続APIは利用不能。容量増額・削除・定期実行・研究統合は実施しない。GitHub Actionsのキャッシュ画面でスコープ/サイズ/最終利用日を確認可能。別PR 3/3 HITと代替取得の実動作は今後の観測で区別する。
+
+
+## A CI導入候補 — キャッシュ初期化と実機回帰の分離（2026-12-01 JST）
+
+Issue #223、基点 39a894bedf7a4dce7cfb39d8496442971669f63c。#221の追加push run 46434716358 は3版ともcache HIT・固定SHA合格後に実機回帰を再実行。各342/482/410秒、計1234 runner-job秒（課金実測ではない）。目的は共有archiveの初期化であり、通常PR/独立CIの必須Blender実機検証は別に実行される。新候補ではpush初期化を専用workflowへ分離し、同じ3版・同じcache key・同じ取得/固定SHA/早期保存・mirror fallbackを維持。展開/Blender実行なし。primeの成功はnative実測ではない。既存の必須PR/manual native workflowの全job・steps・path filters・権限・check名を維持。新workflow自身のPRでcache-only実測し、dev push親scopeの実証は統合後に区別。失敗時は旧triggerへ復帰。追加の一般並列化や検証省略は行わない。
