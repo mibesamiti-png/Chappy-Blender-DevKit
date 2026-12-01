@@ -153,9 +153,24 @@
     m=new RegExp("^[-*] \\*\\*"+team+"[^\\n]*","m").exec(section);
     return m?cap(m[0].replace(/[*\x60]/g,""),180):"詳細はGitHubのローリングキューを確認"
   }
-  function isForRound(pr,round,team){
+  function dispatchStatus(issue){
+    if(!issue||issue.number!==125||typeof issue.body!=="string")throw Error("役割掲示板 #125 を確認できません");
+    const blocks=[...issue.body.matchAll(/```json[ \t]*\r?\n([\s\S]*?)\r?\n```/g)];
+    if(blocks.length!==1)throw Error("役割掲示板の形式が不正");
+    const d=JSON.parse(blocks[0][1]);
+    if(!d||d.schema!=="cbdk-role-dispatch-v1"||!Number.isSafeInteger(d.revision)||d.revision<1||
+      !["active","paused","pilot_inactive"].includes(d.state)||!/^R[1-9]\d*$/.test(d.round||"")||
+      d.development_branch!==BRANCH||!["normal","integration_support"].includes(d.phase))
+      throw Error("役割掲示板の状態が不正");
+    return {round:Number(d.round.slice(1)),state:d.state,phase:d.phase,revision:d.revision}
+  }
+  function hasTeam(pr,team){
     const t=String(pr.title||"");
-    return new RegExp("\\bteam\\s*"+team+"\\b","i").test(t)&&new RegExp("\\bR"+round+"\\b","i").test(t)
+    return new RegExp("\\bteam\\s*"+team+"\\b|^\\["+team+"\\]","i").test(t)
+  }
+  function isIntegration(pr){return hasTeam(pr,"A")&&/\bintegrat(?:ion|ed)\b/i.test(pr.title||"")}
+  function isForRound(pr,round,team){
+    return hasTeam(pr,team)&&new RegExp("\\bR"+round+"\\b","i").test(pr.title||"")
   }
   function latestPR(prs,round,team){
     return prs.filter(p=>isForRound(p,round,team)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))[0]||null
@@ -174,13 +189,17 @@
     if(data.some(r=>r&&r.status!=="completed"))return {status:"running",ok,total:names.length};
     return {status:"unknown",ok,total:names.length}
   }
-  function teamStatus(team,round,prs,runs){
+  function teamStatus(team,round,prs,runs,dispatch){
+    if(dispatch&&dispatch.state!=="active")return {state:"paused",text:"正式な追加割当なし（#125 rev"+dispatch.revision+"）",pr:null,completedId:null};
     if(team==="A"){
-      const ip=prs.filter(p=>isForRound(p,round,"A")&&/integration/i.test(p.title)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))[0];
+      const ip=prs.filter(p=>isForRound(p,round,"A")&&isIntegration(p)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at))[0];
       if(!ip){const finished=["B","C","D"].filter(t=>{const p=latestPR(prs,round,t);return p&&ci(runs,REQUIRED,p.head&&p.head.sha,"pull_request",p.number).status==="done"}).length;
         return {state:finished===3?"running":"waiting",text:finished===3?"BCD全員完了・Aの統合フェーズ":("BCD "+finished+"/3 完了・A先行レビュー中"),pr:null,completedId:null}}
       if(!ip.merged_at)return {state:"running",text:"統合候補PRの検証中",pr:ip,completedId:null};
-      const c=ci(runs,REQUIRED.concat(EXTRA),ip.merge_commit_sha,"push");
+      // Independent dev checks are PR-triggered on the merged SHA. Never mix event families.
+      const native=ci(runs,REQUIRED.concat(EXTRA),ip.merge_commit_sha,"pull_request");
+      const legacy=ci(runs,REQUIRED.concat(EXTRA),ip.merge_commit_sha,"push");
+      const c=native.status==="unknown"&&native.ok===0&&legacy.status==="done"?legacy:native;
       return {state:c.status==="done"?"done":c.status==="error"?"error":"running",
         text:c.status==="done"?"統合後7系統CI成功":c.status==="error"?"統合後CIに失敗":("統合済・検証 "+c.ok+"/7"),
         pr:ip,completedId:c.status==="done"?round+":A":null}
@@ -193,7 +212,7 @@
       pr,completedId:c.status==="done"?round+":"+team:null}
   }
   function showTeam(team,item){
-    const labels={done:"完了",running:"作業・確認中",waiting:"待機・準備中",error:"要修正"};
+    const labels={done:"完了",running:"作業・確認中",waiting:"待機・準備中",error:"要修正",paused:"休止・未割当"};
     const el=$("status"+team);el.textContent=labels[item.state]||"未確認";el.className="pill "+(item.state==="done"?"done":item.state==="error"?"error":item.state==="running"?"running":"");
     setText("detail"+team,item.text);
     const link=$("link"+team);
@@ -202,20 +221,23 @@
   }
   function clearChildren(el){while(el.firstChild)el.removeChild(el.firstChild)}
   function addItem(tag,text,cls,parent){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el}
-  function renderSummary(items,round){
+  function renderSummary(items,round,dispatch){
+    if(dispatch&&dispatch.state!=="active"){setText("teamSummary","R"+round+"　休止・追加割当なし（rev "+dispatch.revision+"）");return}
     const done=items.filter(x=>x.team!=="A"&&x.item.state==="done");
     const names=done.map(x=>x.team).join("・");
     setText("teamSummary","R"+round+"　BCD完了 "+done.length+"/3"+(names?"（"+names+"）":""));
   }
-  function renderTasks(section,round,state){
+  function renderTasks(section,round,state,dispatch){
     const list=$("tasks");clearChildren(list);
-    ["B","C","D"].forEach(team=>{const li=document.createElement("li");addItem("div",team+" / R"+round,"tasktop",li);addItem("div",taskText(section,round,team),"taskbody",li);list.appendChild(li)});
+    if(dispatch&&dispatch.state!=="active"){const li=document.createElement("li");addItem("div","正式割当なし","tasktop",li);addItem("div","旧ラウンドの作業票は再開指示ではありません。","taskbody",li);list.appendChild(li)}else{
+      ["B","C","D"].forEach(team=>{const li=document.createElement("li");addItem("div",team+" / R"+round,"tasktop",li);addItem("div",taskText(section,round,team),"taskbody",li);list.appendChild(li)});
+    }
     const next=(state.next_actions||[]).find(a=>a.status==="in_progress");
     if(next){const li=document.createElement("li");addItem("div","共通の継続課題: "+next.id,"tasktop",li);addItem("div",cap(next.title,150),"taskbody",li);list.appendChild(li)}
   }
   function renderRecent(prs){
     const root=$("recent");clearChildren(root);
-    const recent=prs.filter(p=>/team\s*[ABCD]/i.test(p.title||"")).slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,5);
+    const recent=prs.filter(p=>["A","B","C","D"].some(team=>hasTeam(p,team))).slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,5);
     if(!recent.length){addItem("div","表示できる直近PRはありません","sub",root);return}
     recent.forEach(p=>{
       const div=document.createElement("div");div.className="recententry";
@@ -237,7 +259,7 @@
     const completed=teams.map(pr=>completionTime(pr,runs,REQUIRED,"pull_request"));
     const first=teams.every(Boolean)?Math.min(...teams.map(pr=>Date.parse(pr.created_at))):NaN;
     const last=completed.every(t=>Number.isFinite(t)&&t!==null)?Math.max(...completed):null;
-    const a=prs.filter(pr=>isForRound(pr,round,"A")&&/integration/i.test(pr.title||""))
+    const a=prs.filter(pr=>isForRound(pr,round,"A")&&isIntegration(pr))
       .sort((x,y)=>new Date(y.updated_at)-new Date(x.updated_at))[0];
     const mergedAt=a&&a.merged_at?Date.parse(a.merged_at):null;
     const startedAt=a?Date.parse(a.created_at):null;
@@ -250,8 +272,9 @@
       waitingLive:!mergedAt&&waiting!==null,complete:completed.filter(Number.isFinite).length}
   }
   function displayMinutes(v){return v===null||!Number.isFinite(v)?"―":(v>=120?(v/60).toFixed(1)+"時間":Math.round(v)+"分")}
-  function renderSpeed(round,prs,runs){
+  function renderSpeed(round,prs,runs,dispatch){
     const t=speedMetrics(round,prs,runs,Date.now());
+    if(dispatch&&dispatch.state!=="active"&&t.waitingLive){t.waitMinutes=null;t.waitingLive=false}
     setText("teamLead",displayMinutes(t.teamLeadMinutes));
     setText("teamLeadNote",t.complete+"/3人のHEAD CI確認済。PR作成から最後のCI更新まで");
     setText("waitAfterBCD",displayMinutes(t.waitMinutes));
@@ -264,7 +287,7 @@
     const percent=total?Math.round(100*(done+partial*.5)/total):0;
     setText("progress",percent+"%");setText("progressNote",done+" 実装済 / "+partial+" 部分 / "+total+" 要件（部分を半分換算）");
     $("progressBar").style.width=percent+"%";setText("round","R"+round);setText("roundNote","正式版 v"+(state.release&&state.release.current||"―")+" ／ v"+(state.release&&state.release.next_planned||"―")+" 開発中");
-    const merged=prs.filter(p=>p.merged_at&&/team\s*A/i.test(p.title||"")&&/integration/i.test(p.title||"")).sort((a,b)=>new Date(b.merged_at)-new Date(a.merged_at));
+    const merged=prs.filter(p=>p.merged_at&&isIntegration(p)).sort((a,b)=>new Date(b.merged_at)-new Date(a.merged_at));
     const now=Date.now(),past24=merged.filter(p=>now-new Date(p.merged_at).getTime()<=86400000&&now>=new Date(p.merged_at).getTime());
     setText("mergeRate",past24.length+"件");
     const last=merged.slice(0,4),gaps=[];
@@ -309,13 +332,16 @@
         github("/contents/docs/project/STATE.json"+qs),
         github("/pulls?state=all&sort=updated&direction=desc&per_page=100"),
         github("/actions/runs?per_page=100"),
+        github("/issues/125"),
         request("https://raw.githubusercontent.com/"+REPO+"/"+BRANCH+"/docs/PARALLEL_ROLLING_QUEUE.md?_="+Math.floor(Date.now()/60000),false).catch(async()=>decodeUtf8(await github("/contents/docs/PARALLEL_ROLLING_QUEUE.md"+qs)))
       ]);
-      const state=decodeContent(fetched[0]),prs=fetched[1],runs=(fetched[2]||{}).workflow_runs||[],q=roundFromQueue(fetched[3]);
-      if(!Array.isArray(prs)||!Array.isArray(runs)||!q.round)throw Error("GitHub応答・作業キューを解析できません");
-      renderMetrics(state,q.round,prs);renderSpeed(q.round,prs,runs);renderTasks(q.section,q.round,state);renderRecent(prs);
-      const items=["A","B","C","D"].map(team=>({team,item:teamStatus(team,q.round,prs,runs)}));
-      items.forEach(x=>showTeam(x.team,x.item));renderSummary(items,q.round);announce(items);
+      const state=decodeContent(fetched[0]),prs=fetched[1],runs=(fetched[2]||{}).workflow_runs||[],dispatch=dispatchStatus(fetched[3]),q=roundFromQueue(fetched[4]);
+      if(!Array.isArray(prs)||!Array.isArray(runs))throw Error("GitHub応答を解析できません");
+      const round=dispatch.round;
+      renderMetrics(state,round,prs);renderSpeed(round,prs,runs,dispatch);renderTasks(q.round===round?q.section:"",round,state,dispatch);renderRecent(prs);
+      setText("roundNote",(dispatch.state==="active"?(dispatch.phase==="integration_support"?"統合補助":"通常開発"):"休止・未割当")+" ／ #125 rev "+dispatch.revision+" ／ 正式版 v"+(state.release&&state.release.current||"―"));
+      const items=["A","B","C","D"].map(team=>({team,item:teamStatus(team,round,prs,runs,dispatch)}));
+      items.forEach(x=>showTeam(x.team,x.item));renderSummary(items,round,dispatch);announce(items);
       setConnection("更新成功","ok");setText("checked","最終確認: "+fmtDate(new Date().toISOString()))
     }catch(err){
       setConnection("取得失敗・以前の表示を保持","fail");
