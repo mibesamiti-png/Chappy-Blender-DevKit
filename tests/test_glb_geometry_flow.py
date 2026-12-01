@@ -334,6 +334,106 @@ class GLBGeometryFlowTests(unittest.TestCase):
         self.assertTrue(evidence["examples_truncated"])
         self.assertFalse(evidence["limited_to_straight_line_method_statements"])
 
+    def helper_trace(self, caller, helper, *, extra="", imports="import bpy\n"):
+        file = self.source(
+            imports + "from bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    other_size: FloatProperty()\n"
+            "    def build(self, other, flag):\n" + caller + helper + extra)
+        return trace_geometry_paths([file], {
+            ("source_1.py", "Settings"): {"ball_diameter", "other_size"}})
+
+    def test_one_hop_helper_tracks_only_used_positional_parameter(self):
+        evidence = self.helper_trace(
+            "        size = self.ball_diameter / 2\n"
+            "        self.make(size, self.other_size)\n",
+            "    def make(self, radius, unused):\n"
+            "        diameter = radius * 2\n"
+            "        bpy.ops.mesh.primitive_cube_add(size=diameter)\n")
+        ball = evidence["ball_diameter"]
+        self.assertEqual(ball["possible_path_count"], 1)
+        self.assertEqual(evidence["other_size"]["possible_path_count"], 0)
+        hit = ball["examples"][0]
+        self.assertEqual(hit["syntactic_path"], "same_class_helper_argument")
+        self.assertEqual(hit["recognized_api"], "bpy.ops.mesh.primitive_cube_add")
+        self.assertEqual(hit["function_name"], "build")
+        self.assertEqual(hit["line"], 8)
+        self.assertFalse(ball["limited_to_straight_line_method_statements"])
+        self.assertFalse(hit["receiver_binding_verified"])
+        self.assertFalse(hit["geometry_effect_verified"])
+
+    def test_one_hop_helper_supports_branch_argument_and_bmesh(self):
+        evidence = self.helper_trace(
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter / 2\n"
+            "        self.make(radius, other)\n",
+            "    def make(self, radius, mesh):\n"
+            "        BM.ops.bevel(mesh, offset=radius)\n",
+            imports="import bmesh as BM\n")
+        ball = evidence["ball_diameter"]
+        self.assertEqual(ball["possible_path_count"], 1)
+        self.assertEqual(ball["operation_counts"], {"bmesh_geometry_operation": 1})
+        self.assertEqual(ball["examples"][0]["syntactic_path"], "same_class_helper_argument")
+
+    def test_helper_call_shape_is_strict(self):
+        helper = ("    def make(self, radius):\n"
+                  "        bpy.ops.mesh.primitive_cube_add(size=radius)\n")
+        callers = [
+            "        other.make(self.ball_diameter)\n",
+            "        self.make(radius=self.ball_diameter)\n",
+            "        self.make(*(self.ball_diameter,))\n",
+            "        self.make(self.ball_diameter, 2)\n",
+            "        self.make(transform(self.ball_diameter))\n",
+            "        self.make(1)\n",
+            "        result = self.make(self.ball_diameter)\n",
+            "        if flag:\n            self.make(self.ball_diameter)\n",
+            "        self.make = other\n        self.make(self.ball_diameter)\n",
+        ]
+        for caller in callers:
+            with self.subTest(caller=caller):
+                evidence = self.helper_trace(caller, helper)
+                self.assertEqual(evidence["ball_diameter"]["possible_path_count"], 0)
+
+    def test_helper_definition_shape_and_binding_are_strict(self):
+        call = "        self.make(self.ball_diameter)\n"
+        simple = ("    def make(self, radius):\n"
+                  "        bpy.ops.mesh.primitive_cube_add(size=radius)\n")
+        helpers = [
+            "    @staticmethod\n" + simple,
+            simple + simple,
+            simple + "    make = other\n",
+            simple.replace("self, radius", "self, radius=1"),
+            simple.replace("self, radius", "self, *radius"),
+            simple.replace("self, radius", "self, *, radius"),
+            simple.replace("def make", "async def make"),
+            simple.replace("        bpy.", "        radius = 1\n        bpy."),
+            simple.replace("        bpy.", "        bpy = other\n        bpy."),
+            simple.replace("size=radius", "size=unrelated"),
+            simple.replace("size=radius", "size=transform(radius)"),
+            simple.replace("        bpy.", "        self.make(radius)\n        bpy."),
+            simple.replace("        bpy.", "        if radius:\n            bpy."),
+            simple.replace("        bpy.", "        radius = radius + 1\n" * 8 + "        bpy."),
+            simple.replace("size=radius", "size=" + " + ".join(["radius"] * 70)),
+        ]
+        for helper in helpers:
+            with self.subTest(helper=helper):
+                evidence = self.helper_trace(call, helper)
+                self.assertEqual(evidence["ball_diameter"]["possible_path_count"], 0)
+        evidence = self.helper_trace(call, simple,
+            extra="    def change(self, other):\n        self.make = other\n")
+        self.assertEqual(evidence["ball_diameter"]["possible_path_count"], 0)
+
+    def test_helper_call_sites_are_separate_and_example_cap_preserves_flag(self):
+        evidence = self.helper_trace(
+            "        bpy.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n" * 12 +
+            "        self.make(self.ball_diameter)\n" * 2,
+            "    def make(self, size):\n"
+            "        bpy.ops.mesh.primitive_cube_add(size=size)\n")
+        ball = evidence["ball_diameter"]
+        self.assertEqual(ball["possible_path_count"], 14)
+        self.assertTrue(ball["examples_truncated"])
+        self.assertFalse(ball["limited_to_straight_line_method_statements"])
+
     def test_nested_function_is_not_inlined(self):
         file = self.source(
             "import bpy\nfrom bpy.props import FloatProperty\n"
