@@ -7,13 +7,16 @@ R=pathlib.Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('r48v',R.parent/'organic_r48v_native'/'experiment.py')
 vmod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=vmod;spec.loader.exec_module(vmod)
 s=vmod.s;r=s.r;p=s.p;o=s.o;k=s.k;l=s.l
-def blocks(a,b):
+def blocks(a,b,balanced=False):
  if type(a) is not int or type(b) is not int or min(a,b)<2 or max(a,b)>16 or a%2 or b%2 or max(a,b)>2*min(a,b):raise ValueError('unsupported_counts')
  n=min(a,b)//2;m=max(a,b)//2
- lengths=[2*(m*(i+1)//n-m*i//n) for i in range(n)]
+ # Second, bounded candidate minimizes cumulative proportional mismatch
+ # by nearest integer partition rather than floor partition.
+ shift=n//2 if balanced else 0
+ lengths=[2*((m*(i+1)+shift)//n-(m*i+shift)//n) for i in range(n)]
  return [(2,z) if a<=b else (z,2) for z in lengths]
-def strip(tree,left,right,a,b):
- plan=blocks(a,b);L=s.samples(tree,left,a);H=s.samples(tree,right,b);v=L+H;f=[]
+def strip(tree,left,right,a,b,plan):
+ L=s.samples(tree,left,a);H=s.samples(tree,right,b);v=L+H;f=[]
  i=j=0;joins=[]
  for da,db in [(0,0)]+plan:
   i+=da;j+=db
@@ -29,11 +32,22 @@ def strip(tree,left,right,a,b):
  F=(a+b)//2+2*len(plan);B=a+b+4;top=k.audit.audit(v,f)
  assert top['vertices']==F+B//2+1 and top['faces']==top['quads']==F and top['boundary']==B and top['euler']==1 and top['components']==1 and top['nonmanifold']==top['invalid_links']==0 and top['winding'],top
  quality=vmod.strip_quality(tree,v,f)
- if quality['min_projected_double_area']<=1e-9 or quality['source_max']>.025:raise ValueError('strip_quality')
+ # Return measurements even on quality rejection, for reproducible diagnosis.
  return v,f,L,H,plan,top,quality
 def run(name,a,b,curved):
  left,right,patches=s.fixture(curved);tree=k.reference();before=l.digest([left,right,patches])
- V,F,L,H,plan,top,quality=strip(tree,left,right,a,b);dims=[(4,a),(4,b)]
+ attempts=[]
+ for plan in dict.fromkeys(tuple(blocks(a,b,mode)) for mode in (False,True)):
+  V,F,L,H,plan,top,quality=strip(tree,left,right,a,b,plan)
+  reasons=[]
+  if quality['min_projected_double_area']<=1e-9:reasons.append('projected_area')
+  if quality['source_max']>.025:reasons.append('source_error')
+  attempts.append({'blocks':plan,'quality':quality,'reasons':reasons})
+  if not reasons:break
+ else:
+  assert before==l.digest([left,right,patches])
+  return {'status':'REJECTED','counts':[a,b],'strip_attempts':attempts,'input_unchanged':True}
+ dims=[(4,a),(4,b)]
  cs=[r.candidate(tree,patch,*dim) for patch,dim in zip(patches,dims)]
  regions=[];seams=[]
  for c,e in zip(cs,(L,H)):
@@ -50,7 +64,7 @@ def run(name,a,b,curved):
  ex=p.exact_check(V,F);assert not ex['hits'],ex
  assert before==l.digest([left,right,patches])
  out=R/(name+'_merged.obj');out.write_text('o '+name+'\n'+''.join('v %.12g %.12g %.12g\n'%tuple(pt) for pt in V)+''.join('f '+' '.join(str(i+1) for i in face)+'\n' for face in F))
- return {'counts':[a,b],'blocks':plan,'strip':top,'quality':quality,'topology':A,'methods':[c[3] for c in cs],'guide_errors':errs,'exact':ex,'input_unchanged':True}
+ return {'status':'ACCEPTED','strip_attempts':attempts,'counts':[a,b],'blocks':plan,'strip':top,'quality':quality,'topology':A,'methods':[c[3] for c in cs],'guide_errors':errs,'exact':ex,'input_unchanged':True}
 def main():
  report={'blender':bpy.app.version_string,'cases':{},'controls':{}}
  for a,b in ((3,6),(2,6),(4,17),(0,4)):
@@ -62,5 +76,7 @@ def main():
   except Exception:report['cases'][name]={'error':traceback.format_exc()}
   print('R48W_CASE',name,json.dumps(report['cases'][name]),flush=True)
  report['complete']=all('error' not in x for x in report['cases'].values())
+ report['accepted']=sum(x.get('status')=='ACCEPTED' for x in report['cases'].values())
+ assert all(report['cases'][name].get('status')=='ACCEPTED' for name in ('straight_4_6','curved_6_4')),report
  (R/'native_result.json').write_text(json.dumps(report,indent=2));assert report['complete']
 if __name__=='__main__':main()
