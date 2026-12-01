@@ -1,0 +1,2 @@
+# R49S closure
+Native Blender 4.4.3 run 46652852293 success, SHA fd4bfc7b1e6d434526c01b0feed5bf1e8672cb12. ZIP SHA256 2d3e665227d2b2bf3a5222bf7b99327376789752649245029ae2500db5c48205, 24 source files. Installed under isolated BLENDER_USER_SCRIPTS; 13/13 prepare/resume checks, 196Q, identical regenerated payload, clean disable. Research prototype only. Next R49T bridge existing two-patch drawing output to persistent graph document without manual JSON; bounded curved pair, existing validated drawing and shared engine, no new generator. Preserve frozen assets and shared CI.
