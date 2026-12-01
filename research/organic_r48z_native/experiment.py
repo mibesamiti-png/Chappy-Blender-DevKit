@@ -19,7 +19,7 @@ def run():
   obj=bpy.data.objects.new('stroke_corner'+str(i),None);scene.collection.objects.link(obj);obj.location=pt
   setattr(settings,'corner'+str(i),obj)
  settings.guide=old;ctx.view_layer.update()
- before=x.signature(src,corners,{'test':True});checks={};counts={}
+ before=x.signature(src,corners,{'test':True});source_location=src.location.copy();marker_location=settings.corner0.location.copy();checks={};counts={}
  def ray(stroke,a,b):
   origin=frame.world((a,b,1.7));direction=Vector(frame.world((a,b,-1.7)))-Vector(origin)
   return stroke.add_ray(origin,direction)
@@ -34,18 +34,21 @@ def run():
  for a in (-.7,.7):assert ray(st,a,0)=='added'
  src.location.x+=.01;ctx.view_layer.update()
  checks['source_edit']=reject(st.finish,'stroke_input_changed');assert inventory()==base
- src.location.x-=.01;ctx.view_layer.update()
+ src.location=source_location;ctx.view_layer.update()
+ assert x.signature(src,corners,{'test':True})==before,'source restore mismatch'
  st=z.Stroke(scene,'guide')
  for a in (-.7,.7):assert ray(st,a,0)=='added'
  settings.corner0.location.x+=.01;ctx.view_layer.update()
  checks['marker_edit']=reject(st.finish,'stroke_input_changed');assert inventory()==base
- settings.corner0.location.x-=.01;ctx.view_layer.update()
+ settings.corner0.location=marker_location;ctx.view_layer.update()
+ assert tuple(settings.corner0.location)==tuple(marker_location),'marker restore mismatch'
  # Bounded capture and invalid ray; no scene mutation before finish.
  st=z.Stroke(scene,'bottom')
  checks['invalid_ray']=reject(lambda:st.add_ray((0,0,0),(0,0,0)),'invalid_ray')
  for i in range(33):assert ray(st,-.8+i*.04,-.5)=='added'
  assert ray(st,.7,-.5)=='full';st.cancel();assert inventory()==base
  checks['bounded']=True
+ assert x.signature(src,corners,{'test':True})==before,'source changed before drawing'
  sides,guide=x.o.fixture('curved')
  for slot,points in zip(z.SLOTS,(*sides,guide)):
   st=z.Stroke(scene,slot);inv=inventory()
