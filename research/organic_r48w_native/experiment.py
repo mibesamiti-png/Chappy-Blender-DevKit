@@ -18,7 +18,7 @@ def blocks(a,b,balanced=False):
 def strip(tree,left,right,a,b,plan):
  L=s.samples(tree,left,a);H=s.samples(tree,right,b);v=L+H;f=[]
  i=j=0;joins=[]
- for da,db in [(0,0)]+plan:
+ for da,db in ((0,0),*plan):
   i+=da;j+=db
   joins.append(len(v));v.append(k.project(tree,(L[i][0]+H[j][0])/2,(L[i][1]+H[j][1])/2))
  i=j=0
