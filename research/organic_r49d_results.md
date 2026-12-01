@@ -1,0 +1,2 @@
+# R49D closure
+Native Blender 4.4.3 run 46644142338 success, tested SHA 6c82310194f91e77bcf33ec4cd36991e2a8f20f8. All 8 reported checks passed: missing dependency, cue radius, near color state, distant endpoint, changed dependency, collapsed segment, cue lifecycle and originals unchanged. Normalized radius .04, 32 segments/target; unregister passed. Cue renderer injected, not actual GPU evidence. Freeze R49D. Next R49E reuses R49C foreground scenario and R49D cue code, tests actual GPU cue color states and rejection through GUI, no geometry tuning or shared CI changes.
