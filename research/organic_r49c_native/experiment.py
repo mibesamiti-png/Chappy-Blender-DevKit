@@ -62,7 +62,10 @@ def finish(error=None):
 def setup_actions():
  sides,guide=x.o.fixture('curved')
  actions=[]
- for slot,points in zip(('bottom','right','top','left','guide'),(*sides,guide)):
+ # Input dependencies: both lateral curves must exist before top/guide.
+ points_by_slot=dict(zip(('bottom','right','top','left','guide'),(*sides,guide)))
+ for slot in ('bottom','right','left','top','guide'):
+  points=points_by_slot[slot]
   actions.append(('start',slot))
   for j,(px,py) in enumerate(points):
    # Deliberate small endpoint displacement within declared snap radius.
