@@ -81,7 +81,7 @@ python -m cbdk glb-map-properties \
 
 `glb-map-properties` の `possible_geometry_dataflow` に、プロパティ由来の値が `modifier.width`、`modifier.thickness`、`modifier.operation`、`modifier.object`、`modifier.segments`、`modifier.levels` などの属性への直接・複合代入に現れたことを示す `possible_modifier_setting_assignment` を追加した。例えば Bevel 幅、Solidify 厚み、Boolean の操作・対象設定を人が調べるきっかけになる。
 
-**重要:** `modifier` という変数名や `width` という属性名があっても、それがBlenderモディファイアであることは証明されない。ASTはクラスメソッドの直線的な代入の構文しか確認せず、分岐・別関数間のデータフローや実行時型、生成されるメッシュへの影響を追わない。結果を実行時の証明、確定的な原因、最適なパラメータ値、修正操作に昇格させない。
+**重要:** `modifier` という変数名や `width` という属性名があっても、それがBlenderモディファイアであることは証明されない。ASTはクラスメソッドの直線的な代入と下記の限定if/else合流のみを確認し、一般的な分岐・別関数間のデータフローや実行時型、生成されるメッシュへの影響を追わない。結果を実行時の証明、確定的な原因、最適なパラメータ値、修正操作に昇格させない。
 
 追加の `tests/test_glb_modifier_flow.py`（15件）は、直接/別名/複合代入、無関係変数、分岐・ネスト関数の拒否、機密データ非出力・非実行を回帰確認する。CIの合成プロパティ定義にも `width` と `thickness` の代入を設けた。元アドオンとユーザーGLBは引き続き公開しない。
 
@@ -93,3 +93,8 @@ python -m cbdk glb-map-properties \
 ## GLB-010 静的経路の名前再束縛対策
 
 宣言インベントリの既存AST束縛検査を再利用し、複数束縛されたimport root、メソッド引数/ローカル変数に隠されたimport root、明示的な先頭self引数の欠如/self再束縛を保守的に除外する。分解代入・delete・importによる古い単純別名の無効化、代入式の不確実な評価順の拒否、lambda/内包表記内の参照除外を追加。既存の直接参照と単純別名の経路、報告schema、原本非実行/非改変、件数上限を維持。未対応スコープや動的な変更は依然未解決で、実際の受け手や因果を証明しない。GLB-010はpartialのまま。
+
+
+## GLB-010 限定if/else合流（構文上の両経路一致）
+
+明示的なif/elseの各腕が最大8件の単一ローカル名への単純代入だけで、式が最大128ノードの単純数値・名前・宣言済みself属性・四則等に限られる場合、両腕で明示代入され、最終プロパティ依存集合が完全一致する名前のみ追跡する。条件は単純名・bool定数・直接self属性だけで評価しない。異なる値でも同じ構文上の依存集合なら `consistent_branch_local_alias` として後続の直線的代入/認識APIに記録し、別名の伝播でもこの由来を維持する。`limited_to_straight_line_method_statements` は全観測（例示上限前）に分岐由来経路があればfalse。既存キーと従来モードを維持し、古いレポートは変更しない。片腕のみ、異なる集合、条件だけの依存、関数呼出、属性書込、return、elif/ネスト、予算超過は合流を拒否し、未代入の旧別名も落とす。値の等価性・全実行経路・受け手・実際の形状効果・最適値は証明しない。GLB-010はpartialのまま。私有コードの実行・変更・公開なし。
