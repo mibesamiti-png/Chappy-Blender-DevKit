@@ -1,7 +1,8 @@
 """Conservative AST-only property-to-geometry *syntactic* evidence.
 
 Only straight-line statements and bounded, agreeing if/else local assignments
-inside explicitly selected class methods are considered. A direct self.property
+inside explicitly selected class methods are considered, plus a single bounded
+same-class helper call with explicit positional arguments. A direct self.property
 expression or a local alias can reach a small allowlist of Blender geometry APIs. This NEVER proves runtime behavior,
 actual receiver identity, registration, a valid mesh, or a causal effect.
 No addon source is imported, executed, modified or copied into the report.
@@ -18,6 +19,10 @@ MAX_EVENTS_PER_FILE = 4096
 MAX_EXAMPLES = 12
 MAX_BRANCH_STATEMENTS = 8
 MAX_BRANCH_EXPRESSION_NODES = 128
+MAX_HELPER_METHODS = 64
+MAX_HELPER_PARAMETERS = 8
+MAX_HELPER_STATEMENTS = 8
+HELPER = "same_class_helper_argument"
 DIRECT = "direct_self_attribute"
 STRAIGHT = "straight_line_local_alias"
 BRANCH = "consistent_branch_local_alias"
@@ -187,6 +192,74 @@ def _agreeing_branch_aliases(statement: ast.If, declared: set[str],
             if left[name] and left[name].keys() == right[name].keys()}
 
 
+def _helper_summaries(cls: ast.ClassDef, imports: dict[str, str]) -> dict:
+    """Summarize a bounded nonrecursive helper's parameter-to-API syntax.
+
+    Only a unique undecorated method with local arithmetic assignments and
+    one final standalone recognized call is eligible. No imports or code
+    execution, return values, inheritance or dynamic binding resolution.
+    """
+    methods = [fn for fn in cls.body if isinstance(fn, ast.FunctionDef)]
+    if len(methods) > MAX_HELPER_METHODS:
+        return {}
+    bindings = _scope_bindings(cls.body)
+    written_attributes = {n.attr for n in ast.walk(cls)
+                          if isinstance(n, ast.Attribute)
+                          and isinstance(n.ctx, (ast.Store, ast.Del))}
+    summaries = {}
+    for fn in methods:
+        args = fn.args
+        positional = [*args.posonlyargs, *args.args]
+        names = [a.arg for a in positional]
+        if (not names or names[0] != "self" or
+                not 1 <= len(names) - 1 <= MAX_HELPER_PARAMETERS or
+                fn.decorator_list or args.defaults or args.kwonlyargs or
+                args.vararg or args.kwarg or bindings[fn.name] != 1 or
+                fn.name in written_attributes or fn.name.startswith("__") or
+                not 1 <= len(fn.body) <= MAX_HELPER_STATEMENTS):
+            continue
+        local_bindings = _scope_bindings(fn.body)
+        if local_bindings["self"]:
+            continue
+        visible_imports = {name: module for name, module in imports.items()
+                           if name not in names and not local_bindings[name]}
+        # Parameter names serve as symbolic identifiers, not declarations.
+        values = {name: {name: STRAIGHT} for name in names[1:]}
+
+        def supported(expr):
+            return (_branch_expression(expr, set()) and
+                    all(n.id in values for n in ast.walk(expr)
+                        if isinstance(n, ast.Name)))
+
+        valid = True
+        for statement in fn.body[:-1]:
+            if (not isinstance(statement, ast.Assign) or
+                    len(statement.targets) != 1 or
+                    not isinstance(statement.targets[0], ast.Name) or
+                    not supported(statement.value)):
+                valid = False
+                break
+            values[statement.targets[0].id] = _dependencies(
+                statement.value, set(), values)
+        if not valid:
+            continue
+        last = fn.body[-1]
+        if not isinstance(last, ast.Expr) or not isinstance(last.value, ast.Call):
+            continue
+        call = last.value
+        operation = _operation(call, visible_imports)
+        if (operation is None or any(kw.arg is None for kw in call.keywords)
+                or not all(supported(arg) for arg in
+                           (*call.args, *(kw.value for kw in call.keywords)))):
+            continue
+        used = set()
+        for arg in (*call.args, *(kw.value for kw in call.keywords)):
+            used.update(_dependencies(arg, set(), values))
+        if used:
+            summaries[fn.name] = (tuple(names[1:]), frozenset(used), operation)
+    return summaries
+
+
 def _calls(expr: ast.AST):
     # Do not descend into lambda / comprehension whose body is a later scope.
     stack = [expr]
@@ -202,7 +275,7 @@ def _calls(expr: ast.AST):
 
 def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
                   declared: set[str], source_label: str,
-                  imports: dict[str, str]) -> tuple[list[dict], int]:
+                  imports: dict[str, str], helpers: dict) -> tuple[list[dict], int]:
     # Reuse the declaration inventory's syntactic binding check. Method
     # arguments and local bindings can shadow the module import for the
     # entire method; never identify a shadowed root as a Blender API.
@@ -264,6 +337,28 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
             locals_.clear()
             skipped += 1
             continue
+
+        # One explicit standalone same-class call. Never infer a returned
+        # value, recurse, or assume a method on another receiver is ours.
+        if (isinstance(node, ast.FunctionDef) and not node.decorator_list
+                and isinstance(statement, ast.Expr)
+                and isinstance(expression, ast.Call)
+                and isinstance(expression.func, ast.Attribute)
+                and isinstance(expression.func.value, ast.Name)
+                and expression.func.value.id == "self"
+                and expression.func.attr in helpers):
+            parameters_, used, operation = helpers[expression.func.attr]
+            if (not expression.keywords and len(expression.args) == len(parameters_)
+                    and all(_branch_expression(arg, declared) for arg in expression.args)):
+                properties = set()
+                for name, arg in zip(parameters_, expression.args):
+                    if name in used:
+                        properties.update(_dependencies(arg, declared, locals_))
+                for prop in sorted(properties):
+                    # Line/function identify the caller; recognized_api is
+                    # the single summarized helper sink. Runtime binding is
+                    # explicitly unverified, as for all other path modes.
+                    add(prop, *operation, expression.lineno, HELPER)
 
         # Find recognized Blender geometry API calls and trace only properties
         # actually present in their argument expressions, not same-function
@@ -329,6 +424,7 @@ def trace_geometry_paths(sources: list[str | Path],
     for index, source in enumerate(sources, 1):
         tree = _source_ast(source)
         imports = _imports(tree)
+        module_bindings = _scope_bindings(tree.body)
         label = f"source_{index}.py"
         file_hits = 0
         for cls in tree.body:
@@ -337,10 +433,12 @@ def trace_geometry_paths(sources: list[str | Path],
             props = declared_by_scope.get((label, cls.name), set())
             if not props:
                 continue
+            helpers = (_helper_summaries(cls, imports)
+                       if module_bindings[cls.name] == 1 else {})
             for fn in cls.body:
                 if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     continue
-                hits, ignored = _trace_method(cls.name, fn, props, label, imports)
+                hits, ignored = _trace_method(cls.name, fn, props, label, imports, helpers)
                 skipped += ignored
                 file_hits += len(hits)
                 if file_hits > MAX_EVENTS_PER_FILE:
@@ -363,7 +461,7 @@ def trace_geometry_paths(sources: list[str | Path],
             "examples": items[:MAX_EXAMPLES],
             "examples_truncated": len(items) > MAX_EXAMPLES,
             "limited_to_straight_line_method_statements": not any(
-                row["syntactic_path"] == BRANCH for row in items),
+                row["syntactic_path"] in (BRANCH, HELPER) for row in items),
             "receiver_binding_verified": False,
             "geometry_effect_verified": False,
         }
