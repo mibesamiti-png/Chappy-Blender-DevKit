@@ -48,7 +48,11 @@ def grid_native(tree,bound):
   fixed={key(p) for p in bound}
   for v in m.vertices:
    if key(v.co) not in fixed:v.co=project(tree,v.co.x,v.co.y)
-  m.update();return audit.snapshot(m)
+  m.update();v,f=audit.snapshot(m)
+  # Normalize only whole-patch orientation to the prescribed positive-XY convention.
+  signed=sum(v[a][0]*v[b][1]-v[b][0]*v[a][1] for q in f for a,b in zip(q,q[1:]+q[:1]))
+  if signed<0:f=[q[::-1] for q in f]
+  return v,f
  finally:
   if o.mode!='OBJECT':bpy.ops.object.mode_set(mode='OBJECT')
   bpy.data.objects.remove(o,do_unlink=True);bpy.data.meshes.remove(m)
