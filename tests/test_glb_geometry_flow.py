@@ -90,6 +90,45 @@ class GLBGeometryFlowTests(unittest.TestCase):
         evidence, _ = self.inspect(file)
         self.assertEqual(evidence["possible_path_count"], 0)
 
+    def test_ambiguous_bindings_do_not_create_geometry_paths(self):
+        cases = [
+            ("import bpy as B\nB = object()\n", "self", "        B.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n"),
+            ("import bpy as B\n", "self, B", "        B.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n"),
+            ("import bpy as B\n", "self", "        B = object()\n        B.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n"),
+            ("import bpy\n", "self, other", "        self = other\n        bpy.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n"),
+            ("import bpy\n", "other, self", "        bpy.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n"),
+            ("import bpy\n", "self", "        radius = self.ball_diameter\n        radius, x = (1, 2)\n        bpy.ops.mesh.primitive_cube_add(size=radius)\n"),
+            ("import bpy\n", "self", "        radius = self.ball_diameter\n        [radius, x] = [1, 2]\n        bpy.ops.mesh.primitive_cube_add(size=radius)\n"),
+            ("import bpy\n", "self", "        radius = self.ball_diameter\n        del (radius,)\n        bpy.ops.mesh.primitive_cube_add(size=radius)\n"),
+            ("import bpy\n", "self", "        radius = self.ball_diameter\n        import math as radius\n        bpy.ops.mesh.primitive_cube_add(size=radius)\n"),
+            ("import bpy\n", "self", "        radius = self.ball_diameter\n        (radius := 2)\n        bpy.ops.mesh.primitive_cube_add(size=radius)\n"),
+            ("import bpy\n", "self", "        bpy.ops.mesh.primitive_cube_add(size=lambda: self.ball_diameter)\n"),
+            ("import bpy\n", "self", "        bpy.ops.mesh.primitive_cube_add(size=[self.ball_diameter for self in items])\n"),
+        ]
+        for imports, params, body in cases:
+            with self.subTest(imports=imports, params=params, body=body):
+                file = self.source(imports +
+                    "from bpy.props import FloatProperty\n"
+                    "class Settings:\n    ball_diameter: FloatProperty()\n"
+                    f"    def build({params}):\n" + body)
+                evidence = trace_geometry_paths([file],
+                    {("source_1.py", "Settings"): {"ball_diameter"}})["ball_diameter"]
+                self.assertEqual(evidence["possible_path_count"], 0)
+                self.assertFalse(evidence["geometry_effect_verified"])
+
+    def test_unrelated_binding_does_not_clear_valid_simple_path(self):
+        file = self.source(
+            "import bpy as B\nfrom bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    def build(self):\n"
+            "        radius = self.ball_diameter / 2\n"
+            "        x, y = (1, 2)\n"
+            "        B.ops.mesh.primitive_cube_add(size=radius)\n")
+        evidence, _ = self.inspect(file)
+        self.assertEqual(evidence["possible_path_count"], 1)
+        self.assertEqual(evidence["examples"][0]["syntactic_path"],
+                         "straight_line_local_alias")
+
     def test_transitive_straight_line_local_alias(self):
         file = self.source(
             "import bpy\nfrom bpy.props import FloatProperty\n"
