@@ -1,8 +1,8 @@
 """Conservative AST-only property-to-geometry *syntactic* evidence.
 
-Only straight-line statements inside explicitly selected class methods are
-considered. A direct self.property expression or a local alias can reach a
-small allowlist of Blender geometry APIs. This NEVER proves runtime behavior,
+Only straight-line statements and bounded, agreeing if/else local assignments
+inside explicitly selected class methods are considered. A direct self.property
+expression or a local alias can reach a small allowlist of Blender geometry APIs. This NEVER proves runtime behavior,
 actual receiver identity, registration, a valid mesh, or a causal effect.
 No addon source is imported, executed, modified or copied into the report.
 """
@@ -16,6 +16,11 @@ from .glb_property_map import _scope_bindings
 
 MAX_EVENTS_PER_FILE = 4096
 MAX_EXAMPLES = 12
+MAX_BRANCH_STATEMENTS = 8
+MAX_BRANCH_EXPRESSION_NODES = 128
+DIRECT = "direct_self_attribute"
+STRAIGHT = "straight_line_local_alias"
+BRANCH = "consistent_branch_local_alias"
 PRIMITIVES = frozenset({
     "primitive_cube_add", "primitive_uv_sphere_add", "primitive_ico_sphere_add",
     "primitive_cylinder_add", "primitive_cone_add", "primitive_torus_add",
@@ -78,8 +83,15 @@ def _operation(expr: ast.Call, imports: dict[str, str]) -> tuple[str, str] | Non
     return None
 
 
+def _prefer_mode(previous: str | None, current: str) -> str:
+    # Prefer an independently visible direct or straight-line path when both
+    # kinds are present. Branch provenance is never silently upgraded.
+    ranks = {DIRECT: 2, STRAIGHT: 1, BRANCH: 0}
+    return current if previous is None or ranks[current] > ranks[previous] else previous
+
+
 def _dependencies(expr: ast.AST, declared: set[str],
-                  locals_: dict[str, set[str]]) -> dict[str, str]:
+                  locals_: dict[str, dict[str, str]]) -> dict[str, str]:
     """Return syntactic contributing properties and strongest observed form."""
     found: dict[str, str] = {}
     stack = [expr]
@@ -92,11 +104,87 @@ def _dependencies(expr: ast.AST, declared: set[str],
         if (isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load)
                 and isinstance(node.value, ast.Name)
                 and node.value.id == "self" and node.attr in declared):
-            found[node.attr] = "direct_self_attribute"
+            found[node.attr] = DIRECT
         elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-            for prop in locals_.get(node.id, ()):
-                found.setdefault(prop, "straight_line_local_alias")
+            for prop, mode in locals_.get(node.id, {}).items():
+                found[prop] = _prefer_mode(found.get(prop), mode)
     return found
+
+
+def _alias_modes(deps: dict[str, str]) -> dict[str, str]:
+    return {prop: STRAIGHT if mode == DIRECT else mode
+            for prop, mode in deps.items()}
+
+
+def _branch_expression(expr: ast.AST, declared: set[str]) -> bool:
+    """Bounded arithmetic syntax only; no calls, indexing or nested scopes."""
+    stack = [expr]
+    count = 0
+    while stack:
+        node = stack.pop()
+        count += 1
+        if count > MAX_BRANCH_EXPRESSION_NODES:
+            return False
+        if isinstance(node, ast.Name):
+            if node.id == "self":
+                return False
+        elif isinstance(node, ast.Constant):
+            if type(node.value) not in (int, float, bool):
+                return False
+        elif isinstance(node, ast.Attribute):
+            if not (isinstance(node.value, ast.Name) and node.value.id == "self"
+                    and node.attr in declared):
+                return False
+        elif isinstance(node, ast.BinOp) and isinstance(
+                node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod)):
+            stack.extend((node.left, node.right))
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            stack.append(node.operand)
+        else:
+            return False
+    return True
+
+
+def _agreeing_branch_aliases(statement: ast.If, declared: set[str],
+                             incoming: dict[str, dict[str, str]]) -> dict[str, dict[str, str]]:
+    """Join only names explicitly assigned in both bounded simple arms.
+
+    The predicate is not evaluated. A match is syntactic common dependency
+    evidence, not equal values, path feasibility or a runtime effect.
+    Any unsupported statement invalidates the entire branch join.
+    """
+    test = statement.test
+    if not (isinstance(test, ast.Name)
+            or (isinstance(test, ast.Constant) and type(test.value) is bool)
+            or (isinstance(test, ast.Attribute)
+                and isinstance(test.value, ast.Name) and test.value.id == "self")):
+        return {}
+    if not (1 <= len(statement.body) <= MAX_BRANCH_STATEMENTS
+            and 1 <= len(statement.orelse) <= MAX_BRANCH_STATEMENTS):
+        return {}
+
+    def arm(statements):
+        values = dict(incoming)
+        assigned = set()
+        for item in statements:
+            if (not isinstance(item, ast.Assign) or len(item.targets) != 1
+                    or not isinstance(item.targets[0], ast.Name)
+                    or item.targets[0].id == "self"
+                    or not _branch_expression(item.value, declared)):
+                return None
+            name = item.targets[0].id
+            values[name] = _alias_modes(_dependencies(item.value, declared, values))
+            assigned.add(name)
+        return {name: values[name] for name in assigned}
+
+    left, right = arm(statement.body), arm(statement.orelse)
+    if left is None or right is None:
+        return {}
+    # Disagreeing or one-sided dependencies are not promoted. Untouched
+    # incoming aliases are conservatively dropped, like unsupported branches.
+    return {name: {prop: BRANCH for prop in left[name]}
+            for name in left.keys() & right.keys()
+            if left[name] and left[name].keys() == right[name].keys()}
 
 
 def _calls(expr: ast.AST):
@@ -127,7 +215,7 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
         return [], 1
     imports = {name: module for name, module in imports.items()
                if name not in parameters and not bindings[name]}
-    locals_: dict[str, set[str]] = {}
+    locals_: dict[str, dict[str, str]] = {}
     hits: list[dict] = []
     skipped = 0
 
@@ -145,8 +233,14 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
             raise ValueError("Too many possible geometry flow events")
 
     for statement in node.body:
-        # No interprocedural, loop, branch or exception dataflow is claimed.
-        if isinstance(statement, (ast.If, ast.For, ast.AsyncFor, ast.While,
+        # Only the explicitly bounded agreeing local-assignment join is
+        # supported. No branch-local geometry calls or control dependence.
+        if isinstance(statement, ast.If):
+            locals_ = _agreeing_branch_aliases(statement, declared, locals_)
+            skipped += 1
+            continue
+        # No interprocedural, loop or exception dataflow is claimed.
+        if isinstance(statement, (ast.For, ast.AsyncFor, ast.While,
                                   ast.Try, ast.With, ast.AsyncWith, ast.Match,
                                   ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             skipped += 1
@@ -181,7 +275,7 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
             deps = {}
             for arg in (*call.args, *(kw.value for kw in call.keywords)):
                 for key, mode in _dependencies(arg, declared, locals_).items():
-                    deps[key] = mode if mode == "direct_self_attribute" else deps.get(key, mode)
+                    deps[key] = _prefer_mode(deps.get(key), mode)
             for prop, mode in sorted(deps.items()):
                 add(prop, *operation, call.lineno, mode)
 
@@ -216,10 +310,10 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
             for target in targets:
                 if not isinstance(target, ast.Name):
                     continue
+                aliases = _alias_modes(deps)
                 if isinstance(statement, ast.AugAssign):
-                    aliases = set(deps) | locals_.get(target.id, set())
-                else:
-                    aliases = set(deps)
+                    for prop, mode in locals_.get(target.id, {}).items():
+                        aliases[prop] = _prefer_mode(aliases.get(prop), mode)
                 if aliases:
                     locals_[target.id] = aliases
                 else:
@@ -268,7 +362,8 @@ def trace_geometry_paths(sources: list[str | Path],
             "operation_counts": dict(sorted(categories.items())),
             "examples": items[:MAX_EXAMPLES],
             "examples_truncated": len(items) > MAX_EXAMPLES,
-            "limited_to_straight_line_method_statements": True,
+            "limited_to_straight_line_method_statements": not any(
+                row["syntactic_path"] == BRANCH for row in items),
             "receiver_binding_verified": False,
             "geometry_effect_verified": False,
         }

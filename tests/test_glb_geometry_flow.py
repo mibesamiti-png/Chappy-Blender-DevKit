@@ -221,6 +221,119 @@ class GLBGeometryFlowTests(unittest.TestCase):
         evidence, _ = self.inspect(file)
         self.assertEqual(evidence["possible_path_count"], 0)
 
+    def test_agreeing_if_else_tracks_branch_alias(self):
+        file = self.source(
+            "import bpy\nfrom bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    def build(self, conditional):\n"
+            "        if conditional:\n"
+            "            radius = self.ball_diameter / 2\n"
+            "        else:\n"
+            "            radius = self.ball_diameter * 0.4\n"
+            "        bpy.ops.mesh.primitive_uv_sphere_add(radius=radius)\n")
+        evidence, report = self.inspect(file)
+        self.assertEqual(evidence["possible_path_count"], 1)
+        self.assertEqual(evidence["examples"][0]["syntactic_path"],
+                         "consistent_branch_local_alias")
+        self.assertFalse(evidence["limited_to_straight_line_method_statements"])
+        self.assertFalse(evidence["geometry_effect_verified"])
+        self.assertEqual(report["static_possible_geometry_paths_found"], 1)
+
+    def test_agreeing_branch_provenance_survives_transitive_alias_and_modifier(self):
+        file = self.source(
+            "import bpy\nfrom bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    def build(self, conditional, modifier):\n"
+            "        base = self.ball_diameter\n"
+            "        if conditional:\n"
+            "            radius = base / 2\n"
+            "            width = radius + 1\n"
+            "        else:\n"
+            "            width = self.ball_diameter * 2\n"
+            "        final = width / 3\n"
+            "        final += 1\n"
+            "        modifier.width = final\n")
+        evidence, _ = self.inspect(file)
+        self.assertEqual(evidence["possible_path_count"], 1)
+        self.assertEqual(evidence["examples"][0]["syntactic_path"],
+                         "consistent_branch_local_alias")
+        self.assertEqual(evidence["operation_counts"],
+                         {"possible_modifier_setting_assignment": 1})
+
+    def test_branch_join_rejects_ambiguous_or_unsupported_paths(self):
+        branches = [
+            "        if flag:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = 1\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.other_size\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter + self.other_size\n",
+            "        if check():\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = transform(self.ball_diameter)\n"
+            "        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "            return\n        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        elif other:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "            modifier.width = radius\n"
+            "        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter\n"
+            "        radius = 1\n",
+            "        if flag:\n" + "            radius = self.ball_diameter\n" * 9 +
+            "        else:\n            radius = self.ball_diameter\n",
+            "        if flag:\n            radius = " +
+            " + ".join(["self.ball_diameter"] * 70) +
+            "\n        else:\n            radius = self.ball_diameter\n",
+        ]
+        for branch in branches:
+            with self.subTest(branch=branch):
+                file = self.source(
+                    "import bpy\nfrom bpy.props import FloatProperty\n"
+                    "class Settings:\n    ball_diameter: FloatProperty()\n"
+                    "    other_size: FloatProperty()\n"
+                    "    def build(self, flag, modifier):\n"
+                    "        radius = self.ball_diameter\n" + branch +
+                    "        bpy.ops.mesh.primitive_cube_add(size=radius)\n")
+                evidence = trace_geometry_paths([file], {
+                    ("source_1.py", "Settings"): {"ball_diameter", "other_size"}})
+                self.assertTrue(all(row["possible_path_count"] == 0
+                                    for row in evidence.values()))
+                self.assertTrue(evidence["ball_diameter"]["limited_to_straight_line_method_statements"])
+
+    def test_branch_control_dependency_and_unassigned_alias_are_not_promoted(self):
+        file = self.source(
+            "import bpy\nfrom bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    def build(self):\n"
+            "        prior = self.ball_diameter\n"
+            "        if self.ball_diameter:\n"
+            "            radius = 2\n"
+            "        else:\n"
+            "            radius = 3\n"
+            "        bpy.ops.mesh.primitive_cube_add(size=radius)\n"
+            "        bpy.ops.mesh.primitive_cube_add(size=prior)\n")
+        evidence, _ = self.inspect(file)
+        self.assertEqual(evidence["possible_path_count"], 0)
+
+    def test_branch_mode_flag_uses_all_events_before_example_cap(self):
+        file = self.source(
+            "import bpy\nfrom bpy.props import FloatProperty\n"
+            "class Settings:\n    ball_diameter: FloatProperty()\n"
+            "    def build(self, flag):\n" +
+            "        bpy.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n" * 12 +
+            "        if flag:\n            radius = self.ball_diameter\n"
+            "        else:\n            radius = self.ball_diameter / 2\n"
+            "        bpy.ops.mesh.primitive_cube_add(size=radius)\n")
+        evidence, _ = self.inspect(file)
+        self.assertEqual(evidence["possible_path_count"], 13)
+        self.assertTrue(evidence["examples_truncated"])
+        self.assertFalse(evidence["limited_to_straight_line_method_statements"])
+
     def test_nested_function_is_not_inlined(self):
         file = self.source(
             "import bpy\nfrom bpy.props import FloatProperty\n"
