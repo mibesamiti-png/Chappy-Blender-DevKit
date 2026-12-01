@@ -1,0 +1,45 @@
+name: Organic Geometry Lab R49Q native acceptance
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - 'research/organic_r49q_native/**'
+      - '.github/workflows/organic-r49q-native.yml'
+permissions:
+  contents: read
+concurrency:
+  group: organic-r49q-native
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Acquire official Blender with CBDK checksum procedure
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://download.blender.org/release/Blender4.4
+          archive=blender-4.4.3-linux-x64.tar.xz
+          curl --fail --location --retry 3 --max-time 120 "$base/blender-4.4.3.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --max-time 400 "$base/$archive" -o "$archive"
+          grep -F "$archive" blender.sha256 | sha256sum --check
+          tar -xJf "$archive"
+          echo "BLENDER_PATH=$PWD/blender-4.4.3-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Native fixed acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python research/organic_r49q_native/experiment.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: organic-r49q-native-result
+          path: |
+            research/organic_r49q_native/native_result.json
+            research/organic_r49q_native/*.obj
+          if-no-files-found: warn
+          retention-days: 14
