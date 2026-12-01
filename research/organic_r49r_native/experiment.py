@@ -35,6 +35,8 @@ def prepare():
  checks['selected_policy_used']=True
  assert isinstance(u.read(ctx)[0].session,u.engine.PolicySession)
  checks['shared_engine_active']=True
+ assert bpy.ops.gl_graph.cancel()=={'FINISHED'} and not u.ACTIVE and inventory()==base
+ checks['initial_preview_cleanup']=True
  frame=j.n.Frame(corners);points=graph['patches'][0]['guide']
  data=bpy.data.curves.new('integrated_guide','CURVE');data.dimensions='3D'
  spline=data.splines.new('POLY');spline.points.add(len(points)-1)
@@ -42,7 +44,9 @@ def prepare():
   if 0<i<len(points)-1:b-=.018
   spline.points[i].co=(*frame.world((a,b,j.k.surface(a,b))),1)
  obj=bpy.data.objects.new('integrated_guide',data);ctx.scene.collection.objects.link(obj);ctx.view_layer.update()
- base=inventory()
+ new_base=inventory()
+ assert new_base[0]==base[0]|{obj.name} and new_base[1]==base[1]
+ base=new_base
  t=ctx.scene.r49m;t.patch_index=0;t.curve=obj
  assert bpy.ops.gl_graph.preview()=={'FINISHED'},s.status
  previous=u.ACTIVE[ctx.scene.as_pointer()]['payload']
