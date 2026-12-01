@@ -5,11 +5,11 @@ except candidate dispatch; no runtime monkeypatch and no frozen-file edits.
 import bpy,pathlib,sys,json,math,collections,importlib.util,traceback
 R=pathlib.Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('r49n_j',R.parent/'organic_r49j_native'/'experiment.py')
-j=importlib.util.module_from_spec(spec);sys.modules[spec.name]=j;spec.loader.exec_module(j)
-f=j.f;x=j.x;p=j.p;r=j.r;o=j.o;k=j.k;l=j.l;m=j.m;n=j.n
+graph_engine=importlib.util.module_from_spec(spec);sys.modules[spec.name]=graph_engine;spec.loader.exec_module(graph_engine)
+f=graph_engine.f;x=graph_engine.x;p=graph_engine.p;r=graph_engine.r;o=graph_engine.o;k=graph_engine.k;l=graph_engine.l;m=graph_engine.m;n=graph_engine.n
 def validate(req):
  if set(req)!=set(('graph','policies')):raise ValueError('policy_schema')
- graph=req['graph'];j.validate(graph)
+ graph=req['graph'];graph_engine.validate(graph)
  policies=req['policies']
  if type(policies) is not list or len(policies)!=len(graph['patches']) or any(mode not in ('auto','guided') for mode in policies):raise ValueError('patch_policy')
  return graph,policies
@@ -23,7 +23,7 @@ def candidate(tree,patch,nx,ny,policy):
  return v,faces,guide,'guided_coons',{'guided_coons':report}
 def solve(tree,req):
  graph,policies=validate(req)
- corners,edges,rows,inc=j.validate(graph)
+ corners,edges,rows,inc=graph_engine.validate(graph)
  candidates=[candidate(tree,patch,nx,ny,policy) for (patch,nx,ny),policy in zip(rows,policies)]
  v=[];faces=[];registry={};regions=[]
  for (patch,nx,ny),c in zip(rows,candidates):
@@ -84,7 +84,7 @@ def region(payload,index,graph):
  return {k.key(payload.vertices[i]) for i in used}
 def run():
  src,_,corners=n.fixture('policy',.8,.6,(.4,.3),(1,-.4,.6))
- graph=j.fixture('grid');req={'graph':graph,'policies':['auto']*4};base=f.inventory();before=x.signature(src,corners,req)
+ graph=graph_engine.fixture('grid');req={'graph':graph,'policies':['auto']*4};base=f.inventory();before=x.signature(src,corners,req)
  session=Session(src,corners)
  automatic=session.preview(req);auto_report=json.loads(automatic.report_json)
  assert auto_report['methods']==['native_grid_fill']*4
