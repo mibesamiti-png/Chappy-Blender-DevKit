@@ -12,8 +12,8 @@ k=s.k;p=s.p
 def direct_strip(tree,left,right):
  # Boundary polygon: left 5 samples, right 9, plus two end midpoints.
  # Pair each two low-side segments with four high-side segments.
- # Each half is an 8-sided disk (including end/separator midpoint), filled
- # using one interior vertex and four quads. One shared separator midpoint.
+ # Each half is a 10-sided disk (including end/separator midpoint), filled
+ # using one interior vertex and five quads. One shared separator midpoint.
  L=s.samples(tree,left,4);H=s.samples(tree,right,8)
  v=L+H
  for i in (0,2,4):
@@ -23,8 +23,8 @@ def direct_strip(tree,left,right):
   a=h*2;b=h*4
   loop=[a,14+h,5+b,6+b,7+b,8+b,9+b,15+h,a+2,a+1]
   # 10-sided polygon, five quads around center.
-  # Alternate phase places center spokes on end midpoints and high-side
-  # alternating vertices. Shared separator remains explicit.
+  # Fixed phase. Collinear boundary triples may degrade native tessellation;
+  # the unchanged projected triangle gate must reject a degenerate result.
   loop=loop[1:]+loop[:1]
   center=len(v);xy=[v[i] for i in loop]
   v.append(k.project(tree,sum(t[0] for t in xy)/len(xy),sum(t[1] for t in xy)/len(xy)))
