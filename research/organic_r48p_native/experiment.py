@@ -57,7 +57,7 @@ def merge(A,B,expected):
  owners=collections.Counter(tuple(sorted((i,j))) for q in f for i,j in zip(q,q[1:]+q[:1]))
  if not all(owners[tuple(sorted((i,j)))]==2 for i,j in zip(ia,ia[1:])):raise ValueError('seam_incidence')
  if len(v)!=153 or len(f)!=128 or a['quads']!=128 or a['boundary']!=48:raise ValueError('merged_budget')
- return v,f,ia,a
+ return v,f,ia,a,mapping
 def exact_check(v,f):
  mesh=k.make_mesh('R48P_audit',v,[],f)
  try:
@@ -80,11 +80,20 @@ def run(name):
  seam,requests=fixture(name);before=l.digest([seam,requests]);tree=k.reference()
  expected=[k.project(tree,*o.interpolate(seam,i/N)) for i in range(N+1)]
  A,B=[candidate(tree,*q) for q in requests]
- v,f,ids,a=merge(A[:2],B[:2],expected)
+ v,f,ids,a,mapping=merge(A[:2],B[:2],expected)
  # Re-evaluate each original region after shared-ID remap. Verify no guide path
  # is lost, and the sampled source/guide acceptance remains unchanged.
- for c in (A,B):
-  assert c[4][c[3]]['guide_error']<=.025
+ merged_guides=[]
+ for index,c in enumerate((A,B)):
+  offset=0 if index==0 else len(A[1])
+  faces=f[offset:offset+len(c[1])]
+  # Compact the actual merged region without changing its shared coordinates.
+  used=sorted({i for q in faces for i in q});remap={i:j for j,i in enumerate(used)}
+  rv=[v[i] for i in used];rf=[tuple(remap[i] for i in q) for q in faces]
+  outline=o.Outline(*requests[index]);bound=outline.boundary(tree)
+  measured=l.measure(tree,rv,rf,bound,c[2],N)
+  assert not measured['reasons'],measured
+  merged_guides.append(measured['guide_error'])
  audit=exact_check(v,f)
  assert not audit['hits'],audit
  # Negative controls: move one seam sample, reverse second patch winding.
@@ -93,7 +102,7 @@ def run(name):
  'winding':reject(lambda:merge(A[:2],(B[0],[q[::-1] for q in B[1]]),expected),'merged_topology')}
  assert l.digest([seam,requests])==before
  p=R/(name+'_merged.obj');p.write_text('o '+name+'\n'+''.join('v %.12g %.12g %.12g\n'%tuple(q) for q in v)+''.join('f '+' '.join(str(i+1) for i in q)+'\n' for q in f))
- return {'methods':[A[3],B[3]],'attempts':[A[4],B[4]],'topology':a,'shared_vertices':len(ids),'shared_edges':len(ids)-1,'exact':audit,'controls':controls,'input_unchanged':True}
+ return {'methods':[A[3],B[3]],'attempts':[A[4],B[4]],'topology':a,'shared_vertices':len(ids),'shared_edges':len(ids)-1,'merged_guide_errors':merged_guides,'exact':audit,'controls':controls,'input_unchanged':True}
 def main():
  report={'blender':bpy.app.version_string,'cases':{}}
  for name in ('straight','curved'):
