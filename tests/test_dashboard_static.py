@@ -45,7 +45,7 @@ class DashboardStaticTests(unittest.TestCase):
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics};",
+            "  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus};",
             1,
         )
         js = """
@@ -84,6 +84,31 @@ const a = {number:72,title:'[Team A][R8 integration] Combine',
 assert.equal(dashboard.teamStatus('A',8,[a],runsFor(seven,'merge-a','push')).state,'done');
 assert.equal(dashboard.teamStatus('A',8,[a],runsFor(seven,'merge-a','push')).completedId,'8:A');
 assert.equal(dashboard.teamStatus('A',8,[a],runsFor(five,'merge-a','push')).state,'running');
+// Current merged-dev CI is pull_request on the merge SHA, not cache-prime push.
+const a31={...a,number:221,title:'[A][R31 F022-03] Integrated development kit integrity and usage'};
+const current=runsFor(seven,'merge-a','pull_request');
+assert.equal(dashboard.teamStatus('A',31,[a31],current).state,'done');
+assert.equal(dashboard.teamStatus('A',31,[a31],current).completedId,'31:A');
+const cacheOnly=runsFor(['CBDK Blender verified archive cache prime'],'merge-a','push');
+assert.notEqual(dashboard.teamStatus('A',31,[a31],cacheOnly).state,'done');
+assert.notEqual(dashboard.teamStatus('A',31,[a31],current.slice(1).concat(runsFor([seven[0]],'merge-a','push'))).state,'done');
+assert.notEqual(dashboard.teamStatus('A',31,[a31],runsFor(seven,'old-sha','pull_request')).state,'done');
+const record={schema:'cbdk-role-dispatch-v1',revision:35,state:'paused',round:'R31',
+  phase:'normal',development_branch:'feature/v0.18-shape-diagnostics'};
+const board=x=>({number:125,body:'```json\\n'+JSON.stringify(x)+'\\n```'});
+const paused=dashboard.dispatchStatus(board(record));
+assert.equal(paused.round,31);
+assert.equal(paused.state,'paused');
+assert.equal(dashboard.teamStatus('A',31,[a31],current,paused).state,'paused');
+assert.equal(dashboard.teamStatus('A',31,[a31],current,paused).completedId,null);
+assert.equal(dashboard.teamStatus('B',31,[],[],paused).state,'paused');
+assert.throws(()=>dashboard.dispatchStatus(board({...record,state:'unknown'})));
+assert.throws(()=>dashboard.dispatchStatus(board({...record,development_branch:'main'})));
+assert.throws(()=>dashboard.dispatchStatus({...board(record),number:126}));
+dashboard.renderSummary([],31,paused);
+assert.match(elements.teamSummary.textContent,/休止・追加割当なし/);
+const active=dashboard.dispatchStatus(board({...record,state:'active',revision:36}));
+assert.equal(dashboard.teamStatus('A',31,[a31],current,active).state,'done');
 // R8 example: CI all green at 01:00, A merged at 05:00.
 const c = {...b,number:73,title:'[Team C R8] tests',head:{sha:'source-c'}};
 const d = {...b,number:74,title:'[Team D R8] tests',head:{sha:'source-d'}};
