@@ -46,10 +46,17 @@ class Outline:
    if (a.y>p.y)!=(b.y>p.y) and p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x:inside=not inside
   return inside
  def coons(self,u,v):
+  # Evaluate prescribed boundaries directly, rather than subtracting nearly
+  # equal float32 Coons terms. No geometric acceptance threshold changed.
+  if v==0:return interpolate(self.b,u)
+  if v==1:return interpolate(self.t,u)
+  if u==0:return interpolate(self.l,v)
+  if u==1:return interpolate(self.r,v)
   b,t=interpolate(self.b,u),interpolate(self.t,u);a,c=interpolate(self.l,v),interpolate(self.r,v)
   bil=(1-u)*(1-v)*self.b[0]+u*(1-v)*self.b[-1]+(1-u)*v*self.t[0]+u*v*self.t[-1]
   return (1-v)*b+v*t+(1-u)*a+u*c-bil
  def guided(self,u,v):
+  if u in (0,1) or v in (0,1):return self.coons(u,v)
   return self.coons(u,v)+(1-abs(2*v-1))*(interpolate(self.guide,u)-self.coons(u,.5))
  def boundary(self,tree):
   return [k.project(tree,*self.coons(i/N,j/N)) for i,j in k.perimeter()]
@@ -113,6 +120,15 @@ def main():
   bad=[list(s) for s in sides];bad[0][2]=(0,.85)
   report['controls']['crossing']=reject(lambda:Outline(bad,g),'self_crossing_boundary')
   report['controls']['guide_outside']=reject(lambda:Outline(sides,[(-.8,0),(0,.9),(.8,0)]),'guide_outside')
+  for name in ('straight','trapezoid','curved'):
+   o=Outline(*fixture(name))
+   for i,j in k.perimeter():
+    u,v=i/N,j/N
+    expected=interpolate(o.b,u) if j==0 else interpolate(o.t,u) if j==N else interpolate(o.l,v) if i==0 else interpolate(o.r,v)
+    assert o.coons(u,v)==expected and o.guided(u,v)==expected
+  report['controls']['direct_boundary_samples']=96
+  assert not Outline(*fixture('straight')).inside(Vector((0,-.70001)))
+  report['controls']['outside_not_relaxed']=True
  except Exception:report['control_error']=traceback.format_exc()
  report['complete']=all('error' not in r and all('error' not in a for a in r['attempts'].values()) for r in report['cases'].values()) and 'control_error' not in report
  report['accepted']=sum(r.get('selected','UNCHANGED')!='UNCHANGED' for r in report['cases'].values())
