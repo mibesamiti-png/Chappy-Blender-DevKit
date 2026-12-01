@@ -1,0 +1,2 @@
+# R49B startup failure
+Run 46642491622, SHA c02300955c2a4510f049ba635b43fff5118f9d6a: official Blender acquisition and Xvfb dependencies successful. Foreground startup failed before experiment because Blender 4.4.3 treats unsupported --no-splash argument as a filename. Commit 54991b84876801a44780fef669e9357a2f707e0e removes only that argument. No acceptance thresholds, rendering or event tests changed. Native outcome remains pending.
