@@ -157,6 +157,65 @@ jobs:
           Path('cjm-double-evidence/v046_candidate.json').write_text(json.dumps(report,indent=2))
           print('CJM_RELIEF_CANDIDATE',json.dumps(report))
           PY
+      - name: Add ABA layout to verified v046 baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,hashlib,shutil,json
+          from pathlib import Path
+          d=Path(os.environ['CJM_STAGE'])/'chappy_joint_maker'
+          p=d/'sphere_joint.py'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='ba8c93d2a5a8525c8c95d65eba0849610777f8091a6c1a530f5333a2fe5007db'
+          s=p.read_text(encoding='utf-8')
+          pairs=[
+              ('class CJM_SphereSettings(PropertyGroup):\n','class CJM_SphereSettings(PropertyGroup):\n    sphere_layout:EnumProperty(name="球体の分割方式",items=[("AB","AB 二分割","従来方式"),("ABA","ABA 三分割","両外側Aを上部へ・中央Bを下部へ")],default="AB")\n    aba_band:FloatProperty(name="中央Bの幅",default=2.4,min=.1,max=100)\n    aba_prong:FloatProperty(name="A 二股の片側幅",default=1.2,min=.1,max=100)\n'),
+              ('def build(context,s,col,preview=False):\n','def build(context,s,col,preview=False):\n    if s.sphere_layout=="ABA":\n        from . import sphere_aba\n        return sphere_aba.build(context,s,col,preview)\n'),
+              ('        l=self.layout;s=context.scene.cjm_sphere\n','        l=self.layout;s=context.scene.cjm_sphere\n        l.prop(s,"sphere_layout")\n        if s.sphere_layout=="ABA":\n            draw_aba(l,s,context)\n            return\n'),
+              ('CLASSES=(CJM_SphereSettings,','def draw_aba(l,s,context):\n    from . import sphere_aba\n    l.label(text="A：両外側・上部 / B：中央・下部")\n    for title,props in [("中心・回転軸",("use_cursor","center","custom_axis","axis_vector","axis","reverse")),("球体・貫通ピン",("radius","gap","aba_band","aba_prong","pin_diameter","pin_clearance","wall","segments")),("接続腕",("length_a","thickness_a","length_b","width_b","thickness_b","attach","embed","relief","relief_clearance")),("可動域",("minimum","maximum","angle","inspect"))]:\n        b=l.box();b.label(text=title)\n        for k in props:\n            if k=="center" and s.use_cursor or k=="axis_vector" and not s.custom_axis or k=="axis" and s.custom_axis:continue\n            if k in ("embed","relief","relief_clearance") and not s.attach:continue\n            if k=="relief_clearance" and not s.relief:continue\n            b.prop(s,k)\n        if title=="接続腕" and s.attach:\n            for side in ("A","B"):\n                o=getattr(s,"object_"+side.lower());b.label(text=side+": "+(o.name if o else "未登録"));b.operator("cjm.sphere_capture",text=side+"面を登録").side=side\n    try:\n        p=sphere_aba.settings_plan(s);l.label(text=f\\x27独立ピン長 {2*(p["far"]-.05):.3f}\\x27,icon="CHECKMARK");ok=True\n    except ValueError as e:l.label(text=str(e),icon="ERROR");ok=False\n    b=l.column();b.enabled=ok and context.mode=="OBJECT";b.operator("cjm.sphere_generate",text="プレビュー生成").preview=True;b.operator("cjm.sphere_generate",text="ジョイント生成").preview=False\n    b.operator("cjm.sphere_pose",text="表示角度を適用").verify=False;b.operator("cjm.sphere_pose",text="可動域検査").verify=True;b.operator("cjm.sphere_clear")\n    l.label(text="軸方向中央への接続・独立貫通ピンのみ",icon="INFO")\n    if s.status:l.label(text=s.status[:80])\n\nCLASSES=(CJM_SphereSettings,'),
+          ]
+          for a,b in pairs:
+              assert s.count(a)==1,a
+              s=s.replace(a,b.replace('\\x27',"'"))
+          compile(s,str(p),'exec');p.write_text(s,encoding='utf-8')
+          shutil.copyfile('experiments/cjm_double_debug_20261130/v047_aba/sphere_aba.py',d/'sphere_aba.py')
+          ip=d/'__init__.py';t=ip.read_text(encoding='utf-8');assert t.count("'version':(0,4,5)")==1
+          ip.write_text(t.replace("'version':(0,4,5)","'version':(0,4,7)"),encoding='utf-8')
+          hashes={k:hashlib.sha256((d/k).read_bytes()).hexdigest() for k in ('sphere_aba.py','sphere_joint.py','__init__.py')}
+          Path('cjm-double-evidence/v047_runtime_hashes.json').write_text(json.dumps(hashes,indent=2))
+          print('CJM_ABA_RUNTIME',json.dumps(hashes))
+          PY
+      - name: ABA offline geometry and dimensional checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os,sys,types,math,collections
+          from pathlib import Path
+          root=Path(os.environ['CJM_STAGE'])/'chappy_joint_maker'
+          pkg=types.ModuleType('chappy_joint_maker');pkg.__path__=[str(root)];sys.modules[pkg.__name__]=pkg
+          from chappy_joint_maker import sphere_aba as a
+          def valid(mesh):
+              v,f=mesh;edges=collections.Counter();volume=0.
+              for face in f:
+                  for x,y in zip(face,face[1:]+face[:1]):edges[tuple(sorted((x,y)))]+=1
+                  x=v[face[0]]
+                  for j in range(1,len(face)-1):
+                      y,z=v[face[j]],v[face[j+1]]
+                      volume+=(x[0]*(y[1]*z[2]-y[2]*z[1])+x[1]*(y[2]*z[0]-y[0]*z[2])+x[2]*(y[0]*z[1]-y[1]*z[0]))/6
+              assert all(n==2 for n in edges.values()) and volume>0,(volume,collections.Counter(edges.values()))
+          count=0
+          for n in (24,48,96):
+              for gap in (.2,.4,.6):
+                  p=a.plan(4,gap,2.4,1.1,2,.4,1,n,2,2,2)
+                  for mesh in (a.ring(p,p['a'],p['far'],-1),a.ring(p,p['a'],p['far']),a.ring(p,-p['h'],p['h']),a.pin_mesh(p),a.fork_mesh(p,7,4.5),a.center_arm(p,7)):
+                      valid(mesh);count+=1
+                  assert p['a']-p['h']>=gap-1e-12
+          try:a.plan(4,.4,5,1.2,2,.4,1,48,2,2,2)
+          except ValueError:pass
+          else:raise AssertionError('oversized center band accepted')
+          print('CJM_ABA_OFFLINE',count,'closed positive meshes; invalid dimension rejected')
+          PY
       - name: Run supplied v044 and v045 Blender smoke scripts with candidate runtime
         shell: bash
         run: |
@@ -370,6 +429,66 @@ jobs:
           "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_operator_v045.py" 2>&1 | tee cjm-double-evidence/v045_operator_smoke.log
           grep -q '^CJM_V045_CAPTURE_AXIS_PASS ' cjm-double-evidence/v045_operator_smoke.log
           grep -q '^CJM_V045_UNDO ' cjm-double-evidence/v045_operator_smoke.log
+      - name: ABA native generation, capture and motion
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/cjm_aba_smoke.py" <<'PY'
+          import bpy,bmesh,sys,os,json
+          from mathutils import Vector,Matrix
+          sys.path.insert(0,os.environ['CJM_STAGE'])
+          import chappy_joint_maker as cjm
+          from chappy_joint_maker import sphere_joint as sj
+          from chappy_joint_maker.geometry_ops import solid
+          from chappy_joint_maker.hinge_maker import face_hinge as fh
+          def digest(o):
+              return tuple(tuple(v.co) for v in o.data.vertices),tuple(tuple(p.vertices) for p in o.data.polygons),tuple(tuple(r) for r in o.matrix_world)
+          def cube(name,origin,rot,sign,distance):
+              bpy.ops.mesh.primitive_cube_add(size=2);o=bpy.context.object;o.name=name
+              for v in o.data.vertices:v.co.x*=2;v.co.y*=2.4;v.co.z*=3.2
+              o.data.update();o.matrix_world=Matrix.Translation(origin+rot@Vector((0,sign*distance,0)))@rot.to_4x4()
+              bpy.context.view_layer.update()
+              return o
+          def capture(o,side,origin):
+              bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
+              idx=min(o.data.polygons,key=lambda p:((o.matrix_world@p.center)-origin).length).index
+              bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_mode(type='FACE');bpy.ops.mesh.select_all(action='DESELECT')
+              bm=bmesh.from_edit_mesh(o.data);bm.faces.ensure_lookup_table();bm.faces[idx].select_set(True);bmesh.update_edit_mesh(o.data)
+              assert bpy.ops.cjm.sphere_capture(side=side)=={'FINISHED'}
+              bpy.ops.object.mode_set(mode='OBJECT')
+          cjm.register()
+          try:
+              sc=bpy.context.scene;sc.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=sc.cjm_sphere;s.sphere_layout='ABA';s.inspect=True;s.angle=0
+              sc.cursor.location=(0,0,0)
+              rows=[]
+              def run(label):
+                  assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
+                  col=s.result;parts={o.get('cjm_sphere_role'):o for o in col.objects}
+                  assert set(parts)=={'A','B','PIN'}
+                  assert all(solid(o)>0 and fh._mesh_components(o.data)==1 for o in parts.values())
+                  assert col['cjm_sphere_layout']=='ABA' and col['cjm_sphere_mode']=='FREE'
+                  assert col['cjm_sphere_peak_overlap']<=1e-6
+                  for angle in (90,0):
+                      s.angle=angle;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'}
+                  rows.append(dict(case=label,parts=len(parts),poses=col['cjm_sphere_checked_poses'],peak=col['cjm_sphere_peak_overlap']))
+                  fh._destroy_collection(col)
+              for axis in ('X','Y','Z'):
+                  s.axis=axis;run(axis)
+              s.axis='X';s.attach=True;s.relief=True;s.embed=1.5
+              origin,rot=sj.basis(bpy.context,s)
+              a=cube('ABA_thigh',origin,rot,1,6);b=cube('ABA_shin',origin,rot,-1,6)
+              capture(a,'A',origin);capture(b,'B',origin);before={o.name:digest(o) for o in (a,b)}
+              run('attached_relief')
+              assert all(digest(o)==before[o.name] for o in (a,b))
+              s.attach=False;s.aba_band=6;names=set(o.name for o in bpy.data.objects)
+              try:result=bpy.ops.cjm.sphere_generate()
+              except RuntimeError:result={'CANCELLED'}
+              assert result=={'CANCELLED'} and names==set(o.name for o in bpy.data.objects)
+              print('CJM_ABA_NATIVE_PASS',json.dumps(rows),flush=True)
+          finally:cjm.unregister()
+          PY
+          "$BLENDER_PATH" --background --factory-startup --python-exit-code 7 --python "$RUNNER_TEMP/cjm_aba_smoke.py" 2>&1 | tee cjm-double-evidence/v047_aba_smoke.log
+          grep -q '^CJM_ABA_NATIVE_PASS ' cjm-double-evidence/v047_aba_smoke.log
       - name: Generate actual synthetic hinge GLB for CBDK render
         if: success()
         shell: bash
@@ -384,7 +503,7 @@ jobs:
           cjm.register()
           try:
               scene=bpy.context.scene;scene.cjm_settings.mode='SPHERE_SPLIT_HINGE';s=scene.cjm_sphere
-              scene.cursor.location=(0,0,0);s.pin_mode='A';s.angle=0
+              scene.cursor.location=(0,0,0);s.sphere_layout='ABA';s.angle=0
               assert bpy.ops.cjm.sphere_generate()=={'FINISHED'},s.status
               for angle in (0,90):
                   s.angle=angle;assert bpy.ops.cjm.sphere_pose()=={'FINISHED'},s.status
