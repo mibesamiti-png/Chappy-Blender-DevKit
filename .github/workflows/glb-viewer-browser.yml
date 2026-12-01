@@ -35,6 +35,8 @@ jobs:
           root="$(mktemp -d)"
           trap 'rm -rf "$root"' EXIT
           PYTHONPATH=. python scripts/glb_viewer_navigation_r30_fixture.py "$root"
+      - name: Exercise existing live dashboard with isolated synthetic GitHub responses
+        run: node scripts/dashboard_browser_smoke.mjs
       - name: Capture actual Chromium screenshot gallery (CBDK synthetic fixture only)
         run: |
           node scripts/glb_viewer_screenshot_gallery.mjs \
