@@ -12,6 +12,7 @@ import ast
 from pathlib import Path
 
 from .glb_property_usage import _source_ast
+from .glb_property_map import _scope_bindings
 
 MAX_EVENTS_PER_FILE = 4096
 MAX_EXAMPLES = 12
@@ -56,7 +57,11 @@ def _imports(tree: ast.Module) -> dict[str, str]:
             for item in node.names:
                 if item.name in {"bpy", "bmesh"}:
                     aliases[item.asname or item.name] = item.name
-    return aliases
+    bindings = _scope_bindings(tree.body)
+    # A second binding makes the imported root ambiguous, even if its
+    # assignment is conditional or appears after a method definition.
+    return {name: module for name, module in aliases.items()
+            if bindings[name] == 1}
 
 
 def _operation(expr: ast.Call, imports: dict[str, str]) -> tuple[str, str] | None:
@@ -77,7 +82,13 @@ def _dependencies(expr: ast.AST, declared: set[str],
                   locals_: dict[str, set[str]]) -> dict[str, str]:
     """Return syntactic contributing properties and strongest observed form."""
     found: dict[str, str] = {}
-    for node in ast.walk(expr):
+    stack = [expr]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.Lambda, ast.ListComp, ast.SetComp,
+                             ast.DictComp, ast.GeneratorExp)):
+            continue
+        stack.extend(ast.iter_child_nodes(node))
         if (isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load)
                 and isinstance(node.value, ast.Name)
                 and node.value.id == "self" and node.attr in declared):
@@ -104,6 +115,18 @@ def _calls(expr: ast.AST):
 def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
                   declared: set[str], source_label: str,
                   imports: dict[str, str]) -> tuple[list[dict], int]:
+    # Reuse the declaration inventory's syntactic binding check. Method
+    # arguments and local bindings can shadow the module import for the
+    # entire method; never identify a shadowed root as a Blender API.
+    args = node.args
+    positional = [*args.posonlyargs, *args.args]
+    parameters = {a.arg for a in [*positional, *args.kwonlyargs]}
+    parameters.update(a.arg for a in (args.vararg, args.kwarg) if a)
+    bindings = _scope_bindings(node.body)
+    if not positional or positional[0].arg != "self" or bindings["self"]:
+        return [], 1
+    imports = {name: module for name, module in imports.items()
+               if name not in parameters and not bindings[name]}
     locals_: dict[str, set[str]] = {}
     hits: list[dict] = []
     skipped = 0
@@ -135,10 +158,17 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
         elif isinstance(statement, (ast.Expr, ast.Return)):
             expression = statement.value
         if expression is None:
-            if isinstance(statement, ast.Delete):
-                for target in statement.targets:
-                    if isinstance(target, ast.Name):
-                        locals_.pop(target.id, None)
+            # Import aliases, nested delete targets, and any other unsupported
+            # direct statement bindings cannot preserve earlier local values.
+            for name in _scope_bindings([statement]):
+                locals_.pop(name, None)
+            continue
+
+        # Assignment expressions may change values within an expression
+        # before later arguments are evaluated. Do not simulate their order.
+        if any(isinstance(n, ast.NamedExpr) for n in ast.walk(expression)):
+            locals_.clear()
+            skipped += 1
             continue
 
         # Find recognized Blender geometry API calls and trace only properties
@@ -174,6 +204,15 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
 
             # Invalidate old aliases on reassignment; only simple local names
             # are tracked, never attributes, indexing, destructuring or scopes.
+            # Unsupported tuple/list/starred assignment may overwrite an
+            # earlier simple alias. Invalidate such names, never infer their
+            # new values. Mixed chained targets are conservatively omitted.
+            if any(not isinstance(target, (ast.Name, ast.Attribute, ast.Subscript))
+                   for target in targets):
+                for target in targets:
+                    for name in _scope_bindings([target]):
+                        locals_.pop(name, None)
+                continue
             for target in targets:
                 if not isinstance(target, ast.Name):
                     continue
