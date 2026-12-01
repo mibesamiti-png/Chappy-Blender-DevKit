@@ -1,2 +1,5 @@
 # R49N initial failure
 Run 46649385107, SHA 123fece9462f2bd25166d8a5ae7f91c9143f5b70. Official Blender acquisition succeeded; Python failed before executing geometry on line 117 (malformed dictionary assignment). Corrected only syntax to controls['policy_edit']=n.reject(...), SHA 91a79d9bfabe8c10a9dae93ebf03759647a1289c. No acceptance threshold or geometry change. R49N outcome remains pending.
+
+## Second run
+46649673197, SHA 91a79d9bfabe8c10a9dae93ebf03759647a1289c. Python reached solve() but failed before candidate generation: imported module alias j shadowed by the local registry sample loop variable j. Renamed module alias only to graph_engine, SHA f85de65fffa3017c23f1631719077c9c1edb1578. Checked all six module references. No geometry, fixture or quality threshold changes. Next native result pending. Do not extend scope before acceptance.
