@@ -114,7 +114,7 @@ def run():
  wrong=json.loads(x.canonical(req));wrong['policies'][0]='unknown'
  controls={'invalid_policy':n.reject(lambda:session.preview(wrong),'patch_policy')}
  payload=session.preview(guided)
- controls['policy_edit':n.reject(lambda:session.commit(req,payload),'input_changed')
+ controls['policy_edit']=n.reject(lambda:session.commit(req,payload),'input_changed')
  assert f.inventory()==base and x.signature(src,corners,req)==before
  return {'methods_auto':auto_report['methods'],'methods_guided':result['methods'],'guide_errors_auto':auto_report['guide_errors'],'guide_errors_before':report['guide_errors'],'guide_errors_after':result['guide_errors'],'changed_vertices':len(changed),'max_displacement':max(math.dist(first.vertices[i],second.vertices[i]) for i in changed),'boundary_samples_preserved':len(expected),'other_regions_unchanged':True,'topology':result['topology'],'exact':result['exact'],'controls':controls,'source_unchanged':True}
 def main():
