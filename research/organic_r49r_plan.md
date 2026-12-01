@@ -1,0 +1,2 @@
+# R49R — shared engine UI migration
+R49Q closed. Connect persistent schema 2 document and accepted curve adapter to shared PolicySession; no frozen files changed. Run legacy read/migration, policy and guide edit, neighboring region preservation, subdivision edit, save cleanup and separate-process restoration with identical payload digest. Guide object reference retained. No new geometry algorithms or shared CI changes. Background registered operators only; foreground and standalone packaging remain open. Native outcome pending.
