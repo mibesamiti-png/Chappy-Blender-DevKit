@@ -1,0 +1,2 @@
+# R49Z — installed region workflow
+R49Y closed. Build deterministic v0.3.0 ZIP with 35 explicit source dependencies, install in isolated Blender user scripts, run fixed R49Y closed-shell selection -> activation -> nine ray API curves -> persistent graph -> 153V/128Q commit. Verify installed origins, version, old design and original protection, clean disable. No new generator, no shared CI changes. Prior v0.2.0 foreground evidence remains separate; current gate background native operators only, actual human anatomy and Windows remain untested. Result pending.
