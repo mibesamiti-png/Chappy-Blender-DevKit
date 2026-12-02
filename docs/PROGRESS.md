@@ -1517,3 +1517,16 @@ R28 #194 dev d2b64cc27ec3741c0dada504bbda60163c82ba18 独立7CI＋追加push成�
 ### R28節目候補のWindows台帳容量回帰（2026-11-26 JST）
 
 初回節目候補 dc8e53270de8c7b559803090b70f2117e40246ec は6系統中5成功、Windows 45787208741のPython 3.11/3.13両job 139796904941/139796904686で同じ3 failures＋4 errors（1364 tests、16 skipped）。artifact 15101685305/15101645096の全文ログで、STATE.jsonのCRLF実ファイル131625 Bが128 KiB（131072 B）を553 B超過し、validate_stateとサイズ回帰が失敗したことを確認。LF 130380 Bは上限内。R28本体・Blender実測の失敗ではない。修正はSTATEのJSON値・キー・順序・全決定履歴を完全保持し、トップレベルのレコード配列を1レコード1行で整形するだけ（LF 123442 B、CRLF 123753 B、CRLF余裕 7319 Bの静的計算）。128 KiB上限・catalog上限・validationを変更しない。test_project_handoffの既存容量テストで全OS上でLF/CRLF両方のサイズとvalidate_state結果を検証するよう強化。今後STATE更新時もレコード配列1行/件を維持し、両改行形式のUTF-8実バイト数を事前確認する。容量が再度近づいたら履歴の明示的な保存/分割を別途検討し、無断削除や上限緩和をしない。修正候補CIは未確認。初回失敗は後続の成功と別記録する。
+
+## 2026-12-02 JST — R31後のA単独成果・引き継ぎ同期
+
+R31節目 #222 dev 39a894bedf7a4dce7cfb39d8496442971669f63c 独立7CI成功、F022-03/v0.22限定3/3・全限定12/12、#125 rev35 paused。B/C/D追加実装・R32なし。
+
+- [#224](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/224) dev 290c815abe5ad9f9baa55fabd4573b75db9fbc4d: cache-only分離を限定採用、独立7CI、実dev push 46629901525 3/3、41 runner-job秒 vs 過去1234秒（96.68%減、別run温cache比較、冷cache・課金・単一native高速化未証明）。必須native維持。
+- [#225](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/225) dev d1144370159d4f91085003731196cb97876dc353: #125現行割当、exact SHA独立CI、cache-only誤昇格拒否。独立7CI成功。
+- [#226](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/226) dev d09e54334fcc5ee334ca9e78726128bb0b7372cf: 独立7CI、実Chromium 46642291071で合成HTTP・音oscillator・dedup・reload等を確認。live API、Windows可聴音、実タブ復帰、Pages未確認。NEXT-024/DASH-001継続。
+- [#227](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/227) dev e02e80d020dc99bf1aa4028c0112065077390ddb: shadowing・不正self・古い別名拒否、独立7CI。
+- [#228](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/228) dev 1575cdf0e228be5429f8d7c14993790a5a47247c: 限定if/else両腕一致、独立7CI。
+- [#229](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/pull/229) dev 5e147aa4aa9fcb8e8a4e2725d5cd8a5f36da158d: 同一クラス1段helper位置引数経路、候補との差分0。独立7CI Python46652013313 Windows46652013584 Chromium46652013409 Handoff46652013286 Kit46652013319 Skill46652013523 Blender46652013360、追加cache prime46652013355成功。Blender4環境job142658386159/142658386666/142658386883/142658386914成功。Python job142658385434/142658386008/142658386093各1435件報告・8 skip、新規5テストと旧分岐回帰を実ログ確認。GLB-010 partial/NEXT-009 in_progress、一般的な関数間/実行時束縛・形状因果未証明。
+
+#224–228の受入証拠は各PRの既存記録を再利用、#229は独立runとPythonログを直接再確認。今回の台帳・生成引き継ぎ文書同期は別候補。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI/通常Undo・実ユーザーGLB・権利・配布は未完、直接インストール保留。追加静的解析の拡張を目的化せず、既存未検証条件を優先。実機アクセスが必要な条件は成功としない。Notion同期は候補/独立CI後に別途確認。
