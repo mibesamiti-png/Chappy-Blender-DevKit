@@ -1,0 +1,126 @@
+name: Geometry Lab dedicated Blender runtime
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - 'research/geometry_lab_runtime/**'
+      - '.github/workflows/geometry-lab-dedicated-runtime.yml'
+permissions:
+  contents: read
+concurrency:
+  group: geometry-lab-dedicated-runtime
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GL_RUNTIME_ROOT: ${{ runner.temp }}/geometry-lab-runtime
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      CBDK_REV: a3a126f546728aa41dd209cfbed665cc3ceeb935
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: research-source
+      - uses: actions/checkout@v4
+        with:
+          ref: a3a126f546728aa41dd209cfbed665cc3ceeb935
+          persist-credentials: false
+          path: cbdk-source
+      - uses: actions/checkout@v4
+        with:
+          ref: 9f500e1aefd9a6cf9f9798c428d9c0821fbef79e
+          persist-credentials: false
+          path: prior-infra
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Headless renderer libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libegl1 libgl1
+      - name: Restore Geometry Lab verified archive candidate
+        id: gl-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz
+          key: gl-dedicated-blender-linux-x64-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+      - name: Restore existing CBDK archive if visible to this branch
+        if: steps.gl-cache.outputs.cache-hit != 'true'
+        id: cbdk-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/blender-4.4.3-linux-x64.tar.xz
+          key: cbdk-official-blender-linux-x64-pinned-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+      - name: Bootstrap refusal controls and dedicated runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          script="$GITHUB_WORKSPACE/research-source/research/geometry_lab_runtime/bootstrap.sh"
+          bash -n "$script"
+          bad="$(mktemp -d)"
+          if GL_RUNTIME_ROOT="$bad" GL_RUNTIME_OFFLINE=1 bash "$script"; then exit 1; else test "$?" -eq 21; fi
+          printf invalid > "$bad/archives/blender-4.4.3-linux-x64.tar.xz"
+          if GL_RUNTIME_ROOT="$bad" GL_RUNTIME_OFFLINE=1 bash "$script"; then exit 1; fi
+          test -z "$(ls -A "$bad/sessions")"
+          rm -rf "$bad"
+          if [[ -f "$RUNNER_TEMP/blender-4.4.3-linux-x64.tar.xz" && ! -e "$GL_RUNTIME_ROOT/archives/blender-4.4.3-linux-x64.tar.xz" ]]; then
+            mkdir -p "$GL_RUNTIME_ROOT/archives"
+            cp "$RUNNER_TEMP/blender-4.4.3-linux-x64.tar.xz" "$GL_RUNTIME_ROOT/archives/"
+          fi
+          bash "$script"
+      - uses: actions/cache/save@v4
+        if: steps.gl-cache.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz
+          key: ${{ steps.gl-cache.outputs.cache-primary-key }}
+      - name: Reuse installed Patch Lab v0.3.0 acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/output"
+          mkdir -p "$out/patch"
+          python research-source/research/organic_r49z_native/build.py "$out/patch"
+          cp research-source/research/organic_r49z_native/experiment.py "$out/patch/experiment.py"
+          cd "$out/patch"
+          "$BLENDER_PATH" --version > "$out/blender-version.txt"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python experiment.py -- "$out/patch/chappy_patch_lab.zip"
+      - name: Existing native generation and independent readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/output/roundtrip"
+          script="$GITHUB_WORKSPACE/prior-infra/research/organic_shape_phase213/infrastructure/native_roundtrip.py"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$script" -- generate "$out"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$script" -- verify "$out"
+      - name: Existing pinned CBDK native renderer
+        working-directory: cbdk-source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CBDK_REV"
+          out="$GITHUB_WORKSPACE/output"
+          python -m cbdk glb-preview "$out/roundtrip/fixture.glb" --blender "$BLENDER_PATH" --resolution 256 --timeout 180 --output "$out/native-preview"
+          python - <<'PY'
+          import json,os,hashlib,struct
+          from pathlib import Path
+          root=Path(os.environ["GITHUB_WORKSPACE"])/"output"
+          patch=json.loads((root/"patch/native_result.json").read_text())
+          assert patch["complete"] and patch["unregistered"]
+          verify=json.loads((root/"roundtrip/verified.json").read_text())
+          assert verify["editable_subdivision_retained_in_blend"]
+          assert set(verify["results"])=={"blend","obj","glb"}
+          for name in ("front","back","right","left","top","bottom","iso"):
+              data=(root/"native-preview"/(name+".png")).read_bytes()
+              assert data[:8]==b"\x89PNG\r\n\x1a\n" and struct.unpack(">II",data[16:24])==(256,256)
+          result={"complete":True,"research_sha":os.environ["GITHUB_SHA"],"cbdk_sha":os.environ["CBDK_REV"],"runtime":"dedicated Linux, public synthetic fixtures only","patch_checks":patch["case"]["checks"],"readback":list(verify["results"]),"views":7}
+          (root/"runtime_result.json").write_text(json.dumps(result,indent=2))
+          print("GL_RUNTIME_RESULT",json.dumps(result),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-lab-runtime-acceptance
+          path: output/
+          if-no-files-found: warn
+          retention-days: 14
