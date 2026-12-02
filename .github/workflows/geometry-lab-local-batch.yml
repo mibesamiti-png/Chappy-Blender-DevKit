@@ -1,0 +1,43 @@
+name: Geometry Lab local region batch acceptance
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - 'research/geometry_lab_runtime/local_region_batch.py'
+      - 'research/geometry_lab_runtime/local_batch_fixture.py'
+      - '.github/workflows/geometry-lab-local-batch.yml'
+permissions:
+  contents: read
+jobs:
+  public-fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GL_RUNTIME_OFFLINE: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz
+          key: gl-dedicated-blender-linux-x64-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+          fail-on-cache-miss: true
+      - name: Native public-only acceptance through local batch entry
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GL_RUNTIME_ROOT="$RUNNER_TEMP/geometry-lab-runtime"
+          base=research/geometry_lab_runtime
+          envfile="$(env -u GITHUB_ENV bash "$base/bootstrap.sh")"
+          source "$envfile"
+          input="$RUNNER_TEMP/public-input"
+          output="$RUNNER_TEMP/public-output"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$base/local_batch_fixture.py" -- "$input"
+          if "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$base/local_region_batch.py" -- "$input/bad_hash.json" "$output"; then exit 1; fi
+          test ! -e "$output"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$base/local_region_batch.py" -- "$input/job.json" "$output"
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["complete"] and r["accepted"]==1 and r["cases"]["public_front"]["topology"]["quads"]==168' "$output/result.json"
+          if "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python "$base/local_region_batch.py" -- "$input/job.json" "$output"; then exit 1; fi
+          echo GL_LOCAL_PUBLIC_ACCEPTANCE_PASS
