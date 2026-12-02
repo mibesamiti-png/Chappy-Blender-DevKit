@@ -1,0 +1,53 @@
+name: Organic Geometry Lab R49Z native acceptance
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - 'research/organic_r49z_native/**'
+      - '.github/workflows/organic-r49z-native.yml'
+permissions:
+  contents: read
+concurrency:
+  group: organic-r49z-native
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Acquire official Blender with CBDK checksum procedure
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://download.blender.org/release/Blender4.4
+          archive=blender-4.4.3-linux-x64.tar.xz
+          curl --fail --location --retry 3 --max-time 120 "$base/blender-4.4.3.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --max-time 400 "$base/$archive" -o "$archive"
+          grep -F "$archive" blender.sha256 | sha256sum --check
+          tar -xJf "$archive"
+          echo "BLENDER_PATH=$PWD/blender-4.4.3-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Native fixed acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/chappy-patch-lab-region"
+          mkdir -p "$root/scripts"
+          python research/organic_r49z_native/build.py "$root"
+          cp research/organic_r49z_native/experiment.py "$root/experiment.py"
+          export BLENDER_USER_SCRIPTS="$root/scripts"
+          export BLENDER_USER_CONFIG="$root/config"
+          export BLENDER_USER_DATAFILES="$root/datafiles"
+          cd "$root"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python experiment.py -- "$root/chappy_patch_lab.zip"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: organic-r49z-native-result
+          path: |
+            ${{ runner.temp }}/chappy-patch-lab-region/native_result.json
+            ${{ runner.temp }}/chappy-patch-lab-region/chappy_patch_lab.zip
+          if-no-files-found: warn
+          retention-days: 14
