@@ -16,10 +16,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      GL_RUNTIME_ROOT: ${{ runner.temp }}/geometry-lab-runtime
       LIBGL_ALWAYS_SOFTWARE: '1'
       CBDK_REV: a3a126f546728aa41dd209cfbed665cc3ceeb935
     steps:
+      - name: Set dedicated runtime root
+        run: echo "GL_RUNTIME_ROOT=$RUNNER_TEMP/geometry-lab-runtime" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
