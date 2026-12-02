@@ -1,0 +1,2 @@
+# R49Z environment-only failure
+Run 46865049710 attempt 1, SHA 9aba18ac1625b90932d99464cfca1379c31dd499. Official Blender acquisition HTTP403, curl exit 22. Native installed acceptance skipped. Requested one unchanged retry. R49V and R49W had the same initial acquisition failure and succeeded on retry; root cause remains unverified. No geometry, packaging, shared CI, or acceptance threshold changes. If acquisition fails again, investigate isolated reuse of verified archive rather than repeated retries. No claim of installed v0.3.0 acceptance until native evidence.
