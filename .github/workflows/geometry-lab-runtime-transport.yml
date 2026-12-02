@@ -1,0 +1,36 @@
+name: Geometry Lab official Blender runtime transport
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - '.github/workflows/geometry-lab-runtime-transport.yml'
+permissions:
+  contents: read
+jobs:
+  verified-archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz
+          key: gl-dedicated-blender-linux-x64-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+          fail-on-cache-miss: true
+      - name: Verify original public distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz"
+          test -f "$archive" && test ! -L "$archive"
+          printf '%s  %s\n' '8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946' "$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/transport"
+          mv "$archive" "$RUNNER_TEMP/transport/"
+          printf '%s\n' 'Unmodified Blender 4.4.3 Linux x64 official archive.' 'Official distribution and corresponding source: https://download.blender.org/release/Blender4.4/' 'Source archive: https://download.blender.org/source/blender-4.4.3.tar.xz' 'No Geometry Lab models or private data included.' > "$RUNNER_TEMP/transport/ORIGIN.txt"
+          stat -c 'GL_RUNTIME_TRANSPORT_BYTES %s' "$RUNNER_TEMP/transport/blender-4.4.3-linux-x64.tar.xz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-official-blender-443-linux-x64
+          path: ${{ runner.temp }}/transport/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
