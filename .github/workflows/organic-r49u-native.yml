@@ -1,0 +1,58 @@
+name: Organic Geometry Lab R49U native acceptance
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - 'research/organic_r49u_native/**'
+      - '.github/workflows/organic-r49u-native.yml'
+permissions:
+  contents: read
+concurrency:
+  group: organic-r49u-native
+  cancel-in-progress: true
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Acquire official Blender with CBDK checksum procedure
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://download.blender.org/release/Blender4.4
+          archive=blender-4.4.3-linux-x64.tar.xz
+          curl --fail --location --retry 3 --max-time 120 "$base/blender-4.4.3.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --max-time 400 "$base/$archive" -o "$archive"
+          grep -F "$archive" blender.sha256 | sha256sum --check
+          tar -xJf "$archive"
+          echo "BLENDER_PATH=$PWD/blender-4.4.3-linux-x64/blender" >> "$GITHUB_ENV"
+      - name: Install isolated virtual display dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+      - name: Foreground GUI acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/chappy-patch-lab-gui"
+          mkdir -p "$root/scripts"
+          python research/organic_r49u_native/build.py "$root"
+          cp research/organic_r49u_native/experiment.py "$root/experiment.py"
+          export BLENDER_USER_SCRIPTS="$root/scripts"
+          export BLENDER_USER_CONFIG="$root/config"
+          export BLENDER_USER_DATAFILES="$root/datafiles"
+          cd "$root"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 120s xvfb-run -a -s "-screen 0 1280x900x24 +extension GLX" "$BLENDER_PATH" --factory-startup --disable-autoexec --enable-event-simulate --python-exit-code 7 --python experiment.py -- "$root/chappy_patch_lab.zip"
+          python3 -c 'import json; r=json.load(open("native_result.json")); assert r["complete"] and not r["background"] and r["gpu_draws"]>0, r'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: organic-r49u-native-result
+          path: |
+            ${{ runner.temp }}/chappy-patch-lab-gui/native_result.json
+            ${{ runner.temp }}/chappy-patch-lab-gui/*.png
+            ${{ runner.temp }}/chappy-patch-lab-gui/chappy_patch_lab.zip
+          if-no-files-found: warn
+          retention-days: 14
