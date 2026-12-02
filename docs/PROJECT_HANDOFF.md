@@ -14,7 +14,7 @@
 
 - 現在のバージョン: `0.17.0`
 - 開発段階: public_repository_v0.18_development
-- 最新の節目: R31 #221 dev 7414f1b8a1f0、独立7CI＋push成功。F022-03開発kit 518/518バイト一致・利用ガイド限定受入、v0.22限定3/3、次期計画12/12。#125 rev34から節目確定後停止、R32未割当。正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI・任意モデル・権利・正式配布未完。DIL運用方針維持、並列化未導入。
+- 最新の節目: R31 #222限定12/12受入・#125 rev35 paused。以後A単独 #224 CI cache-only採用、#225–226 dashboard、#227–229 GLB-010構文追跡を限定受入。最新検証dev 5e147aa4aa9f、独立7CI成功、Python1435件×3版（8 skip）。R32未割当、正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI・実データ・権利・配布未完。
 - 次の予定リリース: `0.18.0`
 - 自作部品: 7件 (BLCTX-001, BLCTX-002, BLGEO-001, BLMOD-001, BME-001, BME-002, BME-003)
 - 組み込み機能: 6件 (edit_selection, mesh_bounds, mesh_center, modifier_summary, object_selection, vertex_nudge)
@@ -54,7 +54,7 @@
 | `GLB-007` | GLB修正候補とローカル自作アドオンのプロパティ宣言を静的照合 | 実装済 | Blender CI | 元アドオンを実行せず指定Pythonのbpy.props宣言とGLB修正候補を名前完全一致で照合。匿名ソース名/クラス/行/種類のみ出力。PR #25のコードcommit c3635075でPython3版、Windows2版、Blender3版の合成fixture、Windows kit、handoffが全成功。実アドオンでの登録と形状影響は未検証 |
 | `GLB-008` | Blenderプロパティ候補の静的参照・書き込み追跡 | 実装済 | Blender CI | AST-onlyで同名属性へのread/write/read_write/deleteの可能性を匿名ソース、関数、行番号、件数で出力。PR #25実装commit c640ad06でPython3版・Windows2版・Blender 4.4.3/4.5.15/5.2.1の合成fixture・kit・引き継ぎCI全成功。受信オブジェクトの実体と実際の形状への影響は未検証 |
 | `GLB-009` | プロパティ宣言と同クラスself参照を別オブジェクトの参照から区別 | 実装済 | Blender CI | 匿名ソース/同クラスself参照と別クラス・別オブジェクト参照をAST上区別しread/write等を全件集計。PR #25の実装commit 2c000dadでPython3版・Windows2版・Blender 4.4.3/4.5.15/5.2.1・kit・handoff CI全成功。宣言プロパティの実体同一/登録・ジオメトリ効果は未検証 |
-| `GLB-010` | プロパティ式からメッシュ生成APIまでの構文上の経路を追跡 | 一部実装 | 未検証 | bpy.ops.meshのプリミティブ、bmesh.opsの一部、object寸法等へselfプロパティまたは直線的ローカル別名が引数として届くAST上の経路を検出。関数内共起のみでは判定しない。分岐/ループ/関数間は未追跡、実際の形状効果は未証明。新規20回帰テスト・Blender3版合成fixtureを追加、現head CI成功確認前 |
+| `GLB-010` | プロパティ式からメッシュ生成APIまでの構文上の経路を追跡 | 一部実装 | Pythonテスト | 既存直線的self属性/別名の認識API引数追跡に、#227 shadowing/古い別名の拒否、#228 両腕依存集合一致の限定if/else、#229 同一クラス1段の明示位置引数経路を追加。dev 5e147aa4aa9f独立7CI成功、Python1435件×3版（8 skip）、新規5テストと旧分岐回帰成功。AST-only、任意分岐/関数間・実行時束縛・形状因果未証明。partial。 |
 | `GLB-011` | プロパティ値からBoolean/Bevel/Solidify等のモディファイア設定までAST上で追跡 | 実装済 | Blender CI | 直線的selfプロパティ/別名からmodifier.width/thickness/operation/object等の代入・複合代入までAST経路を検出。PR #25 commit b1a57e57のPython3版・Windows2版・Blender 4.4.3/4.5.15/5.2.1合成fixture・kit・handoff CI全成功。実際のモディファイア実体・形状効果は未検証 |
 | `GLB-012` | 信頼済み合成Blenderアドオンのパラメータ変更前後を定量測定 | 実装済 | Blender CI | CBDK製合成アドオンの球半径/Bevel幅変更を生成直後とGLB再読込後で平均/最大頂点変位と変化点数として測定し、他の部品が不変の対照実験を確認。PR #25 commit 04526f1dのPython3版/Windows2版/Blender4.4.3/4.5.15/5.2.1/kit/handoff全CI成功。任意GLB・ユーザーアドオンへ一般化できない |
 | `GLB-013` | CBDK合成GLBの設定値を上下プローブして参考形状への改善方向を判定 | 実装済 | Blender CI | 自作合成モデルで基準・参照2・上下4の計7 GLBを生成/再読込。頂点順不変の局所半径分布で球半径とBevel幅の増加方向のみ参考に近づくこと、減少方向で遠ざかること、非対象部品が不変であることをBlender4.4.3/4.5.15/5.2.1 CIで検証。PR #25 commit e73f7ebaはPython3版/Windows2版/Blender3版/kit/handoff全成功。実ユーザーGLBには適用保証なし |
@@ -67,7 +67,7 @@
 | `GLB-020` | 形状差分の3D可視化 | 一部実装 | Blender CI | GLB-020のレビューMVPは合成3部品・正常/開口狭窄/ボール移動/ソケットリップ欠損で総合受け入れテスト成功。正常時の誤検出0、変更部品だけの異常、欠損リップ境界+4、入力GLBのSHA256不変を検証。コードSHA db33ce4242bbe98b3c5f9ac43d89bf21c3657089：Python 42289898364、Windows 42289898499、Blender3版 42289898512、Kit 42289898604、Handoff 42289898325、Chromium 42289898701 の全6系統成功。MVP受け入れで追加機能は凍結しGLB-021へ。真の内部空洞/細穴/512面超/部品同一性・実ユーザーGLB未検証につき全機能ステータスはpartialを維持 |
 | `GLB-021` | アドオン設定の改善候補と連携 | 一部実装 | Blender CI | AST候補/日本語シート/変更履歴に、初期GLB-020集計SHA一致の合成反復レビューを追加。宣言/参照/構文経路と完了・未完了・失敗prefixを私有JSON/MDに整理。手動socket役割と完全一致名は合成操作の確認候補のみで、実プロパティ効果/因果/値は未証明。79fea17e70665392731780ed5a518982530b7323でPython752件×3/Windows2/Blender4.4.3/4.5.15/5.2.1の連携・別集計拒否・元データ不変に成功。6CI: Python42366055143、Windows42366055138、Blender42366055131、Kit42366055135、Handoff42366055133、Chromium42366055162。全体partial、実データ・GUI・実インスタンス検証は未完了。 今回NEXT-008/009: 双方向調査focus・複数宣言triage・constructor再束縛の安全側除外を追加。b17fa4dでPython787件×3/Windows2/Blender3と全6CI成功。宣言不確実性・実体/因果未証明のため全体partial維持。 R17: 私有triageの次確認候補を整理、236b9a3の3版と独立7CI成功。実データ因果未確認。 |
 | `GLB-022` | 生成→比較→改善の反復実験 | 一部実装 | Blender CI | 合成最大4試行/失敗レビューに条件付きschema2と旧schema1読取互換、同条件2〜16実行比較を追加。プロトコル/ソースSHA/Blender版（LTS保持）/基準・初期GLB SHA/スケール/初期観測/予算を照合。失敗・未完了・改変・不一致を除外し距離/面数混在は人手確認。2867ab31cf355486232f1f1b257315c9e73146a1でPython742件×3/Windows2/Blender3の独立通常4試行2回比較・失敗除外成功。6CI: Python42364086005、Windows42364086014、Blender42364085988、Kit42364085981、Handoff42364085980、Chromium42364085989。全体partial、任意実ユーザー因果/最適値/完全一致は未保証。 b17fa4d/Blender42374909099で検証済み経過と双方向focus/AST曖昧さの私有triageを接続。自動再実行/実プロパティ因果は認定せずpartial維持。 R17: 既存合成実験triageの次確認前提を整理、236b9a3の3版と独立7CI成功。実ユーザー因果/値未確認。 |
-| `DASH-001` | GitHub開発状況をブラウザから確認・自動更新・完了通知 | 一部実装 | Pythonテスト | v0.18開発にGitHub公開データ読取専用ライブボードを追加（#68）：STATE/PR/CI/キュー表示、手動/5分更新、チーム完了時の一度だけの通知。v2（#71）：BCD人数表示、音試聴、Raw取得失敗時の公開API fallback。v3（#79, dev e60d48f1）：PR/CI実測時刻由来のBCD提出→全員CI、BCD完了→Aマージ、A統合PR所要を追加。不足データは―、CI updated_atは近似。Node/ChromiumモックとポータブルHTML/ZIPを検証。実Windows Edge/可聴音/live GitHub通信/Pagesは未検証。 |
+| `DASH-001` | GitHub開発状況をブラウザから確認・自動更新・完了通知 | 一部実装 | Pythonテスト | v0.18開発にGitHub公開データ読取専用ライブボードを追加（#68）：STATE/PR/CI/キュー表示、手動/5分更新、チーム完了時の一度だけの通知。v2（#71）：BCD人数表示、音試聴、Raw取得失敗時の公開API fallback。v3（#79, dev e60d48f1）：PR/CI実測時刻由来のBCD提出→全員CI、BCD完了→Aマージ、A統合PR所要を追加。不足データは―、CI updated_atは近似。Node/ChromiumモックとポータブルHTML/ZIPを検証。実Windows Edge/可聴音/live GitHub通信/Pagesは未検証。 #225–226: #125 paused/active、正確なSHAの独立7CI、cache-only拒否、通知重複防止等を実Chromium・合成HTTPで検証（dev d09e5433、7CI成功）。実API/Windows可聴音/タブ復帰未検証。 |
 
 ## 既知の問題・制約
 
@@ -98,7 +98,7 @@
 6. `NEXT-001` **v0.16：大きなメッシュ向け監査負荷軽減と上限時の安全な中断** (done)。完了条件: メモリ上限・タイミング・入力拒否をPython/Blenderの両方で測定し、意図しない編集を発生させない
 7. `NEXT-007` **GLB Visual Inspectorの3バージョンBlender CIと実データ精度確認** (in_progress)。完了条件: 合成fixtureの3バージョンBlender CIは完了。実ユーザーGLBでも必要に応じBlender Previewを生成し、Quick Previewとの部品対応と形状を照合する
 8. `NEXT-008` **参考GLB→アドオン生成→GLB再出力→形状差分の自動デバッグ** (in_progress)。完了条件: 既存bounds/7方向/表面距離/BVHに双方向debug_focusを追加。参照側だけの差分保持、三角面数で正規化した調査順・未確認対応・等しい境界観測を区別し測定元一致の実験triageへ接続。b17fa4d/Blender42374909099の3版と全6CI成功。実ユーザー生成元との全工程・真の部品対応・局所距離/穴位置は未保証で全体継続。
-9. `NEXT-009` **診断した設定候補と実アドオンのプロパティの安全な照合** (in_progress)。完了条件: AST宣言/参照/形状経路と合成反復のSHA結合に、constructor別名shadowing除外・複数宣言の曖昧さ・直前試行との観測差分を追加。b17fa4dのPython787件×3/Windows2/Blender3で検証、全6CI成功。構文件数は候補名全体なので宣言を自動選択しない。実インスタンス/登録/因果・私有データ実行は未確認で全体継続。
+9. `NEXT-009` **診断した設定候補と実アドオンのプロパティの安全な照合** (in_progress)。完了条件: AST宣言/参照/形状経路と合成反復のSHA結合に、constructor別名shadowing除外・複数宣言の曖昧さ・直前試行との観測差分を追加。b17fa4dのPython787件×3/Windows2/Blender3で検証、全6CI成功。構文件数は候補名全体なので宣言を自動選択しない。実インスタンス/登録/因果・私有データ実行は未確認で全体継続。 #227–229で構文上の誤ヒント拒否・限定分岐・同一クラス1段引数を追加し、最新dev 5e147aa4aa9f独立7CI成功。一般的な実行時因果と実データは未確認。
 10. `NEXT-010` **安全な合成アドオンで形状変化を数値実証** (done)。完了条件: CBDK製合成アドオンで球半径/Bevel幅の単独変更をGLB再読込後まで定量比較。変更対象の頂点移動が正・非対象は0を3版Blender CIで確認（commit 04526f1d）
 11. `NEXT-011` **合成GLBの上下パラメータ探索で改善方向を検証** (done)。完了条件: 生成前後・GLB再読込後の7条件に対し半径分布スコアを使い、正方向で誤差減、負方向で誤差増、非対象の頂点変化0をBlender3版で確認（commit e73f7eba）。
 12. `NEXT-012` **合成GLBの3D表面距離で異三角分割・中央開口・高さ方向のズレを検証** (done)。完了条件: 自作4 GLBをBlender4.4.3/4.5.15/5.2.1で実生成→再読込し別分割=距離0、同外寸中央開口は差分検出、Z+0.25=0.25を確認（CI commit f7e9e114）。元アドオン非実行・自動承認なし
@@ -113,7 +113,7 @@
 21. `NEXT-021` **GLB-019: 匿名部品一覧・弱い候補の証拠整合性補強と引き継ぎ同期** (done)。完了条件: コード31bf3deのPython707件×3版、Windows2版、Blender3版合成4ケース、Kit/Handoff/Chromiumの全6系統CI成功を実ジョブとログで確認。安全フラグ型偽装・一覧/面数/skip矛盾を拒否し入力SHA256不変を確認。既存Notionへの最終CI結果の同期はmaintenance_policy参照。次はNEXT-019/020の失敗/打切り/レビュー。
 22. `NEXT-022` **GLB-022第6段階: 途中失敗でも合成反復の検証済み経過と日本語レビューを保存** (done)。完了条件: 5dc799aのPython727件×3版、Windows2版、Blender3版の通常4試行・14チェックポイント検査と明示的な模擬タイムアウト保存、Kit/Handoff/Chromiumの6CI全成功。関連Python56件、新規20回帰を含む。失敗保存と予算完了/目標内観測を分離。Notionの最終同期結果はmaintenance_policy参照。
 23. `NEXT-023` **GLB-021/022: 同条件の複数合成実行の比較レビュー** (done)。完了条件: 2867ab3の6CI成功。条件証拠schema2、旧schema1読取、同条件照合/失敗・不一致除外/距離・面数混在を検証。Python742件×3/Windows2とBlender3版の独立4試行2回比較・失敗除外成功。時間/割当ピークを観測、仕様/STATE/HANDOFF/進捗へ記録。最終Notion同期状態はmaintenance_policy参照。
-24. `NEXT-024` **ライブボードの実ブラウザ確認と任意のWeb公開方法の確定** (in_progress)。完了条件: Edge/Chromeなどでローカルindex.htmlを開き、最新R8以降のSTATE/PR/CI/キュー表示、初回無音、新しいB/C/D/Aの成功時だけ各ラウンド1通知、音量/タブ復帰、GitHub API制限表示を実機確認。GitHub Pagesは公開範囲をユーザーが確認・承認した場合のみ設定。GitHubトークンや私有データは使わない。
+24. `NEXT-024` **ライブボードの実ブラウザ確認と任意のWeb公開方法の確定** (in_progress)。完了条件: Edge/Chromeなどでローカルindex.htmlを開き、最新R8以降のSTATE/PR/CI/キュー表示、初回無音、新しいB/C/D/Aの成功時だけ各ラウンド1通知、音量/タブ復帰、GitHub API制限表示を実機確認。GitHub Pagesは公開範囲をユーザーが確認・承認した場合のみ設定。GitHubトークンや私有データは使わない。 #225–226で実Chromium・合成HTTP/AudioContext oscillator・通知dedup・rate limit等を検証済み。live API・実Windows可聴音・タブ復帰は残る。
 
 ## 前回、実際に確認されたテスト
 
@@ -223,6 +223,7 @@
 - `DEC-094` R27の固定ソース単一変更と復元の証拠を限定受入する。R27 #188 dev ed7e2d828c4f4aee336d7129d9329c740c79b2f5 独立7CI＋追加push成功。B #186/C #185/D #187/A #188各5CI含む最終27/27＋追加1、18 native jobs。専門初回Windows CRLFテスト修正、A対象fixture LF固定、統合後Windows旧R13 case-alias検査初回1件失敗・同一HEAD再試行1回成功、原因未確定。A候補/独立/push 9実験で27新規GLB＋63参照GLB、固定source単一トークン0.75→1.15、実RNA・元/候補/復元の形状・非対象不変・同一job参照・SHA/cleanup・D厳格照合を3版確認。専門12blob完全一致、個別mergeなしclosed。固定fixture限定F021-02受入、#125 rev23 paused。任意ソース/最適値/自動適用/真正性/権利未確認、F021-03/R28未開始、正式v0.17.0/main/last_verified/44要件/24 NEXT維持。
 - `DEC-095` R28 F021-03を固定4候補の実測比較・副作用拒否・停止に限定する。R27節目#189 dev 0e62d85f0c657f909ea3336d81378cf24ae2c42f 独立7CI・Notion同期成功、最終40/40＋追加push1。F021-03 R28は固定fixtureの4候補（逆方向0.55、副作用1.15＋bevel0.20、中間0.95、目標1.15）だけを、元0.75/bevel0.08から独立生成・隔離コピー復元し、同一job R26参照とgenerated/imported寸法・非対象測定で比較。唯一の2トークン負例は副作用拒否専用。B評価、C実測、D独立replay、A親接続。既存GLB-022判定原則・R26/R27を再利用。予算1..4、棄却best不変、目標時停止、同点/混合は不確実。任意ソース/最適値/自動適用なし。割当統合・独立7CI・#125 rev24 active前は実装禁止。F021-03未実装、v0.22/R29自動開始なし、44要件/24 NEXT・正式版/main/last_verified維持、GL/DIL独立。
 - `DEC-096` R28の固定4候補実測選別を限定受入しv0.21の限定目標を完了とする。R28 #194 dev d2b64cc27ec3741c0dada504bbda60163c82ba18 独立7CI＋追加push成功。B #192/C #191/D #193/A #194各5CI含む最終27/27＋追加1、18 native jobs、修正コミット/再試行0。A候補/独立/push9実験、540独立観測、108新規GLB＋63同一job R26参照GLB、R27既存27GLB保全、36復元、36予算履歴B/D照合。逆方向1.2棄却、副作用あり0棄却、中間0.4改善、目標0停止（初期0.8、生成/再import各）。3版で実RNA/全固定形状測定・元/候補/復元SHA・非対象・同一job参照・cleanup・判定/仮想best・安全flag確認。専門12blob完全一致、個別mergeなしclosed。F021-03固定fixture限定受入、v0.21限定3/3、#125 rev25 paused。prefix replayは実機途中停止の証明ではない。任意ソース/一般形状等価/最適値/自動適用/真正性/権利/実機失敗復元注入未確認。v0.22/R29自動開始なし、正式v0.17.0/main/last_verified/44要件/24 NEXT維持、GL/DIL独立。
+- `DEC-097` R31後のA単独成果を限定受入し、実利用に必要な既存未検証条件を優先する。#222 R31限定12/12受入。#224 cache-only分離、dev 290c815a独立7CI＋実dev push 3/3、温cache 1234→41 runner-job秒（別run比較、課金/単一native高速化/冷cache未証明）。#225–226 dashboard正確SHA・実Chromium合成HTTP、#227–229 AST誤ヒント拒否・限定分岐・1段helperを受入。#229 dev 5e147aa4aa9f、独立7CI＋追加cache prime成功、Python1435×3（8 skip）。新規R32・一般AST拡張の反復・実GUI/実ユーザー因果・配布許諾・正式版更新なし。
 
 ## 更新・プライバシールール
 
