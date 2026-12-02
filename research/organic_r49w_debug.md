@@ -1,0 +1,2 @@
+# R49W initial environment failure
+Run 46863127100 attempt 1, SHA b4d0ff563be3180d609aa39e428db6a7443fcb04. Blender acquisition HTTP 403, curl exit 22. Native fixed acceptance skipped. Requested one unchanged retry; no geometry or workflow modifications. Repeated download failures across R49V/W are an environmental reliability concern, not evidence of a geometry defect. Do not infer a cause from concurrent CI. Shared CBDK CI and Team A assets untouched. Native result pending.
