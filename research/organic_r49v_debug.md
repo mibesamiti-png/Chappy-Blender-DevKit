@@ -1,0 +1,2 @@
+# R49V initial environment failure
+Run 46861539282 attempt 1, SHA bdeafc798a1a9ddedb6010ff7971119cb53eaaf5. Official Blender acquisition failed with HTTP 403, curl exit 22. Native acceptance skipped; no geometry measurements exist from this attempt. Requested retry of failed jobs without changing source, workflow, fixture or acceptance thresholds. Do not infer concurrent CBDK work caused 403. Await native evidence before advancing R49V.
