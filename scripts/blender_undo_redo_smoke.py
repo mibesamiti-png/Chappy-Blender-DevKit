@@ -253,11 +253,90 @@ def run_grouped_specialist():
         print(R25_PREFIX + json.dumps(report, sort_keys=True), flush=True)
 
 
+def gui_observe(path, state_path, workspace):
+    """Fixed authored nudge only; live read-only observations after setup."""
+    import time
+    from blender_joint_gui_probe import atomic_json
+
+    if bpy.app.background or bpy.app.online_access or os.environ.get("CBDK_PRIVATE_XVFB") != "1":
+        raise AssertionError("isolated offline GUI required")
+    if verify_zip(path) != {"vertex_nudge"}:
+        raise ValueError("fixed nudge recipe required")
+    folder = workspace / "addon"
+    folder.mkdir()
+    with ZipFile(path) as archive:
+        archive.extractall(folder)
+    sys.path.insert(0, str(folder))
+    module = addon_utils.enable(PACKAGE, default_set=False, persistent=False)
+    if module is None or any(not cls.is_registered for cls in module._CLASSES):
+        raise AssertionError("nudge registration failed")
+    bpy.context.preferences.view.show_splash = False
+    bpy.context.preferences.edit.use_global_undo = True
+    ready = False
+
+    def observe():
+        nonlocal ready
+        try:
+            wm = bpy.context.window_manager
+            window = next((w for w in wm.windows if any(a.type == "VIEW_3D" for a in w.screen.areas)), None)
+            if window is None:
+                return .15
+            area = max((a for a in window.screen.areas if a.type == "VIEW_3D"),
+                       key=lambda a: a.width * a.height)
+            region = next((r for r in area.regions if r.type == "WINDOW"), None)
+            if region is None or wm.keyconfigs.addon is None:
+                return .15
+            with bpy.context.temp_override(window=window, area=area, region=region):
+                if not ready:
+                    if bpy.context.mode != "OBJECT" or bpy.data.objects.get(OBJECT_NAME) is not None:
+                        raise AssertionError("fresh object-mode fixture required")
+                    for obj in tuple(bpy.context.selected_objects):
+                        obj.select_set(False)
+                    mesh = bpy.data.meshes.new("CBDK_Undo_Probe_Mesh")
+                    mesh.from_pydata([(0., 0., 0.), (1., 0., 0.), (0., 1., 0.)], [], [(0, 1, 2)])
+                    mesh.update()
+                    obj = bpy.data.objects.new(OBJECT_NAME, mesh)
+                    window.scene.collection.objects.link(obj)
+                    window.view_layer.objects.active = obj
+                    obj.select_set(True)
+                    bpy.context.tool_settings.mesh_select_mode = (True, False, False)
+                    for v in mesh.vertices:
+                        v.select = v.index == 0
+                    for e in mesh.edges:
+                        e.select = False
+                    for f in mesh.polygons:
+                        f.select = False
+                    km = wm.keyconfigs.addon.keymaps.new(name="Mesh", space_type="EMPTY")
+                    item = km.keymap_items.new("cbdk.modular_vertex_nudge", "F6", "PRESS",
+                                               ctrl=True, alt=True, shift=True)
+                    item.properties.offset = (0., 0., .125)
+                    ready = True
+                active = window.view_layer.objects.active
+                mode = bpy.context.mode
+                data = dict(mode=mode, active=active.name if active else None,
+                            scene=window.scene.name,
+                            mesh=current_state() if mode == "EDIT_MESH" else None,
+                            viewport=[area.x, area.y, area.width, area.height, window.width, window.height],
+                            blender=bpy.app.version_string, observed=time.time())
+                atomic_json(state_path, data)
+            return .15
+        except Exception as exc:
+            atomic_json(state_path, dict(probe_error=type(exc).__name__ + ": " + str(exc)))
+            return None
+
+    bpy.app.timers.register(observe, first_interval=.5, persistent=True)
+
+
 if __name__ == "__main__":
     if "--" not in sys.argv:
         raise ValueError("Expected -- <trusted-modular_nudge-preview.zip>")
     args = sys.argv[sys.argv.index("--") + 1:]
-    if len(args) != 1:
+    if len(args) == 4 and args[0] == "--gui-observer":
+        gui_observe(*(Path(x).resolve() for x in args[1:]))
+        # Leave the event loop running; the external driver owns cleanup.
+        args = []
+    elif len(args) != 1:
         raise ValueError("Expected exactly one ZIP")
-    run(Path(args[0]).resolve())
-    run_grouped_specialist()
+    if args:
+        run(Path(args[0]).resolve())
+        run_grouped_specialist()
