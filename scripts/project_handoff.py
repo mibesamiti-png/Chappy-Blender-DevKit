@@ -16,6 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = Path("docs/project/STATE.json")
+# Resource guard for a growing trusted project ledger, not a history quota.
+STATE_MAX_BYTES = 1024 * 1024
 HANDOFF = Path("docs/PROJECT_HANDOFF.md")
 BT = chr(96)
 STATES = {"implemented": "実装済", "partial": "一部実装",
@@ -71,8 +73,10 @@ def validate_state(root=ROOT):
     root = root.resolve()
     # STATE is a growing, bounded milestone ledger. Git on Windows may
     # checkout CRLF, which adds bytes without changing JSON semantics.
-    # Keep the 100 KB limit for small catalog inputs; bound STATE separately.
-    state = _read_json(root / STATE, max_bytes=128 * 1024)
+    # Keep the 100 KB limit for small catalog inputs. Allow normal ledger
+    # growth with a separate 1 MiB guard; archive history if it becomes useful,
+    # not merely to satisfy an arbitrary small file limit.
+    state = _read_json(root / STATE, max_bytes=STATE_MAX_BYTES)
     if state.get("schema_version") != 1 or state.get("repository") != "mibesamiti-png/Chappy-Blender-DevKit":
         raise ValueError("Unsupported project state schema or repository")
     release = state.get("release")
