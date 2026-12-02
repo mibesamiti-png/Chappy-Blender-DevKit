@@ -1,0 +1,54 @@
+name: Geometry Lab offline cache and session isolation
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths:
+      - '.github/workflows/geometry-lab-runtime-offline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: geometry-lab-runtime-offline
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: ${{ runner.temp }}/geometry-lab-runtime/archives/blender-4.4.3-linux-x64.tar.xz
+          key: gl-dedicated-blender-linux-x64-v1-4.4.3-8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946
+          fail-on-cache-miss: true
+      - name: Offline bootstrap and two distinct native sessions
+        env:
+          GL_RUNTIME_OFFLINE: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          CACHE_HIT: ${{ steps.cache.outputs.cache-hit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$CACHE_HIT" = true
+          export GL_RUNTIME_ROOT="$RUNNER_TEMP/geometry-lab-runtime"
+          # Trap any accidental curl use, not just the expected offline branch.
+          mkdir -p "$RUNNER_TEMP/no-download"
+          printf '#!/bin/sh\necho "Download forbidden" >&2\nexit 99\n' > "$RUNNER_TEMP/no-download/curl"
+          chmod +x "$RUNNER_TEMP/no-download/curl"
+          export PATH="$RUNNER_TEMP/no-download:$PATH"
+          entry=research/geometry_lab_runtime/bootstrap.sh
+          env1="$(env -u GITHUB_ENV bash "$entry")"
+          source "$env1"
+          first="$GL_RUNTIME_SESSION"
+          printf 'session one' > "$BLENDER_USER_CONFIG/isolated-marker"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python-expr "import bpy; assert bpy.app.version == (4,4,3); print('GL_NATIVE_FIRST', bpy.app.version_string)"
+          env2="$(env -u GITHUB_ENV bash "$entry")"
+          source "$env2"
+          test "$first" != "$GL_RUNTIME_SESSION"
+          test ! -e "$BLENDER_USER_CONFIG/isolated-marker"
+          "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python-expr "import bpy; assert bpy.app.version == (4,4,3); print('GL_NATIVE_SECOND', bpy.app.version_string)"
+          test -f "$first/user/config/isolated-marker"
+          echo 'GL_OFFLINE_RESULT cache_hit=true pinned_archive_verified=true download_disabled=true native_sessions=2 isolated_user_config=true'
