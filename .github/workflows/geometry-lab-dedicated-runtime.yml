@@ -4,7 +4,7 @@ on:
   push:
     branches: [research/organic-r47p-native-acceptance]
     paths:
-      - 'research/geometry_lab_runtime/**'
+      - 'research/geometry_lab_runtime/bootstrap.sh'
       - '.github/workflows/geometry-lab-dedicated-runtime.yml'
 permissions:
   contents: read
