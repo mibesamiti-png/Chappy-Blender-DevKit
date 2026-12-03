@@ -16,3 +16,6 @@ Phase 3a [bounded real DIL task](REAL_TASK_PILOT.md): actual missing replay entr
 Phase 3b [operational exception audit](OPERATIONAL_AUDIT.md): two healthy snapshots, one actual historical same-head retry; direct attempt/job evidence and targeted HTTP403 log confirm recovered dependency failure. Normal anomaly screen required no extra job/log requests. Previous exact-head CI 3/3. No change to other teams.
 
 Initial investigation closed as provisional advisory candidate. Actual paired model behavior, total costs and safe session exchange remain unmeasured. Resume only on genuinely comparable independent task/context or new observed operational evidence; no more scripted accuracy expansion. Reuse DIL-09/10 and GL-owned inventory references; no mandatory A work or deployment. Refresh live PR/HEAD/CI on resumption; final commit CI status must be checked separately.
+
+## Deferred concrete incident (2026-12-03)
+[Green job / failed required test follow-up](GREEN_CI_FOLLOWUP.md), user relayed Dot report. QUEUED after DIL-14; initial research stays closed. No CBDK defect presumed, audit/injection not started. Reuse existing evidence scoping and CI resources; no full matrix rerun or shared CI change.
