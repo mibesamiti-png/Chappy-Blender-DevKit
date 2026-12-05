@@ -195,6 +195,28 @@ class UndoProbeReportTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_gui_multi_nudge_round_trip(*bad)
 
+    def test_windows_mesh_pilot_requires_explicit_hosted_runner(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "windows_gui_probe", ROOT / "scripts/blender_joint_gui_probe.py")
+        probe = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(probe)
+        env = {"GITHUB_ACTIONS": "true", "RUNNER_OS": "Windows",
+               "CBDK_WINDOWS_GUI_PILOT": "1"}
+        self.assertTrue(probe.windows_pilot_allowed(env, "win32"))
+        self.assertFalse(probe.windows_pilot_allowed(env, "linux"))
+        for field in env:
+            bad = dict(env)
+            bad.pop(field)
+            self.assertFalse(probe.windows_pilot_allowed(bad, "win32"))
+            self.assertFalse(probe.windows_pilot_allowed(dict(env, **{field: "0"}), "win32"))
+        workflow = (ROOT / ".github/workflows/blender-smoke.yml").read_text("utf-8")
+        step = workflow.split("      - name: Explicit Windows fixed mesh desktop pilot", 1)[1].split("      - name:", 1)[0]
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.team_a_mesh_gui_pilot", step)
+        self.assertIn("CBDK_WINDOWS_GUI_PILOT: '1'", step)
+        self.assertIn("--nudge-zip", step)
+        self.assertIn("if ($LASTEXITCODE -ne 0)", step)
+
     def test_ci_uses_real_blender_script_and_strict_parser(self):
         workflow = (ROOT / ".github/workflows/blender-smoke.yml").read_text("utf-8")
         script = (ROOT / "scripts/blender_undo_redo_smoke.py").read_text("utf-8")

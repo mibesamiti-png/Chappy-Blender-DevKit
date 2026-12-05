@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import sys
 import time
 
@@ -93,12 +94,25 @@ def gui_probe(args):
     bpy.app.timers.register(observe, first_interval=.5, persistent=True)
 
 
+def windows_pilot_allowed(environ, platform):
+    """Do not send desktop input to a user's ordinary Windows session."""
+    return (platform == "win32" and environ.get("GITHUB_ACTIONS") == "true"
+            and environ.get("RUNNER_OS") == "Windows"
+            and environ.get("CBDK_WINDOWS_GUI_PILOT") == "1")
+
+
 def driver(args):
+    if args.nudge_zip is not None and not windows_pilot_allowed(os.environ, sys.platform):
+        raise RuntimeError("explicit hosted Windows GUI pilot required")
     import ctypes as C
     from ctypes import wintypes as W
     u = C.WinDLL("user32", use_last_error=True)
     u.SetProcessDPIAware()
     u.GetForegroundWindow.restype = W.HWND
+    u.OpenInputDesktop.argtypes = [W.DWORD, W.BOOL, W.DWORD]
+    u.OpenInputDesktop.restype = W.HANDLE
+    u.CloseDesktop.argtypes = [W.HANDLE]
+    u.CloseDesktop.restype = W.BOOL
     u.GetWindowThreadProcessId.argtypes = [W.HWND, C.POINTER(W.DWORD)]
     u.GetClientRect.argtypes = [W.HWND, C.POINTER(W.RECT)]
     u.ClientToScreen.argtypes = [W.HWND, C.POINTER(W.POINT)]
@@ -111,12 +125,17 @@ def driver(args):
     rows = []
     report = dict(scope="Windows OS input, test-only shortcuts, fixed rotary fixture",
                   production_sidebar_click=False, explicit_undo_push=False, rows=rows)
+    nudge = args.nudge_zip is not None
+    if nudge:
+        report.update(scope="Windows hosted runner OS input, test-only shortcuts, fixed multi vertex nudge",
+                      approved=False, user_project_tested=False, windows_gui_verified=False,
+                      nudge_case="multi", result="not_passed")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.state = args.output.with_name("gui-live-state.json")
-    if args.state.exists() or args.output.exists():
-        raise ValueError("fresh evidence paths required")
     log = args.output.with_name("gui-blender.log")
-    proc = None
+    if any(p.exists() for p in (args.state, args.output, log)):
+        raise ValueError("fresh evidence paths required")
+    proc = workspace = None
     stage = "startup"
 
     def pid_of(hwnd):
@@ -168,12 +187,14 @@ def driver(args):
         u.ShowWindow(hwnd, 9)
         u.SetForegroundWindow(hwnd)
         time.sleep(.25)
-        if pid_of(u.GetForegroundWindow()) != proc.pid:
+        if u.GetForegroundWindow() != hwnd or pid_of(hwnd) != proc.pid:
             raise RuntimeError("interactive foreground desktop unavailable")
         rect = W.RECT()
         if not u.GetClientRect(hwnd, C.byref(rect)):
             raise RuntimeError("client rectangle unavailable")
         x,y,w,h,ww,wh = observation["viewport"]
+        if not ww or not wh:
+            raise RuntimeError("invalid observed viewport")
         point = W.POINT(int(rect.right*(x+w*.45)/ww),
                         int(rect.bottom*(1-(y+h*.55)/wh)))
         if not u.ClientToScreen(hwnd, C.byref(point)) or not u.SetCursorPos(point.x, point.y):
@@ -203,61 +224,128 @@ def driver(args):
                            ("status", "diameter", "geometry", "selected", "active", "mode")}))
         print("CBDK_A_GUI_CASE", name, flush=True)
 
+    def mesh_sequence(hwnd, initial):
+        nonlocal stage
+        sys.path.insert(0, str(ROOT))
+        from cbdk.undo_probe_report import validate_gui_multi_nudge_round_trip
+
+        def capture(name, v):
+            row = {k: v[k] for k in ("mode", "active", "scene", "mesh")}
+            rows.append(dict(case=name, observation=row))
+            return row
+
+        stage = "enter_edit_mode"
+        input_event(hwnd, initial, 0x09)
+        previous = wait(lambda v: v["mode"] == "EDIT_MESH", 15)
+        baseline = capture("baseline", previous)
+        sequence = (
+            ("nudge_one", 0x75, (0x11, 0x12, 0x10)),
+            ("nudge_two", 0x76, (0x11, 0x12, 0x10)),
+            ("undo_one", 0x5A, (0x11,)),
+            ("undo_two", 0x5A, (0x11,)),
+            ("redo_one", 0x5A, (0x11, 0x10)),
+            ("redo_two", 0x5A, (0x11, 0x10)),
+        )
+        snapshots = []
+        for name, key, mods in sequence:
+            stage = name
+            before = {k: previous[k] for k in ("mode", "active", "scene", "mesh")}
+            input_event(hwnd, previous, key, mods)
+            previous = wait(lambda v: {k: v[k] for k in before} != before, 15)
+            snapshots.append(capture(name, previous))
+        stage = "validate"
+        validate_gui_multi_nudge_round_trip(baseline, *snapshots)
+        if hashlib.sha256(args.nudge_zip.read_bytes()).hexdigest() != report["artifact_sha256"]:
+            raise RuntimeError("source archive changed")
+        report["windows_gui_verified"] = True
+        report["result"] = "passed"
+        print("CBDK_NUDGE_MULTI_WINDOWS_GUI_PASS", report["blender"], flush=True)
+
     with log.open("wb") as stream:
         try:
-            proc = subprocess.Popen([str(args.blender), "--factory-startup", "--disable-autoexec",
-                "--python-exit-code", "7", "--python", str(Path(__file__).resolve()),
-                "--", "--gui-probe", "--zip", str(args.zip), "--gl", str(args.gl),
-                "--state", str(args.state)], stdout=stream, stderr=subprocess.STDOUT)
-            baseline = wait(lambda v: v["status"] == "IDLE" and v["diameter"] == 5, 90)
-            hwnd = window_handle()
-            focus(hwnd, baseline)
-            record("visible_foreground_window", baseline)
-            report["blender"] = baseline["blender"]
-            # Real OS keyboard dismisses any startup splash; no operator invocation.
-            input_event(hwnd, baseline, 0x1B)
-            time.sleep(.5)
-            stage = "mouse_start_cancel"
-            mods = (0x11, 0x12, 0x10)
-            input_event(hwnd, baseline, mods=mods, mouse=True)
-            running = wait(lambda v: v["status"] == "RUNNING", 20)
-            input_event(hwnd, running, 0x1B)
-            cancelled = wait(lambda v: v["status"] in ("CANCELLED", "READY", "FAILED", "BLOCKED"))
-            assert cancelled["status"] == "CANCELLED" and same_source(cancelled, baseline), cancelled
-            record(stage, cancelled)
+            if nudge:
+                stage = "interactive_desktop"
+                desktop = u.OpenInputDesktop(0, False, 0x0001)
+                if not desktop:
+                    raise RuntimeError("interactive input desktop unavailable")
+                if not u.CloseDesktop(desktop):
+                    raise RuntimeError("desktop handle cleanup failed")
+                stage = "startup"
+                workspace = tempfile.TemporaryDirectory(prefix="cbdk-windows-nudge-gui-")
+                root = Path(workspace.name)
+                env = dict(os.environ)
+                for name in ("RESOURCES", "CONFIG", "SCRIPTS", "EXTENSIONS", "DATAFILES"):
+                    directory = root / name.lower()
+                    directory.mkdir()
+                    env["BLENDER_USER_" + name] = str(directory)
+                report["artifact_sha256"] = hashlib.sha256(args.nudge_zip.read_bytes()).hexdigest()
+                observer = Path(__file__).with_name("blender_undo_redo_smoke.py").resolve()
+                proc = subprocess.Popen([str(args.blender.resolve()), "--factory-startup",
+                    "--disable-autoexec", "--offline-mode", "--python-exit-code", "7",
+                    "--python", str(observer), "--", "--gui-observer",
+                    str(args.nudge_zip.resolve()), str(args.state.resolve()), str(root), "multi"],
+                    stdout=stream, stderr=subprocess.STDOUT, env=env)
+                baseline = wait(lambda v: v["mode"] == "OBJECT" and v["active"] == "CBDK_Native_Undo_Probe")
+                stage = "focus"
+                hwnd = window_handle()
+                report["blender"] = baseline["blender"]
+                input_event(hwnd, baseline, 0x1B)
+                time.sleep(.5)
+                mesh_sequence(hwnd, baseline)
+            else:
+                proc = subprocess.Popen([str(args.blender), "--factory-startup", "--disable-autoexec",
+                    "--python-exit-code", "7", "--python", str(Path(__file__).resolve()),
+                    "--", "--gui-probe", "--zip", str(args.zip), "--gl", str(args.gl),
+                    "--state", str(args.state)], stdout=stream, stderr=subprocess.STDOUT)
+                baseline = wait(lambda v: v["status"] == "IDLE" and v["diameter"] == 5, 90)
+                hwnd = window_handle()
+                focus(hwnd, baseline)
+                record("visible_foreground_window", baseline)
+                report["blender"] = baseline["blender"]
+                # Real OS keyboard dismisses any startup splash; no operator invocation.
+                input_event(hwnd, baseline, 0x1B)
+                time.sleep(.5)
+                stage = "mouse_start_cancel"
+                mods = (0x11, 0x12, 0x10)
+                input_event(hwnd, baseline, mods=mods, mouse=True)
+                running = wait(lambda v: v["status"] == "RUNNING", 20)
+                input_event(hwnd, running, 0x1B)
+                cancelled = wait(lambda v: v["status"] in ("CANCELLED", "READY", "FAILED", "BLOCKED"))
+                assert cancelled["status"] == "CANCELLED" and same_source(cancelled, baseline), cancelled
+                record(stage, cancelled)
 
-            def generate(from_state):
-                input_event(hwnd, from_state, 0x75, mods)
-                v = wait(lambda v: v["status"] in ("READY", "FAILED", "BLOCKED"))
-                assert v["status"] == "READY" and same_source(v, baseline), v
-                return v
+                def generate(from_state):
+                    input_event(hwnd, from_state, 0x75, mods)
+                    v = wait(lambda v: v["status"] in ("READY", "FAILED", "BLOCKED"))
+                    assert v["status"] == "READY" and same_source(v, baseline), v
+                    return v
 
-            def adopt(v):
-                input_event(hwnd, v, 0x76, mods)
-                a = wait(lambda v: v["status"] in ("ADOPTED_DIMENSION_ONLY", "FAILED", "BLOCKED"))
-                assert a["status"] == "ADOPTED_DIMENSION_ONLY" and a["diameter"] == 4 and same_source(a, baseline), a
-                return a
+                def adopt(v):
+                    input_event(hwnd, v, 0x76, mods)
+                    a = wait(lambda v: v["status"] in ("ADOPTED_DIMENSION_ONLY", "FAILED", "BLOCKED"))
+                    assert a["status"] == "ADOPTED_DIMENSION_ONLY" and a["diameter"] == 4 and same_source(a, baseline), a
+                    return a
 
-            stage = "retry_adopt"
-            adopted = adopt(generate(cancelled))
-            record(stage, adopted)
-            stage = "explicit_restore"
-            input_event(hwnd, adopted, 0x77, mods)
-            restored = wait(lambda v: v["status"] in ("RESTORED", "FAILED", "BLOCKED"))
-            assert restored["status"] == "RESTORED" and restored["diameter"] == 5 and same_source(restored, baseline), restored
-            record(stage, restored)
-            stage = "ordinary_undo"
-            adopted = adopt(generate(restored))
-            input_event(hwnd, adopted, 0x5A, (0x11,))
-            undone = wait(lambda v: v["diameter"] != 4 or not same_source(v, baseline), 12)
-            assert undone["diameter"] == 5 and same_source(undone, baseline), undone
-            record(stage, undone)
-            stage = "ordinary_redo"
-            input_event(hwnd, undone, 0x5A, (0x11, 0x10))
-            redone = wait(lambda v: v["diameter"] != 5 or not same_source(v, baseline), 12)
-            assert redone["diameter"] == 4 and same_source(redone, baseline), redone
-            record(stage, redone)
-            report["result"] = "passed"
+                stage = "retry_adopt"
+                adopted = adopt(generate(cancelled))
+                record(stage, adopted)
+                stage = "explicit_restore"
+                input_event(hwnd, adopted, 0x77, mods)
+                restored = wait(lambda v: v["status"] in ("RESTORED", "FAILED", "BLOCKED"))
+                assert restored["status"] == "RESTORED" and restored["diameter"] == 5 and same_source(restored, baseline), restored
+                record(stage, restored)
+                stage = "ordinary_undo"
+                adopted = adopt(generate(restored))
+                input_event(hwnd, adopted, 0x5A, (0x11,))
+                undone = wait(lambda v: v["diameter"] != 4 or not same_source(v, baseline), 12)
+                assert undone["diameter"] == 5 and same_source(undone, baseline), undone
+                record(stage, undone)
+                stage = "ordinary_redo"
+                input_event(hwnd, undone, 0x5A, (0x11, 0x10))
+                redone = wait(lambda v: v["diameter"] != 5 or not same_source(v, baseline), 12)
+                assert redone["diameter"] == 4 and same_source(redone, baseline), redone
+                record(stage, redone)
+                report["result"] = "passed"
         except Exception as exc:
             report["result"] = "not_passed"
             report["stop_stage"] = stage
@@ -270,7 +358,9 @@ def driver(args):
                     proc.wait(timeout=10)
                 except subprocess.TimeoutExpired:
                     proc.kill()
-                    proc.wait()
+                    proc.wait(timeout=10)
+            if workspace is not None:
+                workspace.cleanup()
             args.output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print("CBDK_A_GUI_REPORT", json.dumps(report), flush=True)
     if report["result"] != "passed":
@@ -280,13 +370,19 @@ def driver(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--gui-probe", action="store_true")
-    p.add_argument("--zip", type=Path, required=True)
-    p.add_argument("--gl", type=Path, required=True)
+    p.add_argument("--zip", type=Path)
+    p.add_argument("--gl", type=Path)
+    p.add_argument("--nudge-zip", type=Path)
     p.add_argument("--state", type=Path)
     p.add_argument("--blender", type=Path)
     p.add_argument("--output", type=Path)
     argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else sys.argv[1:]
     args = p.parse_args(argv)
+    if args.nudge_zip is not None:
+        if args.gui_probe or args.zip is not None or args.gl is not None or args.blender is None or args.output is None:
+            p.error("mesh pilot requires --nudge-zip, --blender and --output only")
+    elif args.zip is None or args.gl is None:
+        p.error("joint pilot requires --zip and --gl")
     if args.gui_probe:
         gui_probe(args)
     else:

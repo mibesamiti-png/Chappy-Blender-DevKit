@@ -7,6 +7,10 @@ on:
         description: 'Explicitly attempt Windows desktop input after native smoke (experimental)'
         type: boolean
         default: false
+      team_a_mesh_gui_pilot:
+        description: 'Explicitly attempt fixed multi-vertex Windows desktop Undo/Redo (experimental)'
+        type: boolean
+        default: false
   # Trusted dev cache priming is a separate cache-only workflow.
   pull_request:
     paths:
@@ -1436,7 +1440,7 @@ jobs:
   # Windows native provider check is separate from the Linux matrix.
   # The experimental desktop test requires an explicit manual request.
   team-a-windows-provider-native:
-    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.team_a_gui_pilot)
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && (inputs.team_a_gui_pilot || inputs.team_a_mesh_gui_pilot))
     runs-on: windows-2022
     timeout-minutes: 18
     steps:
@@ -1447,7 +1451,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Check pinned GUI probe syntax
-        run: python -m py_compile scripts/blender_joint_gui_probe.py
+        run: python -m py_compile scripts/blender_joint_gui_probe.py scripts/blender_undo_redo_smoke.py
       - name: Prepare exact Windows Blender and pinned provider snapshot
         if: hashFiles('experiments/team_a_staged/providers/chappy_joint_maker_v042_debug_fix.zip') != ''
         shell: pwsh
@@ -1515,6 +1519,18 @@ jobs:
         shell: pwsh
         run: |
           python scripts/blender_joint_gui_probe.py --blender "$env:A_BLENDER" --gl "$env:A_GL_ROOT" --zip "experiments/team_a_staged/providers/chappy_joint_maker_v042_debug_fix.zip" --output "reports/ci/team-a-windows-gui.json"
+      - name: Explicit Windows fixed mesh desktop pilot
+        if: github.event_name == 'workflow_dispatch' && inputs.team_a_mesh_gui_pilot && hashFiles('experiments/team_a_staged/providers/chappy_joint_maker_v042_debug_fix.zip') != ''
+        shell: pwsh
+        env:
+          CBDK_WINDOWS_GUI_PILOT: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $PWD 'reports/ci/CBDK_modular_nudge_Preview.zip'
+          python -m cbdk build-addon --recipe recipes/modular_nudge.json --target-blender 4.5.15 --preview-unapproved --output "$zip"
+          if ($LASTEXITCODE -ne 0) { throw 'Fixed mesh preview build failed' }
+          python scripts/blender_joint_gui_probe.py --blender "$env:A_BLENDER" --nudge-zip "$zip" --output "reports/ci/windows-nudge-gui/report.json"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows mesh GUI pilot did not pass' }
       - name: Retain pilot evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
