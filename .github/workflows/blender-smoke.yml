@@ -1415,6 +1415,12 @@ jobs:
               python scripts/blender_joint_linux_gui_probe.py --blender "$BLENDER_PATH" \
               --nudge-zip reports/ci/CBDK_modular_nudge_Preview.zip \
               --output reports/ci/nudge-gui/report.json
+            # Same generated ZIP and runner; separate fresh Blender process and evidence.
+            CBDK_PRIVATE_XVFB=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11 \
+              timeout 210 xvfb-run -a -s '-screen 0 1280x900x24 +extension GLX' \
+              python scripts/blender_joint_linux_gui_probe.py --blender "$BLENDER_PATH" \
+              --nudge-zip reports/ci/CBDK_modular_nudge_Preview.zip --nudge-case multi \
+              --output reports/ci/nudge-gui-multi/report.json
           fi
 
       - name: Upload evidence and log even when Blender fails

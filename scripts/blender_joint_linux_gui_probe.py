@@ -18,6 +18,7 @@ for name in ('blender', 'output'):
     p.add_argument('--' + name, type=Path, required=True)
 for name in ('zip', 'gl', 'nudge-zip'):
     p.add_argument('--' + name, type=Path)
+p.add_argument('--nudge-case', choices=('single', 'multi'), default='single')
 args = p.parse_args()
 if args.nudge_zip is not None:
     if args.zip is not None or args.gl is not None:
@@ -25,8 +26,11 @@ if args.nudge_zip is not None:
 elif args.zip is None or args.gl is None:
     p.error('joint pilot requires --zip and --gl')
 nudge = args.nudge_zip is not None
+if not nudge and args.nudge_case != 'single':
+    p.error('multi case requires --nudge-zip')
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from cbdk.undo_probe_report import validate_gui_nudge_round_trip
+from cbdk.undo_probe_report import (validate_gui_nudge_round_trip,
+                                     validate_gui_multi_nudge_round_trip)
 out = args.output.resolve()
 out.parent.mkdir(parents=True, exist_ok=True)
 state = out.with_name('linux-gui-live-state.json')
@@ -39,7 +43,8 @@ report = dict(scope='Linux isolated Xvfb X11 real-window input, fixed rotary fix
               approved=False, result='not_passed', rows=[])
 if nudge:
     report.update(scope='Linux isolated Xvfb X11 real-window input, fixed vertex nudge',
-                  user_project_tested=False, windows_gui_verified=False)
+                  user_project_tested=False, windows_gui_verified=False,
+                  nudge_case=args.nudge_case)
 stage = 'display'
 proc = wm = workspace = None
 
@@ -96,24 +101,45 @@ def nudge_case(window, initial):
         report['rows'].append(dict(case=name, observation=row))
         return row
     baseline = capture('baseline', base)
-    stage = 'nudge'
-    key(window, base, 'ctrl+alt+shift+F6')
-    edited = wait(lambda v: nudge_observation(v) != baseline, 15)
-    edit_state = capture('nudge', edited)
-    stage = 'ordinary_undo'
-    key(window, edited, 'ctrl+z')
-    undone = wait(lambda v: nudge_observation(v) != edit_state, 15)
-    undo_state = capture('ordinary_undo', undone)
-    stage = 'ordinary_redo'
-    key(window, undone, 'ctrl+shift+z')
-    redone = wait(lambda v: nudge_observation(v) != undo_state, 15)
-    redo_state = capture('ordinary_redo', redone)
-    stage = 'validate'
-    validate_gui_nudge_round_trip(baseline, edit_state, undo_state, redo_state)
+    if args.nudge_case == 'multi':
+        sequence = (
+            ('nudge_one', 'ctrl+alt+shift+F6'),
+            ('nudge_two', 'ctrl+alt+shift+F7'),
+            ('undo_one', 'ctrl+z'),
+            ('undo_two', 'ctrl+z'),
+            ('redo_one', 'ctrl+shift+z'),
+            ('redo_two', 'ctrl+shift+z'),
+        )
+        previous = base
+        snapshots = []
+        for name, chord in sequence:
+            stage = name
+            before = nudge_observation(previous)
+            key(window, previous, chord)
+            previous = wait(lambda v: nudge_observation(v) != before, 15)
+            snapshots.append(capture(name, previous))
+        stage = 'validate'
+        validate_gui_multi_nudge_round_trip(baseline, *snapshots)
+    else:
+        stage = 'nudge'
+        key(window, base, 'ctrl+alt+shift+F6')
+        edited = wait(lambda v: nudge_observation(v) != baseline, 15)
+        edit_state = capture('nudge', edited)
+        stage = 'ordinary_undo'
+        key(window, edited, 'ctrl+z')
+        undone = wait(lambda v: nudge_observation(v) != edit_state, 15)
+        undo_state = capture('ordinary_undo', undone)
+        stage = 'ordinary_redo'
+        key(window, undone, 'ctrl+shift+z')
+        redone = wait(lambda v: nudge_observation(v) != undo_state, 15)
+        redo_state = capture('ordinary_redo', redone)
+        stage = 'validate'
+        validate_gui_nudge_round_trip(baseline, edit_state, undo_state, redo_state)
     if hashlib.sha256(args.nudge_zip.read_bytes()).hexdigest() != report['artifact_sha256']:
         raise RuntimeError('source archive changed')
     report['result'] = 'passed'
-    print('CBDK_NUDGE_LINUX_GUI_PASS', report['blender'], flush=True)
+    marker = 'CBDK_NUDGE_MULTI_LINUX_GUI_PASS' if args.nudge_case == 'multi' else 'CBDK_NUDGE_LINUX_GUI_PASS'
+    print(marker, report['blender'], flush=True)
 
 
 def focus(window, v):
@@ -172,7 +198,7 @@ with log.open('wb') as stream, wm_log.open('wb') as window_log:
             proc = subprocess.Popen([str(args.blender.resolve()), '--factory-startup',
                 '--disable-autoexec', '--offline-mode', '--python-exit-code', '7',
                 '--python', str(observer), '--', '--gui-observer',
-                str(args.nudge_zip.resolve()), str(state), str(root)],
+                str(args.nudge_zip.resolve()), str(state), str(root), args.nudge_case],
                 stdout=stream, stderr=subprocess.STDOUT, env=env)
             baseline = wait(lambda v: v['mode'] == 'OBJECT' and v['active'] == 'CBDK_Native_Undo_Probe')
         else:

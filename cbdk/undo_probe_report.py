@@ -17,31 +17,54 @@ _REDO = {"passed", "unavailable", "not_attempted"}
 PREPARED_CASES = {"single_vertex": 1, "multi_vertex_repeated": 2}
 
 
-def validate_gui_nudge_round_trip(baseline, edited, undone, redone):
+def _validate_gui_nudge_sequence(baseline, observations, *, multi):
     """Validate fixed GUI observation content, not its provenance or OS input."""
     from copy import deepcopy
 
     keys = {"mode", "active", "scene", "mesh"}
-    for row in (baseline, edited, undone, redone):
+    for row in (baseline, *observations):
         if not isinstance(row, dict) or set(row) != keys or row["mode"] != "EDIT_MESH" or row["active"] != "CBDK_Native_Undo_Probe" or not isinstance(row["scene"], str) or not row["scene"]:
             raise ValueError("fixed GUI edit context missing")
     mesh = baseline["mesh"]
     fields = {"positions", "selected", "topology_counts", "edges", "faces", "edge_selection", "face_selection"}
     if not isinstance(mesh, dict) or set(mesh) != fields:
         raise ValueError("fixed GUI mesh observation missing")
+    selected = [True, False, multi]
     if (mesh["positions"] != [[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]]
-            or mesh["selected"] != [True, False, False]
+            or mesh["selected"] != selected
             or mesh["topology_counts"] != [3, 3, 1]
             or sorted(sorted(e) for e in mesh["edges"]) != [[0, 1], [0, 2], [1, 2]]
             or len(mesh["faces"]) != 1 or sorted(mesh["faces"][0]) != [0, 1, 2]
-            or mesh["edge_selection"] != [False, False, False]
+            or mesh["edge_selection"] not in ([False, False, False],
+                [multi and set(e) == {0, 2} for e in mesh["edges"]])
             or mesh["face_selection"] != [False]):
         raise ValueError("unexpected fixed GUI baseline")
     expected = deepcopy(baseline)
-    expected["mesh"]["positions"][0][2] = .125
-    if edited != expected or undone != baseline or redone != expected:
+    for i, chosen in enumerate(selected):
+        if chosen:
+            expected["mesh"]["positions"][i][2] += .125
+    if multi:
+        final = deepcopy(expected)
+        for i, chosen in enumerate(selected):
+            if chosen:
+                final["mesh"]["positions"][i][0] += .25
+                final["mesh"]["positions"][i][1] -= .125
+        wanted = (expected, final, expected, baseline, expected, final)
+    else:
+        wanted = (expected, baseline, expected)
+    if tuple(observations) != wanted:
         raise ValueError("GUI nudge/Undo/Redo did not restore exact observed state")
     return True
+
+
+def validate_gui_nudge_round_trip(baseline, edited, undone, redone):
+    return _validate_gui_nudge_sequence(baseline, (edited, undone, redone), multi=False)
+
+
+def validate_gui_multi_nudge_round_trip(baseline, first, second, undo_one, undo_two, redo_one, redo_two):
+    """Two fixed edits, two selected vertices, every intermediate state."""
+    return _validate_gui_nudge_sequence(
+        baseline, (first, second, undo_one, undo_two, redo_one, redo_two), multi=True)
 
 
 def build_report(blender_version: str, undo: str, redo: str, *, prepared_cases=None) -> dict:

@@ -253,13 +253,15 @@ def run_grouped_specialist():
         print(R25_PREFIX + json.dumps(report, sort_keys=True), flush=True)
 
 
-def gui_observe(path, state_path, workspace):
+def gui_observe(path, state_path, workspace, case='single'):
     """Fixed authored nudge only; live read-only observations after setup."""
     import time
     from blender_joint_gui_probe import atomic_json
 
     if bpy.app.background or bpy.app.online_access or os.environ.get("CBDK_PRIVATE_XVFB") != "1":
         raise AssertionError("isolated offline GUI required")
+    if case not in ("single", "multi"):
+        raise ValueError("unknown fixed GUI case")
     if verify_zip(path) != {"vertex_nudge"}:
         raise ValueError("fixed nudge recipe required")
     folder = workspace / "addon"
@@ -300,8 +302,9 @@ def gui_observe(path, state_path, workspace):
                     window.view_layer.objects.active = obj
                     obj.select_set(True)
                     bpy.context.tool_settings.mesh_select_mode = (True, False, False)
+                    selected = (0,) if case == "single" else (0, 2)
                     for v in mesh.vertices:
-                        v.select = v.index == 0
+                        v.select = v.index in selected
                     for e in mesh.edges:
                         e.select = False
                     for f in mesh.polygons:
@@ -310,6 +313,10 @@ def gui_observe(path, state_path, workspace):
                     item = km.keymap_items.new("cbdk.modular_vertex_nudge", "F6", "PRESS",
                                                ctrl=True, alt=True, shift=True)
                     item.properties.offset = (0., 0., .125)
+                    if case == "multi":
+                        item = km.keymap_items.new("cbdk.modular_vertex_nudge", "F7", "PRESS",
+                                                   ctrl=True, alt=True, shift=True)
+                        item.properties.offset = (.25, -.125, 0.)
                     ready = True
                 active = window.view_layer.objects.active
                 mode = bpy.context.mode
@@ -331,8 +338,9 @@ if __name__ == "__main__":
     if "--" not in sys.argv:
         raise ValueError("Expected -- <trusted-modular_nudge-preview.zip>")
     args = sys.argv[sys.argv.index("--") + 1:]
-    if len(args) == 4 and args[0] == "--gui-observer":
-        gui_observe(*(Path(x).resolve() for x in args[1:]))
+    if len(args) in (4, 5) and args[0] == "--gui-observer":
+        gui_observe(*(Path(x).resolve() for x in args[1:4]),
+                    case=args[4] if len(args) == 5 else "single")
         # Leave the event loop running; the external driver owns cleanup.
         args = []
     elif len(args) != 1:

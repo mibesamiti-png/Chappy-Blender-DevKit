@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from cbdk.undo_probe_report import (PREFIX, PREPARED_CASES, build_report, parse_log,
-                                   validate_report, validate_grouped_observation, validate_gui_nudge_round_trip, main)
+                                   validate_report, validate_grouped_observation, validate_gui_nudge_round_trip, validate_gui_multi_nudge_round_trip, main)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -161,6 +161,39 @@ class UndoProbeReportTests(unittest.TestCase):
                 validate_gui_nudge_round_trip(baseline, edited, wrong, edited)
         with self.assertRaises(ValueError):
             validate_gui_nudge_round_trip(baseline, edited, baseline, baseline)
+
+    def test_fixed_gui_multi_nudge_requires_every_intermediate_state(self):
+        from copy import deepcopy
+        baseline = {"mode": "EDIT_MESH", "active": "CBDK_Native_Undo_Probe", "scene": "Scene",
+                    "mesh": {"positions": [[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
+                             "selected": [True, False, True], "topology_counts": [3, 3, 1],
+                             "edges": [[0, 1], [1, 2], [2, 0]], "faces": [[0, 1, 2]],
+                             "edge_selection": [False, False, True], "face_selection": [False]}}
+        first = deepcopy(baseline)
+        first["mesh"]["positions"] = [[0., 0., .125], [1., 0., 0.], [0., 1., .125]]
+        second = deepcopy(first)
+        second["mesh"]["positions"] = [[.25, -.125, .125], [1., 0., 0.], [.25, .875, .125]]
+        sequence = [baseline, first, second, first, baseline, first, second]
+        self.assertTrue(validate_gui_multi_nudge_round_trip(*sequence))
+        for index in range(1, 7):
+            bad = [deepcopy(row) for row in sequence]
+            bad[index]["mesh"]["positions"][1][0] = 2.
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                validate_gui_multi_nudge_round_trip(*bad)
+        for index, other in ((3, 0), (4, 1), (5, 2), (6, 1)):
+            bad = list(sequence)
+            bad[index] = sequence[other]
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                validate_gui_multi_nudge_round_trip(*bad)
+        for field, value in (("selected", [True, False, False]),
+                             ("edge_selection", [True, False, False]),
+                             ("faces", [[0, 2, 1]])):
+            bad = deepcopy(sequence)
+            # Replace only this observation, not the shared baseline reference.
+            bad[5] = deepcopy(bad[5])
+            bad[5]["mesh"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_gui_multi_nudge_round_trip(*bad)
 
     def test_ci_uses_real_blender_script_and_strict_parser(self):
         workflow = (ROOT / ".github/workflows/blender-smoke.yml").read_text("utf-8")
