@@ -1542,3 +1542,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-05 JST — NEXT-002 fixed multi-vertex sequential GUI candidate
 
 #231はdev 5c4ae719bab3da75ca3e10ff83382681ec5bd0b8で独立7/7＋cache prime成功、候補と統合後の実GUI 2/2、固定頂点0 Z 0→0.125→0→0.125、座標・選択・接続・context完全一致。実ログ47504760561/job145626421886。今回の追加候補は同一既存ZIP・同じ三角形の頂点0,2のみ、F6でZ+0.125、F7でX+0.25/Y−0.125、Undo2回/Redo2回の7状態を照合。初期の選択辺は選択頂点間のみ許容（Edit Mode選択flush差）、全操作で初期辺/面選択を厳密維持。単一ケース・旧関節・背景検証維持。既存4.5.15 runner、別隔離プロセス、追加aptなし。候補未実測。Windows実GUI・sidebarクリック・任意モデル未確認、NEXT-002進行中。R32/main/正式版変更なし。
+
+## 2026-12-05 JST — #232限定受入・引き継ぎ同期候補
+
+#232 dev f127c057c4107b839afaf9edf904bf071d911e1d 独立7/7（Python47508726427 Windows47508726418 Chromium47508726412 Handoff47508726493 Kit47508726409 Skill47508726453 Blender47508726513）＋prime47508726436成功。4.5.15 job145638855671実ログの複数7状態を独立照合、候補と統合後14/14、単一・関節GUI回帰成功、Python1438件×3（8 skip）、kit520/520 HEAD一致。Notion同期・読み戻し成功。#231/#232の固定Linux実OSキー検証によりGUI-001をpartial/blender_ciへ更新する候補。UNDO-001の背景検証結果は変更しない。NEXT-002はWindows GUI/実ユーザー/製品sidebar clickが未確認のため継続。同種の固定ケース拡張は具体的不足時のみ。44要件/24 NEXT/正式v0.17.0/main/last_verified維持、R32なし。台帳同期候補のCIは未実施。

@@ -14,7 +14,7 @@
 
 - 現在のバージョン: `0.17.0`
 - 開発段階: public_repository_v0.18_development
-- 最新の節目: R31 #222限定12/12受入・#125 rev35 paused。以後A単独 #224 CI cache-only採用、#225–226 dashboard、#227–229 GLB-010構文追跡を限定受入。最新検証dev 5e147aa4aa9f、独立7CI成功、Python1435件×3版（8 skip）。R32未割当、正式v0.17.0/main/last_verified/44要件/24 NEXT維持。実GUI・実データ・権利・配布未完。
+- 最新の節目: R31 #222限定12/12・#125 rev35 paused。A #224 cache-only、#225–226 dashboard、#227–229 GLB-010、#230 STATE上限1MiB/同期、#231–232 Linux固定メッシュ実GUI Undo/Redo限定受入。最新dev f127c057c410、独立7CI、Python1438件×3（8 skip）。GUI-001 partial、NEXT-002継続、Windows GUI/実データ/権利/配布未完。正式v0.17.0/main/last_verified/44要件/24 NEXT維持、R32なし。
 - 次の予定リリース: `0.18.0`
 - 自作部品: 7件 (BLCTX-001, BLCTX-002, BLGEO-001, BLMOD-001, BME-001, BME-002, BME-003)
 - 組み込み機能: 6件 (edit_selection, mesh_bounds, mesh_center, modifier_summary, object_selection, vertex_nudge)
@@ -39,8 +39,8 @@
 | `EXT-001` | 正式Blender Extensions形式と公開パッケージ | 一部実装 | Blender CI | manifest/依存閉包/SPDX構文と権利分離、R18/R19/R23公式validate・隔離bl_extの既存縦断維持。R24 #170/3e447d19: 狭い互換範囲を固定manifestが過大表示する合成不具合を生成前拒否。合成閉包4機能/5部品の同一ZIP公式validate・実登録/逆順解除/rollback・操作・SHA不変、3版成功。公式installer/実GUI/Undo/権利/配布未確認、partial。詳細PROGRESS。 |
 | `INST-001` | GitHubからBlenderへの直接インストール・更新 | 保留 | 未検証 | ユーザー希望で保留。UI確認段階まで実装しない |
 | `PERF-001` | 巨大メッシュ向け監査・効率化 | 一部実装 | Blender CI | 20万要素の事前サイズ検査、加工後の座標・選択を2回目の全コピーなしで比較。実機70×70グリッドの測定をCIで実施、上限超は変更前に拒否 |
-| `GUI-001` | 実際のGUI Undo・操作感の自動検証 | 未実装 | 未検証 | ヘッドレスではUndoフラグと編集結果まで確認 |
-| `UNDO-001` | 背景BlenderでのネイティブUndo/Redo検査 | 一部実装 | Blender CI | c80f2a0/Blender42368190461の3版で明示ed.undo_pushの単一/複数頂点2ケースNative Undo/Redo成功。正確な接続/選択・取消無変更を確認。通常背景Undo不可、GUI/実ユーザー未検証でpartialを維持。 |
+| `GUI-001` | 実際のGUI Undo・操作感の自動検証 | 一部実装 | Blender CI | Linux private Xvfb/4.5.15の実OSキーで固定関節・自作nudgeの単一頂点1編集/複数頂点2編集、通常Undo/Redoを実証。#231/#232 dev f127c057c410、独立7CI、複数7状態×2完全一致。テスト専用shortcutで実operatorを実行、明示undo_pushなし。Windows GUI・製品sidebar click・任意モデル・操作感は未検証、partial。 |
+| `UNDO-001` | 背景BlenderでのネイティブUndo/Redo検査 | 一部実装 | Blender CI | c80f2a0/Blender42368190461の3版で明示ed.undo_pushの単一/複数頂点2ケースNative Undo/Redo成功。正確な接続/選択・取消無変更を確認。通常背景Undo不可、GUI固定Linux条件はGUI-001で別途実証、背景結果と混同しない。実ユーザー未検証でpartialを維持。 |
 | `PLAN-002` | 全レシピと部品依存の一括静的監査 | 一部実装 | Pythonテスト | 6レシピ・5機能・7部品の依存/3版互換性に加え、生成前AST相対import/export・登録衝突・実機KNOWN/CI一覧を照合。NEXT-003の受け入れ完了。固定自作previewのみで一般の新規登録/承認は未対応、全体partialを維持。Python767件×3/Windows2/Blender3版確認。 R18: 旧6レシピ/5機能/7部品を凍結し第6機能の独立合成coverageと登録監査を追加。36d40904独立7CI成功。新規任意部品の自動承認なし。 |
 | `REG-001` | 自作部品・機能の登録計画自動生成 | 一部実装 | Pythonテスト | 未登録ID・依存・ソース衝突を検査して非実行のレビュー計画を生成。コード/台帳の自動追加・承認は行わない。PR #21のPython 3版CIで回帰テスト成功 |
 | `REG-002` | 登録計画から未完成テストのひな形を安全に生成 | 一部実装 | Pythonテスト | 現行カタログと登録計画の完全一致を確認し、TODO失敗テストをignored領域に新規生成。Windows短縮パス差も修正し、PR #21のPython/Windows CI成功 |
@@ -91,7 +91,7 @@
 ## 次にやること（優先順）
 
 1. `NEXT-006` **PR #18の公開リポジトリCI再検証とv0.16統合** (done)。完了条件: 公開化後にPython/Windows/Blender/パッケージ全CI成功を確認し、PR #18をmainへ統合済み
-2. `NEXT-002` **Blender Undo・Redoの実機検証を拡充** (in_progress)。完了条件: c80f2a0/Blender42368190461の対象3版で、明示ed.undo_pushによる単一頂点1操作/複数頂点2操作のNative Undo/Redo成功。座標・全接続・全選択と取消無変更を確認。通常背景Undoは3版ともunavailable/Redo未試行。Windows GUI Ctrl+Z/Ctrl+Shift+Z・実ユーザー操作は未検証のため継続。
+2. `NEXT-002` **Blender Undo・Redoの実機検証を拡充** (in_progress)。完了条件: c80f2a0/Blender42368190461の対象3版で、明示ed.undo_pushによる単一頂点1操作/複数頂点2操作のNative Undo/Redo成功。座標・全接続・全選択と取消無変更を確認。通常背景Undoは3版ともunavailable/Redo未試行。Windows GUI Ctrl+Z/Ctrl+Shift+Z・実ユーザー操作は未検証のため継続。 #231/#232で4.5.15 Linuxの実OSキーによる固定単一/複数頂点Undo/Redoを限定受入（dev f127c057c410、独立Blender47508726513、複数7状態×2一致）。Windows GUI・実ユーザー・sidebar clickは残る。同種固定試験の追加は具体的な不足時のみ。
 3. `NEXT-005` **v0.17：ベンチマーク実測を比較して監査の追加最適化・Undo/Redo回帰テストを検討** (done)。完了条件: 2867ab3/Blender run42364085988の3版で70×70格子19,881要素の時間/割当ピークを比較しdocs/AUDIT_RUNTIME_REVIEW.mdへ記録。追加最適化や20万要素上限緩和の根拠はないため現行安全策を維持。背景Undo実行不能/Redo未試行/GUI未検証を明記しNEXT-002は継続。
 4. `NEXT-003` **機能登録と新レシピ構築の自動化を改善** (done)。完了条件: c80f2a0/b5d3273: 生成前AST相対依存/静的export/OPERATOR_CLASS/ID重複検査、6レシピ実生成と実機smoke機能一覧/CIレシピ一覧照合、不一致拒否を実装。Python767件×3版42368307965・Windows2版42368305584・Blender3版42368190461ほか対象6系統成功で受け入れ完了。任意部品の自動採用/権利承認は対象外。
 5. `NEXT-004` **GitHubからBlenderへ直接インストール・更新** (deferred)。完了条件: ユーザーがUI確認の必要性を示すまで作らない
