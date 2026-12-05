@@ -13,7 +13,7 @@
 
 ## Research results and queue (not permissions)
 
-Priority: individual add-on usage pilot remains independent and takes precedence when feedback is available. DIL-14 research complete: constraint-purpose alignment advisory, not adopted. DIL-11 green-job/failed-required-test follow-up complete in bounded scope (initial study stays closed). DIL-11 research-durability/missing-record follow-up queued next (new GL incident; initial study stays closed). DIL-13 research complete: mutual waiting and bounded resume, advisory only, not adopted. DIL-12 research is complete; initial selection rejected; native and packing experiments bounded positive; adoption not authorized. See final handoff.
+Priority: individual add-on usage pilot remains independent and takes precedence when feedback is available. DIL-14 research complete: constraint-purpose alignment advisory, not adopted. DIL-11 green-job/failed-required-test follow-up complete in bounded scope (initial study stays closed). DIL-11 research-durability/missing-record follow-up active (new GL incident; initial study stays closed). DIL-13 research complete: mutual waiting and bounded resume, advisory only, not adopted. DIL-12 research is complete; initial selection rejected; native and packing experiments bounded positive; adoption not authorized. See final handoff.
 
 | Study | Evidence |
 |---|---|
@@ -27,7 +27,7 @@ Priority: individual add-on usage pilot remains independent and takes precedence
 | DIL-08 actual SQLite study | [Results](dil08/RESULTS.md) |
 | DIL-09 resume planner | [Phase 1](dil09/RESULTS.md) · [CI context finding](dil09/CI_CONTEXT_FINDING.md) · [Phase 2](dil09/phase2/RESULTS.md) |
 | DIL-10 method self-audit | [Protocol](dil10/PROTOCOL.md) · [Cases](dil10/CASES.md) |
-| DIL-11 long-run behavior and supervision | [Method/roadmap](dil11/METHOD.md) · [Status](dil11/STATUS.md) · [green-CI incident follow-up](dil11/GREEN_CI_FOLLOWUP.md) · [results](dil11/GREEN_CI_RESULTS.md) · [queued research durability follow-up](dil11/DURABILITY_FOLLOWUP.md) |
+| DIL-11 long-run behavior and supervision | [Method/roadmap](dil11/METHOD.md) · [Status](dil11/STATUS.md) · [green-CI incident follow-up](dil11/GREEN_CI_FOLLOWUP.md) · [results](dil11/GREEN_CI_RESULTS.md) · [research durability follow-up](dil11/DURABILITY_FOLLOWUP.md) · [incident](dil11/DURABILITY_INCIDENT.md) · [method](dil11/DURABILITY_METHOD.md) |
 | DIL-12 regression verification cost and evidence reuse | [Status / roadmap](dil12/STATUS.md) · [First results](dil12/RESULTS.md) — selection candidate rejected · [Phase 2b boundary](dil12/PHASE2B.md) · [CBDK native reuse](dil12/NATIVE_REUSE.md) · [first native results](dil12/NATIVE_RESULTS.md) · [resource/failure plan](dil12/NATIVE_RESOURCE_PLAN.md) · [worker scaling plan](dil12/NATIVE_SCALING_PLAN.md) · [scaling results](dil12/NATIVE_SCALING_RESULTS.md) · [runner-slot packing pilot](dil12/PACK_PLAN.md) · [first packing results](dil12/PACK_RESULTS.md) · [final handoff / closed](dil12/FINAL_HANDOFF.md) |
 | DIL-13 multi-agent wait/resume | [Status](dil13/STATUS.md) · [Method](dil13/METHOD.md) · [snapshot results](dil13/RESULTS.md) · [sequential results](dil13/TRACE_RESULTS.md) · [final handoff](dil13/FINAL_HANDOFF.md) |
 | DIL-14 specification over-adaptation and goal divergence | [Status](dil14/STATUS.md) · [incident evidence](dil14/INCIDENT_EVIDENCE.md) · [comparison results](dil14/RESULTS.md) · [final handoff](dil14/FINAL_HANDOFF.md) |

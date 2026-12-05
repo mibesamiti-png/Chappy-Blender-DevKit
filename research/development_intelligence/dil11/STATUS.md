@@ -25,3 +25,6 @@ Initial investigation closed as provisional advisory candidate. Actual paired mo
 
 ## Deferred concrete incident (2026-12-06)
 [Research durability / missing records follow-up](DURABILITY_FOLLOWUP.md). QUEUED, registration only. Existing DIL-11 public-safe save lag and completion-contract research extended using DIL-03/09/13/14. User reports GL-RIG-07U and missing post-Nov-30 public records; not independently verified, no causal claim. Dot owns recovery and recurring audit. DIL research will compare bounded prevention policies and evidence/readback, not duplicate recovery. Initial DIL-11 and green-CI follow-up stay closed; addon pilot priority unchanged. No experiments, production edits or new automation.
+
+## Durability progress (2026-12-06)
+Active: scoped public ref audit complete; sanitized archive observed, recovery completeness and cause unknown. [Incident](DURABILITY_INCIDENT.md), [frozen method](DURABILITY_METHOD.md). Next one fixed comparison and bounded actual non-sensitive readback test; no GL edits or recovery.
