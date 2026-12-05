@@ -41,11 +41,11 @@ class DashboardStaticTests(unittest.TestCase):
         match = re.search(r"<script>\s*([\s\S]+?)\s*</script>", page)
         self.assertIsNotNone(match)
         script = match.group(1)
-        needle = "  applyAutomatic();refresh()"
+        needle = "\n  applyAutomatic();refresh()"
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume};",
+            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume};",
             1,
         )
         js = """
