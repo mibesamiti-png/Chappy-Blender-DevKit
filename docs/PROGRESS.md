@@ -1538,3 +1538,7 @@ R31節目 #222 dev 39a894bedf7a4dce7cfb39d8496442971669f63c 独立7CI成功、F0
 ## 2026-12-02 JST — NEXT-002 fixed Linux mesh GUI candidate
 
 A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・入力・観測・停止、既存nudge ZIP検査・背景Undoのcurrent_stateを再利用。4.5.15のみ、固定三角形1枚・頂点0のみZ+0.125。実TabでEdit Mode、テスト専用shortcutから本物のvertex_nudge、通常Ctrl+Z/Ctrl+Shift+Z。明示undo_pushなし、座標・頂点/辺/面選択・接続・モード・active・sceneの厳密照合、元ZIP SHA不変。別隔離Blenderユーザー設定・offline、失敗記録と非0終了。既存関節GUI/背景Undoは維持、追加runnerやapt導入なし。今回の候補は未実測。Windows GUI・製品パネルclick・任意メッシュ・複数操作は対象外。GUI-001/UNDO-001/NEXT-002の正式完了昇格なし、R32/正式版/main変更なし。
+
+## 2026-12-05 JST — NEXT-002 fixed multi-vertex sequential GUI candidate
+
+#231はdev 5c4ae719bab3da75ca3e10ff83382681ec5bd0b8で独立7/7＋cache prime成功、候補と統合後の実GUI 2/2、固定頂点0 Z 0→0.125→0→0.125、座標・選択・接続・context完全一致。実ログ47504760561/job145626421886。今回の追加候補は同一既存ZIP・同じ三角形の頂点0,2のみ、F6でZ+0.125、F7でX+0.25/Y−0.125、Undo2回/Redo2回の7状態を照合。初期の選択辺は選択頂点間のみ許容（Edit Mode選択flush差）、全操作で初期辺/面選択を厳密維持。単一ケース・旧関節・背景検証維持。既存4.5.15 runner、別隔離プロセス、追加aptなし。候補未実測。Windows実GUI・sidebarクリック・任意モデル未確認、NEXT-002進行中。R32/main/正式版変更なし。
