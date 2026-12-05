@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from cbdk.undo_probe_report import (PREFIX, PREPARED_CASES, build_report, parse_log,
-                                   validate_report, validate_grouped_observation, main)
+                                   validate_report, validate_grouped_observation, validate_gui_nudge_round_trip, main)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -138,6 +138,29 @@ class UndoProbeReportTests(unittest.TestCase):
             log.write_text(PREFIX + json.dumps(record) + "\n", encoding="utf-8")
             self.assertEqual(main([str(log), str(out)]), 0)
             self.assertEqual(json.loads(out.read_text(encoding="utf-8")), record)
+
+    def test_fixed_gui_nudge_round_trip_rejects_wrong_state(self):
+        from copy import deepcopy
+        baseline = {"mode": "EDIT_MESH", "active": "CBDK_Native_Undo_Probe", "scene": "Scene",
+                    "mesh": {"positions": [[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]],
+                             "selected": [True, False, False], "topology_counts": [3, 3, 1],
+                             "edges": [[0, 1], [1, 2], [2, 0]], "faces": [[0, 1, 2]],
+                             "edge_selection": [False, False, False], "face_selection": [False]}}
+        edited = deepcopy(baseline)
+        edited["mesh"]["positions"][0][2] = .125
+        self.assertTrue(validate_gui_nudge_round_trip(baseline, edited, baseline, edited))
+        for field, value in (("positions", [[0., 0., .125], [1., 0., .125], [0., 1., 0.]]),
+                             ("selected", [True, True, False]), ("edges", [[0, 1], [1, 2], [0, 1]]),
+                             ("face_selection", [True])):
+            bad = deepcopy(edited)
+            bad["mesh"][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_gui_nudge_round_trip(baseline, bad, baseline, edited)
+        for wrong in (edited, dict(baseline, mode="OBJECT"), dict(baseline, active="Other")):
+            with self.assertRaises(ValueError):
+                validate_gui_nudge_round_trip(baseline, edited, wrong, edited)
+        with self.assertRaises(ValueError):
+            validate_gui_nudge_round_trip(baseline, edited, baseline, baseline)
 
     def test_ci_uses_real_blender_script_and_strict_parser(self):
         workflow = (ROOT / ".github/workflows/blender-smoke.yml").read_text("utf-8")

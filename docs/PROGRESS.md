@@ -1534,3 +1534,7 @@ R31節目 #222 dev 39a894bedf7a4dce7cfb39d8496442971669f63c 独立7CI成功、F0
 ### STATE容量制限の見直し（2026-12-02 JST、ユーザー承認）
 
 128 KiBは信頼済み開発台帳の自然な履歴増加を妨げ、旧R28でWindows CRLF容量回帰も発生した。異常な大入力を拒否する目的と、正常な履歴の容量制約を分離する。STATE専用上限を1 MiB（1,048,576 B）に変更し、catalog既定100,000 B、全schema・権限・証拠検査を維持。現在のSTATE CRLF 125,138 B、余裕923,438 B。履歴削除・分割・新規アーカイブ機構なし。旧上限超の有効JSON、LF/CRLF、1 MiB境界と+1 B拒否、両catalog 100,000 B境界と+1 B拒否を回帰テスト化。データ増加や引き継ぎ効率が実際の問題になった場合のみ履歴分離を検討。上限拡大のみによるセキュリティ無制限化・必須CI緩和・R32開始なし。#230同期候補に同梱、変更後HEADの実CI確認前。旧候補の成功を新HEADに流用しない。
+
+## 2026-12-02 JST — NEXT-002 fixed Linux mesh GUI candidate
+
+A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・入力・観測・停止、既存nudge ZIP検査・背景Undoのcurrent_stateを再利用。4.5.15のみ、固定三角形1枚・頂点0のみZ+0.125。実TabでEdit Mode、テスト専用shortcutから本物のvertex_nudge、通常Ctrl+Z/Ctrl+Shift+Z。明示undo_pushなし、座標・頂点/辺/面選択・接続・モード・active・sceneの厳密照合、元ZIP SHA不変。別隔離Blenderユーザー設定・offline、失敗記録と非0終了。既存関節GUI/背景Undoは維持、追加runnerやapt導入なし。今回の候補は未実測。Windows GUI・製品パネルclick・任意メッシュ・複数操作は対象外。GUI-001/UNDO-001/NEXT-002の正式完了昇格なし、R32/正式版/main変更なし。

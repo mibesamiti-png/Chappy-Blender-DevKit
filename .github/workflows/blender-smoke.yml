@@ -1409,6 +1409,12 @@ jobs:
               python scripts/blender_joint_linux_gui_probe.py --blender "$BLENDER_PATH" \
               --zip "$CJM_ZIP" --gl "$GL_ROOT" --output reports/ci/team-a-linux-gui.json
             python -c 'import json; r=json.load(open("reports/ci/team-a-linux-gui.json")); assert r["result"] in ("passed","not_passed"); print("Linux GUI experiment:",r["result"],r.get("stop_stage","complete"))'
+            # Reuse the same Xvfb tools and existing CI-built nudge ZIP; no new runner.
+            CBDK_PRIVATE_XVFB=1 LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11 \
+              timeout 150 xvfb-run -a -s '-screen 0 1280x900x24 +extension GLX' \
+              python scripts/blender_joint_linux_gui_probe.py --blender "$BLENDER_PATH" \
+              --nudge-zip reports/ci/CBDK_modular_nudge_Preview.zip \
+              --output reports/ci/nudge-gui/report.json
           fi
 
       - name: Upload evidence and log even when Blender fails
