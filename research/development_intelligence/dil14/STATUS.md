@@ -34,3 +34,6 @@ Chappy Hub / Trading Labの共同実験で、改善提案309文字が独自の30
 
 ## 2026-12-05 fixed comparison
 [Method](METHOD.md), [decision model](decision.js), [cases](CASES.json). Six development, 18 holdout, one execution after freeze, no tuning. Previous exact-head 38cb2f47 normal three checks and DIL-12 intent check succeeded, not DIL-14 execution evidence.
+
+## First result
+[RESULTS.md](RESULTS.md), [raw](FIRST_RESULT.json). Frozen 4b86be3dd222cf45a0ff33b7951cf395aafe01ef; held-out audit 18/18 vs baseline 16/18; PASS on declared gate. Next final advisory handoff only, then stop DIL-14. No actual AI quality measurement or production change.
