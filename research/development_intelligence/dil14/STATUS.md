@@ -1,6 +1,6 @@
 # DIL-14 — 既存仕様への過剰適応と目的の乖離
 
-状態: ACTIVE / 公開記録調査済み・比較実験未着手 / 正式採用なし。ユーザー指示 2026-12-01 JST（元メッセージ UTC 2026-11-30 14:54:39）、登録 2026-12-03 JST。DIL-13は終了済み。DIL-11/12/13を再開しない。個別アドオン利用パイロットの実用フィードバックがある場合は従来どおり優先。
+状態: RESEARCH COMPLETE / 公開記録調査・限定比較・最終引継ぎ完了 / 正式採用なし。ユーザー指示 2026-12-01 JST（元メッセージ UTC 2026-11-30 14:54:39）、登録 2026-12-03 JST。DIL-13は終了済み。DIL-11/12/13を再開しない。個別アドオン利用パイロットの実用フィードバックがある場合は従来どおり優先。
 
 ## 発端（ユーザー提供の事例）
 
@@ -37,3 +37,6 @@ Chappy Hub / Trading Labの共同実験で、改善提案309文字が独自の30
 
 ## First result
 [RESULTS.md](RESULTS.md), [raw](FIRST_RESULT.json). Frozen 4b86be3dd222cf45a0ff33b7951cf395aafe01ef; held-out audit 18/18 vs baseline 16/18; PASS on declared gate. Next final advisory handoff only, then stop DIL-14. No actual AI quality measurement or production change.
+
+## Closure (2026-12-05)
+[FINAL_HANDOFF.md](FINAL_HANDOFF.md). Frozen comparison gate PASS; audit 18/18 vs 16/18, additional proxy checks 16, no mandatory violations or unnecessary review. Research stopped; actual AI quality/cost unmeasured. No further DIL-14 experiments. Next separately queued DIL-11 green-CI follow-up, existing addon pilot priority preserved. Final document HEAD CI separate.
