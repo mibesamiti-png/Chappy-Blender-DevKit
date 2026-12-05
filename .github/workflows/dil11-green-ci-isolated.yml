@@ -1,0 +1,52 @@
+name: DIL-11 isolated exit-propagation fault injection (expected red)
+on:
+  push:
+    branches: ['research/dil11-green-ci-isolated-20261205']
+    paths: ['.github/workflows/dil11-green-ci-isolated.yml']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    name: isolated Windows ${{ matrix.scenario }}
+    runs-on: windows-2022
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [normal, early-failure]
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Record exact runner context
+        shell: powershell
+        run: |
+          Write-Host "DIL11_SHA $env:GITHUB_SHA"
+          Write-Host "DIL11_PS $($PSVersionTable.PSVersion)"
+      - name: Required simulated per-version sequence (existing launcher exit aggregation pattern)
+        shell: powershell
+        env:
+          SCENARIO: ${{ matrix.scenario }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = (Get-Command python.exe).Source
+          $first = if ($env:SCENARIO -eq 'early-failure') { 7 } else { 0 }
+          $failures = @()
+          foreach ($case in @(@{name='first'; code=$first}, @{name='second'; code=0})) {
+            $process = Start-Process -FilePath $python -ArgumentList @('-c', ('"import sys; sys.exit(' + $case.code + ')"')) -Wait -PassThru -NoNewWindow
+            $rc = [int]$process.ExitCode
+            Write-Host "DIL11_REQUIRED $($case.name) exit=$rc"
+            if ($rc -ne 0) { $failures += $case.name; continue }
+          }
+          if ($failures.Count -gt 0) { throw "DIL11_AGGREGATE_FAIL $($failures -join ',')" }
+          Write-Host 'DIL11_AGGREGATE_PASS'
+      - name: Subsequent required gate
+        shell: pwsh
+        run: |
+          python -c "import sys; sys.exit(0)"
+          if ($LASTEXITCODE -ne 0) { throw "DIL11_NATIVE_FAIL $LASTEXITCODE" }
+          Write-Host 'DIL11_SUBSEQUENT_PASS'
+      - name: Diagnostic marker (not a required test)
+        if: always()
+        shell: pwsh
+        run: Write-Host "DIL11_DIAGNOSTIC_ONLY $env:SCENARIO"
