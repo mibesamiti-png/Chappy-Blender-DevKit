@@ -29,3 +29,6 @@ Registration only: no incident verification, recovery, experiments or new automa
 
 ## 2026-12-06 progress
 [DURABILITY_INCIDENT.md](DURABILITY_INCIDENT.md): selected refs and sanitized archive record observed; cause and full coverage unknown. [Frozen phase 1](DURABILITY_METHOD.md), [model](durability.js), [fixtures](DURABILITY_CASES.json). 3 dev +16 holdout; no phase 1 execution yet. Next run from exact committed files. Registration head ordinary 3 workflows + DIL-12 intent check success, not experiment evidence.
+
+## Phase 1 first result
+[DURABILITY_RESULTS.md](DURABILITY_RESULTS.md), [raw](DURABILITY_FIRST_RESULT.json). Gate PASS. Risk vs immediate modeled writes 20/26, unretained 2/1; ordinary-loss and wrong-ref cases remain. Next actual isolated readback/recovery evidence only. No real costs or actual AI measured.

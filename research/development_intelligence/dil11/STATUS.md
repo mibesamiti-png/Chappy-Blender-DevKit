@@ -28,3 +28,5 @@ Initial investigation closed as provisional advisory candidate. Actual paired mo
 
 ## Durability progress (2026-12-06)
 Active: scoped public ref audit complete; sanitized archive observed, recovery completeness and cause unknown. [Incident](DURABILITY_INCIDENT.md), [frozen method](DURABILITY_METHOD.md). Next one fixed comparison and bounded actual non-sensitive readback test; no GL edits or recovery.
+
+Phase 1 frozen result PASS: [comparison](DURABILITY_RESULTS.md), no post-result tuning. Next isolated non-sensitive actual readback test and final advisory handoff; no GL recovery.
