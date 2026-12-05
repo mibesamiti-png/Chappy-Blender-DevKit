@@ -1,6 +1,6 @@
 # DIL-11 operational evidence follow-up — green job / failed required test
 
-2026-12-03 JST. QUEUED / NOT STARTED. User relayed Dot report; DIL-14 remains higher priority, individual add-on pilot priority unchanged. This is a concrete follow-up to DIL-11 [raw job extraction](RAW_RESULTS.md) and [operational audit](OPERATIONAL_AUDIT.md), with DIL-09 exact-context and DIL-12 mandatory individual exit statuses reused. Do not open a duplicate numbered study or reopen the closed initial DIL-11 experiments. No CBDK defect assumed.
+2026-12-03 JST. COMPLETE in bounded inspected scope / advisory only. User relayed Dot report; DIL-14 is now closed, individual add-on pilot priority unchanged. This is a concrete follow-up to DIL-11 [raw job extraction](RAW_RESULTS.md) and [operational audit](OPERATIONAL_AUDIT.md), with DIL-09 exact-context and DIL-12 mandatory individual exit statuses reused. Do not open a duplicate numbered study or reopen the closed initial DIL-11 experiments. No CBDK defect assumed.
 
 ## Reported incident (not independently verified at registration)
 Chappy Hub Windows run 47051529305 job 144064391026: required H05 test reportedly failed, execution continued, later test passed and job showed success. Failure remained in detailed log. No evidence of intentional concealment; job summary alone cannot establish individual required-test success. [Exact job log](https://github.com/mibesamiti-png/Chappy-Hub/actions/runs/47051529305/job/144064391026). Preserve source and distinguish report, observed code/log, and reproduced behavior.
@@ -12,4 +12,8 @@ Chappy Hub Windows run 47051529305 job 144064391026: required H05 test reportedl
 4. Report whether the same problem exists within inspected scope, exact reproduction conditions, baseline normal behavior and minimal mitigation if needed. Preserve negative findings and uninspected cases. Owner approval required for production changes; no new generic CI validator.
 5. Stop after bounded source audit and one targeted normal/failure comparison per genuinely distinct suspected mechanism, or document why no further experiment is warranted/possible. Predefine exact budget when starting. No full matrix rerun by default, no artificial accuracy loops, no automatic follow-up, no new high-cost research while DIL-14 is active. If confirmed serious defect, report precise evidence to A for owner decision without taking over normal development.
 
-Status at registration: incident supplied, actual log not fetched, CBDK source audit/fault injection not executed, production changes zero.
+Historical status at registration: incident supplied, actual log not fetched, CBDK source audit/fault injection not executed, production changes zero.
+
+
+## 2026-12-05 closure
+[GREEN_CI_RESULTS.md](GREEN_CI_RESULTS.md): actual Hub failure masking confirmed; no analogous defect found in scoped CBDK paths; local Bash 7/7 and isolated Windows normal/fault 2/2 expected outcomes. Windows experiment intentionally red, normal job green. No full rerun or production changes. No further work absent concrete new evidence.

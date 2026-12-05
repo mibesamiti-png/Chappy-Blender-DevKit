@@ -18,4 +18,7 @@ Phase 3b [operational exception audit](OPERATIONAL_AUDIT.md): two healthy snapsh
 Initial investigation closed as provisional advisory candidate. Actual paired model behavior, total costs and safe session exchange remain unmeasured. Resume only on genuinely comparable independent task/context or new observed operational evidence; no more scripted accuracy expansion. Reuse DIL-09/10 and GL-owned inventory references; no mandatory A work or deployment. Refresh live PR/HEAD/CI on resumption; final commit CI status must be checked separately.
 
 ## Deferred concrete incident (2026-12-03)
-[Green job / failed required test follow-up](GREEN_CI_FOLLOWUP.md), user relayed Dot report. QUEUED after DIL-14; initial research stays closed. No CBDK defect presumed, audit/injection not started. Reuse existing evidence scoping and CI resources; no full matrix rerun or shared CI change.
+[Green job / failed required test follow-up](GREEN_CI_FOLLOWUP.md), user relayed Dot report. COMPLETE in bounded scope after DIL-14; initial research stays closed. No CBDK defect presumed; actual incident and scoped audit/injection completed. Reuse existing evidence scoping and CI resources; no full matrix rerun or shared CI change.
+
+## Green-CI follow-up closure (2026-12-05)
+[Result and evidence](GREEN_CI_RESULTS.md). Hub masking verified, CBDK same defect not observed in scoped audit; Bash 7/7 expected, Windows 2/2 expected on isolated intentionally red workflow. No shared CI change. Stop, no new automatic research. Individual addon pilot remains feedback-dependent.
