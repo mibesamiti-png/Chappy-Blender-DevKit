@@ -2,7 +2,8 @@
 
 Only straight-line statements and bounded, agreeing if/else local assignments
 inside explicitly selected class methods are considered, plus a single bounded
-same-class helper call with explicit positional arguments. A direct self.property
+same-class helper call with explicit positional arguments. Unambiguous method-prefix
+imports of bpy/bmesh are also recognized for direct method paths. A direct self.property
 expression or a local alias can reach a small allowlist of Blender geometry APIs. This NEVER proves runtime behavior,
 actual receiver identity, registration, a valid mesh, or a causal effect.
 No addon source is imported, executed, modified or copied into the report.
@@ -72,6 +73,49 @@ def _imports(tree: ast.Module) -> dict[str, str]:
     # assignment is conditional or appears after a method definition.
     return {name: module for name, module in aliases.items()
             if bindings[name] == 1}
+
+
+def _method_prefix_imports(node, parameters, bindings) -> dict[str, str]:
+    """Recognize explicit, uniquely bound imports before method work begins.
+
+    A leading docstring and contiguous import statements are permitted.
+    Conditional, late, wildcard and conflicting bindings are not inferred.
+    Extra conservative checks cover exception and pattern bindings (which
+    store names as strings), global/nonlocal declarations and explicit
+    writes/deletes on the recognized module root. This is still AST evidence,
+    not a proof of import identity or runtime behavior.
+    """
+    body = node.body
+    start = int(bool(body and isinstance(body[0], ast.Expr)
+                     and isinstance(body[0].value, ast.Constant)
+                     and isinstance(body[0].value.value, str)))
+    candidates = {}
+    for statement in body[start:]:
+        if not isinstance(statement, (ast.Import, ast.ImportFrom)):
+            break
+        if isinstance(statement, ast.Import):
+            for item in statement.names:
+                if item.name in {"bpy", "bmesh"}:
+                    name = item.asname or item.name
+                    if name not in parameters and bindings[name] == 1:
+                        candidates[name] = item.name
+    if not candidates:
+        return {}
+    for item in ast.walk(node):
+        if isinstance(item, (ast.Global, ast.Nonlocal)):
+            for name in item.names:
+                candidates.pop(name, None)
+        elif isinstance(item, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+            candidates.pop(item.name, None)
+        elif isinstance(item, ast.MatchMapping):
+            candidates.pop(item.rest, None)
+        elif isinstance(item, ast.ImportFrom) and any(a.name == "*" for a in item.names):
+            return {}
+        elif isinstance(item, ast.Attribute) and isinstance(item.ctx, (ast.Store, ast.Del)):
+            chain = _chain(item)
+            if chain:
+                candidates.pop(chain[0], None)
+    return candidates
 
 
 def _operation(expr: ast.Call, imports: dict[str, str]) -> tuple[str, str] | None:
@@ -288,6 +332,7 @@ def _trace_method(cls: str, node: ast.FunctionDef | ast.AsyncFunctionDef,
         return [], 1
     imports = {name: module for name, module in imports.items()
                if name not in parameters and not bindings[name]}
+    imports.update(_method_prefix_imports(node, parameters, bindings))
     locals_: dict[str, dict[str, str]] = {}
     hits: list[dict] = []
     skipped = 0

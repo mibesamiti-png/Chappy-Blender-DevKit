@@ -58,3 +58,9 @@ NEXT-008/009全体は継続。NEXT-002 GUI、実データ使用/実行、ライ�
 利用コマンドは上記と同じ。既存の保存済みtriage JSONも同じrendererで検証・表示できる。既存の新規ファイル限定、2MiB上限、stdoutの匿名件数、入力照合、安全フラグを維持。公開用匿名triage（R14/R15/R16）へこの私有宣言情報を渡さない。
 
 テストは既存の自作合成fixtureを利用し、完了した採用/棄却/目標内の混合試行、単一/複数宣言、0/1試行の失敗/未完了prefix、既存の矛盾拒否と私有出力を検証する。R17専用の新規実データや研究APIは不要。既存Blender 3版CIは従来の合成反復・GLB接続の実測として別に確認する。私有GLB/実アドオンの登録実体・形状因果・設定値最適性・全域一致・Windows GUI・権利は別の人間/実環境ブロッカーであり、ここでは完了としない。
+
+## 2026-12-06 JST — メソッド冒頭の明示import（候補）
+
+GLB-010の既存合成fixture `tests/fixtures/glb021_synthetic_settings.py` はメソッド内 `import bpy` を使用するが、従来のモジュール直下import限定では構文経路を見逃す。docstringと連続するimport文の範囲で直接 `import bpy/bmesh [as alias]` を認識し、唯一の局所束縛・引数非衝突を要求。条件付き/後置import、別import、再代入/削除、global/nonlocal、例外/パターン束縛、明示module属性書換えは新経路として認めない。既存直接/局所aliasの経路形式、1段helperの制限、私有ソース非実行・因果未証明を維持。既存fixtureと制御した正負例で確認する候補（CI未確認）。
+
+既存のBlender CI `scripts/verify_glb021_experiment_link.py` に、実GLB集計から結合レビュー・triageへの経路件数1の伝達と、既存2宣言fixtureで選択しないことを3既存状態（完了/未完了/失敗）で確認する条件を追加。既存測定を再利用し、新規Blender実験やCI設定は追加しない。受入は実CI結果確認後。
