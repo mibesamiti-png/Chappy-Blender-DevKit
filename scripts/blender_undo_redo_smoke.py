@@ -258,7 +258,11 @@ def gui_observe(path, state_path, workspace, case='single'):
     import time
     from blender_joint_gui_probe import atomic_json
 
-    if bpy.app.background or bpy.app.online_access or os.environ.get("CBDK_PRIVATE_XVFB") != "1":
+    linux_private = sys.platform.startswith("linux") and os.environ.get("CBDK_PRIVATE_XVFB") == "1"
+    windows_pilot = (sys.platform == "win32" and os.environ.get("GITHUB_ACTIONS") == "true"
+                     and os.environ.get("RUNNER_OS") == "Windows"
+                     and os.environ.get("CBDK_WINDOWS_GUI_PILOT") == "1")
+    if bpy.app.background or bpy.app.online_access or not (linux_private or windows_pilot):
         raise AssertionError("isolated offline GUI required")
     if case not in ("single", "multi"):
         raise ValueError("unknown fixed GUI case")

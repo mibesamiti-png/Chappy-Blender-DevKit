@@ -1546,3 +1546,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-05 JST — #232限定受入・引き継ぎ同期候補
 
 #232 dev f127c057c4107b839afaf9edf904bf071d911e1d 独立7/7（Python47508726427 Windows47508726418 Chromium47508726412 Handoff47508726493 Kit47508726409 Skill47508726453 Blender47508726513）＋prime47508726436成功。4.5.15 job145638855671実ログの複数7状態を独立照合、候補と統合後14/14、単一・関節GUI回帰成功、Python1438件×3（8 skip）、kit520/520 HEAD一致。Notion同期・読み戻し成功。#231/#232の固定Linux実OSキー検証によりGUI-001をpartial/blender_ciへ更新する候補。UNDO-001の背景検証結果は変更しない。NEXT-002はWindows GUI/実ユーザー/製品sidebar clickが未確認のため継続。同種の固定ケース拡張は具体的不足時のみ。44要件/24 NEXT/正式v0.17.0/main/last_verified維持、R32なし。台帳同期候補のCIは未実施。
+
+## 2026-12-05 JST — NEXT-002 explicit Windows mesh GUI pilot candidate
+
+#233 dev 2d7c0059c705c1bb32398ef4bfd3d051e7ab2d30 独立7/7＋cache prime成功、GUI-001 partial受入、実GUI回帰とSTATE/HANDOFF整合確認。既存Windows foreground/Win32入力driverに#232の固定multi nudge observer/7状態validatorを接続。別の明示workflow_dispatch input team_a_mesh_gui_pilot(default false)、通常CIでは実デスクトップ入力なし。固定自作レシピZIPを既存CLIで生成、隔離offline Blender、Win32入力desktop/前面PID・HWND確認、全7状態比較、元ZIP SHA不変、失敗非0とartifact保存。既存関節pilotの別input維持。新規runner/依存なし。実Windows GUI未実測、明示承認なしdispatchしない。製品sidebar click/任意モデル/操作感は未確認。NEXT-002継続、#125 rev35 paused、R32/main/正式版変更なし。
