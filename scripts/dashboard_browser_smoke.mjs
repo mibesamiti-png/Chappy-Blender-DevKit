@@ -45,6 +45,13 @@ try {
   // Observe actual AudioContext oscillator starts, not human audibility.
   await page.addInitScript(()=>{
     window.__cbdkStarts=0;
+    window.__cbdkPeaks=[];
+    const ramp=AudioParam.prototype.exponentialRampToValueAtTime;
+    AudioParam.prototype.exponentialRampToValueAtTime=function(value,...args){
+      const result=ramp.call(this,value,...args);
+      if(value>0.0001)window.__cbdkPeaks.push(value);
+      return result;
+    };
     const start=OscillatorNode.prototype.start;
     OscillatorNode.prototype.start=function(...args){
       const result=start.apply(this,args);
@@ -119,8 +126,17 @@ try {
   assert.equal(await page.locator("#automatic").getAttribute("aria-pressed"),"false");
   await page.locator("#sound").click();
   await page.waitForFunction(()=>document.getElementById("sound").getAttribute("aria-pressed")==="true");
+  assert.equal(await txt("soundVolumeValue"),"100%");
+  await page.locator("#soundVolume").fill("0");
+  await page.locator("#previewSound").click();
+  assert.equal(await count(),0,"Zero volume must not create oscillators");
+  assert.match(await txt("flash"),/無音/);
+  await page.locator("#soundVolume").fill("40");
+  assert.equal(await txt("soundVolumeValue"),"40%");
   await page.locator("#previewSound").click();
   assert.equal(await count(),3);
+  assert.ok((await page.evaluate(()=>window.__cbdkPeaks)).every(v=>Math.abs(v-.022)<1e-7));
+  assert.equal((await page.evaluate(()=>window.__cbdkPeaks)).length,3);
   assert.match(await txt("flash"),/試聴/);
 
   mode="active";revision=36;
@@ -143,6 +159,8 @@ try {
   assert.match(await txt("prActivity"),/CI実行・待機を観測/);
   assert.match(await txt("flash"),/A・B 完了を新規検出/);
   assert.equal(await count(),9);
+  assert.equal((await page.evaluate(()=>window.__cbdkPeaks)).length,9);
+  assert.ok((await page.evaluate(()=>window.__cbdkPeaks)).every(v=>Math.abs(v-.022)<1e-7));
   await refresh();
   assert.equal(await count(),9);
   assert.equal(await txt("flash"),"");
@@ -171,6 +189,8 @@ try {
   assert.equal(await count(),0);
   assert.equal(await page.locator("#automatic").getAttribute("aria-pressed"),"false");
   assert.equal(await page.locator("#sound").getAttribute("aria-pressed"),"false");
+  assert.equal(await page.locator("#soundVolume").inputValue(),"40");
+  assert.equal(await txt("soundVolumeValue"),"40%");
   await page.locator("#sound").click();
   await page.waitForFunction(()=>document.getElementById("sound").getAttribute("aria-pressed")==="true");
   await refresh();
@@ -220,5 +240,5 @@ try {
   });
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
-  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed visibility_resume_simulated stale_once busy_suppressed auto_off fresh_suppressed open_tasks_sorted deferred_distinct details_persist stale_tasks_retained individual_pr_activity exact_merge_ci candidate_observation_only synthetic_http_only");
+  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed visibility_resume_simulated stale_once busy_suppressed auto_off fresh_suppressed open_tasks_sorted deferred_distinct details_persist stale_tasks_retained volume_zero volume_gain volume_persist individual_pr_activity exact_merge_ci candidate_observation_only synthetic_http_only");
 }finally{await browser.close()}

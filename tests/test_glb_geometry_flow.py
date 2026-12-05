@@ -79,6 +79,66 @@ class GLBGeometryFlowTests(unittest.TestCase):
         self.assertEqual(evidence["examples"][0]["syntactic_path"],
                          "straight_line_local_alias")
 
+    def test_method_prefix_imports_recognize_bpy_bmesh_and_aliases(self):
+        cases = [
+            ("        import bpy\n", "bpy.ops.mesh.primitive_cube_add(size=radius)", "bpy.ops.mesh.primitive_cube_add"),
+            ("        \"docstring\"\n        import math\n        import bpy as B\n",
+             "B.ops.mesh.primitive_cylinder_add(radius=radius)", "bpy.ops.mesh.primitive_cylinder_add"),
+            ("        import bmesh as BM\n",
+             "BM.ops.bevel(mesh, offset=radius)", "bmesh.ops.bevel"),
+        ]
+        for prefix, call, expected in cases:
+            with self.subTest(prefix=prefix):
+                file = self.source(
+                    "from bpy.props import FloatProperty\n"
+                    "class Settings:\n    ball_diameter: FloatProperty()\n"
+                    "    def build(self, mesh):\n" + prefix +
+                    "        radius = self.ball_diameter / 2\n"
+                    f"        {call}\n")
+                evidence, _ = self.inspect(file)
+                self.assertEqual(evidence["possible_path_count"], 1)
+                self.assertEqual(evidence["examples"][0]["recognized_api"], expected)
+                self.assertFalse(evidence["geometry_effect_verified"])
+                self.assertFalse(evidence["receiver_binding_verified"])
+
+    def test_method_prefix_imports_reject_ambiguous_or_nonprefix_binding(self):
+        cases = [
+            ("self", "        if flag:\n            import bpy as B\n", ""),
+            ("self", "        x = 1\n        import bpy as B\n", ""),
+            ("self", "        import bpy as B\n        B = other\n", ""),
+            ("self", "        import bpy as B\n        del B\n", ""),
+            ("self", "        import bpy as B\n        import math as B\n", ""),
+            ("self, B", "        import bpy as B\n", ""),
+            ("self", "        from fake import bpy as B\n", ""),
+            ("self", "        import bpy as B\n        B.ops = other\n", ""),
+            ("self", "        import bpy as B\n        try:\n            pass\n        except Exception as B:\n            pass\n", ""),
+            ("self", "        import bpy as B\n        match other:\n            case B:\n                pass\n", ""),
+            ("self", "        import bpy as B\n        match other:\n            case [*B]:\n                pass\n", ""),
+            ("self", "        import bpy as B\n        match other:\n            case {\"x\": _, **B}:\n                pass\n", ""),
+            ("self", "        import bpy as B\n", "        B = other\n"),
+            ("self", "        import bpy as B\n        global B\n", ""),
+        ]
+        for params, prefix, suffix in cases:
+            with self.subTest(params=params, prefix=prefix, suffix=suffix):
+                file = self.source(
+                    "from bpy.props import FloatProperty\n"
+                    "class Settings:\n    ball_diameter: FloatProperty()\n"
+                    f"    def build({params}):\n" + prefix +
+                    "        B.ops.mesh.primitive_cube_add(size=self.ball_diameter)\n" + suffix)
+                evidence = trace_geometry_paths([file], {
+                    ("source_1.py", "Settings"): {"ball_diameter"}})
+                self.assertEqual(evidence["ball_diameter"]["possible_path_count"], 0)
+
+    def test_existing_socket_fixture_method_import_is_observed(self):
+        fixture = Path(__file__).parent / "fixtures" / "glb021_synthetic_settings.py"
+        evidence = trace_geometry_paths([fixture], {
+            ("source_1.py", "SyntheticJointSettings"): {"socket_opening_diameter"}})
+        socket = evidence["socket_opening_diameter"]
+        self.assertEqual(socket["possible_path_count"], 1)
+        self.assertEqual(socket["examples"][0]["recognized_api"],
+                         "bpy.ops.mesh.primitive_cylinder_add")
+        self.assertFalse(socket["geometry_effect_verified"])
+
     def test_variable_reassignment_clears_alias_before_call(self):
         file = self.source(
             "import bpy\nfrom bpy.props import FloatProperty\n"

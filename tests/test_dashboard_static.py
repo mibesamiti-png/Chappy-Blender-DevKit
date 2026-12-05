@@ -20,7 +20,7 @@ class DashboardStaticTests(unittest.TestCase):
         self.assertNotRegex(page, r"<script[^>]*\bsrc\s*=")
         for identity in ("refresh", "automatic", "sound", "teamA", "teamB",
                          "teamC", "teamD", "progress", "cadence", "tasks",
-                         "previewSound", "teamSummary", "teamLead",
+                         "previewSound", "soundVolume", "soundVolumeValue", "teamSummary", "teamLead",
                          "waitAfterBCD", "aLead", "taskCounts", "openTasks", "activitySummary", "prActivity"):
             self.assertIn('id="' + identity + '"', page)
         self.assertIn("api.github.com/repos/", page)
@@ -45,7 +45,7 @@ class DashboardStaticTests(unittest.TestCase):
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume,openTaskSummary,developmentActivity};",
+            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume,openTaskSummary,parseVolume,developmentActivity};",
             1,
         )
         js = """
@@ -55,6 +55,7 @@ global.document = { addEventListener(){}, getElementById(id) {
   return elements[id] || (elements[id] = {textContent:'',addEventListener(){},setAttribute(){}});
 }};
 const dashboard = """ + script + """;
+for(const [input,expected] of [[null,100],["",100],["0",0],["1",1],["40",40],["100",100],["101",100],["-1",100],["NaN",100],["1.5",100],[" 40",100]])assert.equal(dashboard.parseVolume(input),expected);
 const taskState={next_actions:[
   {id:'NEXT-024',status:'in_progress',priority:24},
   {id:'NEXT-004',status:'deferred',priority:1},
