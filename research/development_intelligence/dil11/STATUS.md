@@ -30,3 +30,6 @@ Initial investigation closed as provisional advisory candidate. Actual paired mo
 Active: scoped public ref audit complete; sanitized archive observed, recovery completeness and cause unknown. [Incident](DURABILITY_INCIDENT.md), [frozen method](DURABILITY_METHOD.md). Next one fixed comparison and bounded actual non-sensitive readback test; no GL edits or recovery.
 
 Phase 1 frozen result PASS: [comparison](DURABILITY_RESULTS.md), no post-result tuning. Next isolated non-sensitive actual readback test and final advisory handoff; no GL recovery.
+
+## Durability closure (2026-12-06)
+[DURABILITY_FINAL_HANDOFF.md](DURABILITY_FINAL_HANDOFF.md): phase 1 gate PASS; actual local Git 7/7 classification after workspace loss, only 3/7 authoritative records verified by design. No actual GL restoration, host-loss/ACL or production proof. Research closed, owner adoption separate; addon feedback remains independent. Final docs CI separate.

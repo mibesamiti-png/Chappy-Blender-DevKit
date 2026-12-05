@@ -1,6 +1,6 @@
 # DIL-11 concrete follow-up — research durability and missing records
 
-2026-12-06 JST. ACTIVE / SCOPED PUBLIC AUDIT COMPLETE / COMPARISON FROZEN / NOT ADOPTED. User-directed next research candidate. DIL-11 initial study explicitly included public-safe save lag and private-only save controls; this incident extends its real-world evidence and completion contract, rather than creating a duplicate numbered study. DIL-03 checkpoint/external asset consistency is a reusable related research boundary, not reopened implementation. DIL-12–14 and green-CI follow-up stay closed. Individual addon pilot priority remains unchanged when actual feedback is available.
+2026-12-06 JST. RESEARCH COMPLETE IN BOUNDED SCOPE / NOT ADOPTED. User-directed next research candidate. DIL-11 initial study explicitly included public-safe save lag and private-only save controls; this incident extends its real-world evidence and completion contract, rather than creating a duplicate numbered study. DIL-03 checkpoint/external asset consistency is a reusable related research boundary, not reopened implementation. DIL-12–14 and green-CI follow-up stay closed. Individual addon pilot priority remains unchanged when actual feedback is available.
 
 ## User-reported incident, not independently reconstructed at registration
 Geometry Lab human-model research reportedly reached GL-RIG-07U with implementation, native Blender verification, ZIP outputs and chat reports, while the checked existing research branch had no records after 2026-11-30. User inquiry exposed the gap. Scope of checked refs, exact missing records, latest actual state, surviving artifacts, and causal mechanism have not been independently verified by DIL. Do not infer all refs lack records or that privacy constraints caused the omission. Distinguish report, directly observed durable records, and hypotheses. Do not copy private meshes/images/BLEND, raw chats, private archive content or personal identifiers into public records. No recovery inventory or private data access in this registration.
@@ -32,3 +32,6 @@ Registration only: no incident verification, recovery, experiments or new automa
 
 ## Phase 1 first result
 [DURABILITY_RESULTS.md](DURABILITY_RESULTS.md), [raw](DURABILITY_FIRST_RESULT.json). Gate PASS. Risk vs immediate modeled writes 20/26, unretained 2/1; ordinary-loss and wrong-ref cases remain. Next actual isolated readback/recovery evidence only. No real costs or actual AI measured.
+
+## Closure
+[Final advisory handoff](DURABILITY_FINAL_HANDOFF.md), [actual local Git output](DURABILITY_GIT_RESULT.json), [reproduction](durability_git.py). Phase 1 narrow screening PASS; phase 2 7/7 correct classifications, 3/7 verified on nominated ref, deliberately incomplete. Cause of original GL omission and overall recovery still unknown; no production change or monitoring. Stop.

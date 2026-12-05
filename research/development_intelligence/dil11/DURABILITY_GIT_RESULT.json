@@ -1,0 +1,33 @@
+{
+  "git": "git version 2.47.3",
+  "source_sha256": "103bb32f6716ce9777c557e64b6acc4763303ad52787fb08780f54c2bfa56c8a",
+  "authoritative_commit": "e544a8cbf7e058fff22ff50aceb81901fb7450db",
+  "other_commit": "5a4b02d654c8e560f1f66fe2fb8234a80b2bda47",
+  "observed": {
+    "A": "VERIFIED",
+    "B": "STALE_OR_PARTIAL",
+    "C": "STALE_OR_PARTIAL",
+    "D": "WRONG_REF",
+    "E": "MISSING",
+    "F": "VERIFIED",
+    "G": "VERIFIED"
+  },
+  "gold": {
+    "A": "VERIFIED",
+    "B": "STALE_OR_PARTIAL",
+    "C": "STALE_OR_PARTIAL",
+    "D": "WRONG_REF",
+    "E": "MISSING",
+    "F": "VERIFIED",
+    "G": "VERIFIED"
+  },
+  "exact": 7,
+  "original_workspace_deleted": true,
+  "fresh_clone_verified": true,
+  "private_retained_separately": true,
+  "private_absent_from_checked_public_snapshots": true,
+  "unresolved_ref_is_unknown": true,
+  "overall": "INCOMPLETE",
+  "lost_ack_simulated_at_caller": true,
+  "scope": "local Git, synthetic data, no remote host loss or ACL proof"
+}
