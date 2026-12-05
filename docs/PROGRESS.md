@@ -1576,3 +1576,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-06 JST — A限定成果の引き継ぎ照合（候補）
 
 #237実匿名API5/5 HTTP200（非統合）、#238タスク全件表示・詳細保持 dev 845cc77b9784 独立7CI、#240音量0/40%・再読込保持 dev e7078e95c6cb 独立7CI（候補4/4、独立7/7）。#241 dev bc5523c3ffcb 候補5/5、独立6/7観測時点、Blender47545857237の全3版link工程成功・関節回帰実行中。実Windows可聴音/OSタブ/長時間休止/任意実データ因果は未検証。STATEのGLB-010/DASH-001/NEXT-009/NEXT-024と節目を既存render規則に沿って照合更新する候補。正式v0.17.0、last_verified、44要件/24 NEXT各状態、#125 rev35 paused、main/R32/Pagesを維持。生成器の実行・CIは未実施。#241の独立受入後に証拠を確定してからPR化する。
+
+## 2026-12-06 JST — #241 独立受入確定・引き継ぎ照合
+
+#241 dev bc5523c3ffcb7017dfe1a2fb10eefd08faae5afc 独立7/7（Python47545857267 Windows47545857262 Blender47545857237 Chromium47545857265 Handoff47545857547 Kit47545857258 Skill47545857247）、追加prime47545857313成功。Blender独立3版job145754195346/145754195537/145754195541で実ログCBDK_GLB010_METHOD_IMPORT_PASS、Windows145754195196背景18成功。候補5/5＋独立7/7、再試行0。前回観測時6/7から確定。STATE・引き継ぎに#237/238/240/241を反映する文書候補、正式版/44要件/24 NEXTの状態/last_verified/#125維持。手元で生成器は未実行、既存Handoff CIで生成一致を確認する。実ユーザー因果、Windows可聴音/GUI、OSタブ切替未確認。
