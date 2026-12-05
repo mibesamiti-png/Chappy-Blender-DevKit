@@ -1,0 +1,238 @@
+{
+  "source": {
+    "run_id": 46351555304,
+    "job_id": 141626035159,
+    "attempt": 1,
+    "head": "6fe36fcdcb5b6bc0f8157dd7b47142bdf4901150",
+    "artifact_id": 15345953560
+  },
+  "prep": {
+    "512": {
+      "median_parent_roundtrip_ms": 1232.688,
+      "work": {
+        "node_visits": 436384,
+        "samples": 33568,
+        "triangle_evaluations": 268544
+      }
+    },
+    "1024": {
+      "median_parent_roundtrip_ms": 2099.019,
+      "work": {
+        "node_visits": 995040,
+        "samples": 66336,
+        "triangle_evaluations": 530688
+      }
+    },
+    "2048": {
+      "median_parent_roundtrip_ms": 3941.915,
+      "work": {
+        "node_visits": 2241824,
+        "samples": 131872,
+        "triangle_evaluations": 1054976
+      }
+    },
+    "dense": {
+      "elapsed_ms": 6156.734,
+      "stopped_stage": "fixed",
+      "work": {
+        "node_visits": 998055,
+        "samples": 1954,
+        "triangle_evaluations": 4000000
+      }
+    }
+  },
+  "arms": [
+    {
+      "child_cpu_seconds": 8.913472999999998,
+      "pair": 1,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8044065540000247,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.088789980999991,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.44791487200001256,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4412830850000091,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.782394492000037,
+      "wall_seconds": 8.784513118999996,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 8.911370000000002,
+      "pair": 1,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8064285170000005,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.131000456999999,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4449398520000045,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4390326639999955,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.82140149,
+      "wall_seconds": 4.572069628999998,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 8.943438999999998,
+      "pair": 2,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8749816330000044,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.1001839949999805,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.44586939200002007,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4350488140000266,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.856083834000032,
+      "wall_seconds": 4.5371195150000005,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 9.001629999999999,
+      "pair": 2,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8559348649999947,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.1016880699999945,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4567788110000208,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4501355610000246,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.864537307000035,
+      "wall_seconds": 8.86659437199998,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 9.029493000000002,
+      "pair": 3,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8277201460000185,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.159599792999984,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.45754468999999176,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4456157669999925,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.890480395999987,
+      "wall_seconds": 8.892584774,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 8.940562000000007,
+      "pair": 3,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.8383492190000084,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.104570771999988,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.45865841899998827,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4486171899999931,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 8.850195599999978,
+      "wall_seconds": 4.555044099000014,
+      "workers": 2
+    }
+  ],
+  "summary": {
+    "all_pairs_faster": true,
+    "expected_matches": 24,
+    "median_parallel_seconds": 4.555044099000014,
+    "median_serial_seconds": 8.86659437199998,
+    "paired_child_cpu_ratios": [
+      0.9997640650283008,
+      0.9935355041253638,
+      0.9901510527778253
+    ],
+    "paired_wall_ratios": [
+      0.5204693267645173,
+      0.5117093806983968,
+      0.5122294827391447
+    ],
+    "report_matches": 24,
+    "scope": "four untimed R20 cases only; not CI speedup or adoption"
+  }
+}

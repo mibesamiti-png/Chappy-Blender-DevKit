@@ -1,0 +1,97 @@
+{
+  "source": {
+    "head": "f6a7033429927229691f5b2e263dc6d3372cd8f1",
+    "run_id": 46354371467,
+    "job_id": 141634922984,
+    "artifacts": [
+      {
+        "id": 15348470018,
+        "name": "dil12-packing-f6a7033429927229691f5b2e263dc6d3372cd8f1",
+        "size": 232753,
+        "expired": false
+      }
+    ]
+  },
+  "context": {
+    "head": "95117011924588a7b57758a4d26d7564859539bd",
+    "affinity": 4,
+    "versions": [
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "logical_cores": 4
+  },
+  "result": {
+    "arms": {
+      "serial": {
+        "wall_seconds": 110.504300502,
+        "child_cpu_seconds": 103.031115,
+        "rows": [
+          {
+            "version": "3.11",
+            "seconds": 37.414282368,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          },
+          {
+            "version": "3.12",
+            "seconds": 40.523045119,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          },
+          {
+            "version": "3.13",
+            "seconds": 32.550347732000006,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          }
+        ]
+      },
+      "parallel": {
+        "wall_seconds": 47.371453272,
+        "child_cpu_seconds": 135.691955,
+        "rows": [
+          {
+            "version": "3.11",
+            "seconds": 47.21519949399999,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          },
+          {
+            "version": "3.12",
+            "seconds": 41.252873999,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          },
+          {
+            "version": "3.13",
+            "seconds": 47.36475521999998,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1356,
+            "rows_sha256": "1562724c7d52cd04a759608c50839658042c8754dff1f55a6022c0e19913080f",
+            "exit_code": 0
+          }
+        ]
+      }
+    },
+    "same_version_outcomes_match": true,
+    "scope": "one paired trial, no actual separate-runner counterfactual; preparation excluded"
+  }
+}

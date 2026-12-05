@@ -1,0 +1,16 @@
+# DIL-11 Phase 3a — bounded actual DIL task, reproduction gap
+
+2026-11-29 JST. Starting head 8ad2fe241173bb442ae638769ffef5baad7c55ba, ordinary exact-head CI 3/3 (46245299992, 46245300021, 46245300013). Goal: verify the previously recorded raw-stage experiment is reproducible by another developer without inventing a new detector. Owner continued DIL-11; this concrete task was selected by the assistant within research scope.
+
+## Observed issue and decision
+RAW_METHOD.md says Node reproduction reads archived JSON, but the starting tree contained extract.mjs (exports only), RAW_RESULT.json and RAW_QUESTIONS.json, with no raw replay entry point. This is an actual delivery/reproducibility gap, not merely an artificial event. Existing phase-1 replay and field scripts were inspected as pattern references; reuse the frozen extractor unchanged. Do not reinterpret ordinary green CI as validation of the research CLI. No mandatory user intervention or new general supervision framework.
+
+## Implementation and observed verification
+New raw_replay.mjs imports existing extractor, matches archived question and job identity, rechecks output/evidence and expected stage, requires four unknown controls, and exits nonzero on an assertion failure. Run `node raw_replay.mjs` in this directory. Existing frozen source, original observations, questions and reported results unchanged.
+
+- Local Node v22.16.0: actual CLI executed on a locally reconstructed projection of the eight archived records and four controls (only relevant fields, not the full byte-identical archive); exit 0, 8 records and 4 controls pass. Four deliberate local fixture mutations (missing record, wrong job ID, wrong evidence, wrong control) each returned exit 1. The exact local extractor Git blob matched 3937241067b73107a2385724979ca3dc9a1ba9a9; local tested runner Git blob 3f130fc5076aac7826540c2b007177a4e80db9b6.
+- Actual full GitHub archive f04423c2b113cf8c6829d7a46d7d319b0edaae79 and question blob 66a9f0515af3810406216f54b75febc126b1223e: directly read and executed the same extractor function in Code Mode (exact function source string checked), all eight records and four controls matched expected outputs including failed-step names and identity. The Node CLI was not run with the full original file, so this is split verification, not an end-to-end byte-identical archive run.
+- No new GitHub Actions jobs or shared workflows configured. No independent baseline agent, blind test or longitudinal session comparison. Actual AI tokens, elapsed development time, and causal gains unmeasured. Zero additional clarification/correction requests by user during this task; cannot infer reduced user burden from this single uncontrolled case.
+
+## Completion and stop
+One actual reproducibility gap identified and repaired; one new executable entry point, no duplicate classifier, frozen evidence retained. This demonstrates a concrete application of the delivery audit, not proof that the audit improved an independent agent. End this bounded task; do not generate further synthetic cases solely for scores. Further research needs a genuinely distinct matched task/context or observed operational evidence. No deployment, handoff trigger or changes outside DIL ownership.
