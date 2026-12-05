@@ -37,6 +37,7 @@
   .taskcounts{margin:12px 0;color:#a9b9ce;font-size:12px;line-height:1.6}.taskdetail{margin-top:6px;color:#a9b9ce;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.taskdetail summary{cursor:pointer;color:#9cc3ff}
   .recent{display:flex;flex-direction:column;gap:9px}.recententry{display:flex;gap:11px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #27374d;padding-bottom:9px}
   .recententry:last-child{border:0}.recenttitle{font-size:12px;line-height:1.5}.recenttime{white-space:nowrap;color:#93a9c5;font-size:11px}
+  .activityrow{border-top:1px solid #27374d;padding:12px 0}.activityrow:first-child{border:0;padding-top:0}.activityrow .recenttitle{display:block;font-weight:700;overflow-wrap:anywhere}.activityrow .taskbody{margin-top:4px}.activityrow .pill{margin-top:6px}
   .notice{font-size:12px;line-height:1.65;color:#9baec9;border-top:1px solid #293951;margin-top:24px;padding-top:17px}
   .alert{background:#392b24;border:1px solid #806043;border-radius:10px;padding:10px 13px;color:#ffe0b6;font-size:12px;line-height:1.55;margin-bottom:15px}
   .hidden{display:none!important}#flash{font-size:12px;color:#a5efc9}#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -86,6 +87,13 @@
       <article class="panel" id="teamC"><div class="teamline"><div class="initial">C</div><div><div class="teamname">UI・生成</div><div class="teamrole">登録・解除・安全性</div></div></div><span class="pill" id="statusC">読み込み中</span><div class="teamdesc" id="detailC">―</div><a class="smalllink hidden" id="linkC" target="_blank" rel="noopener noreferrer">PRを開く</a></article>
       <article class="panel" id="teamD"><div class="teamline"><div class="initial">D</div><div><div class="teamname">Extensions</div><div class="teamrole">配布前診断・品質</div></div></div><span class="pill" id="statusD">読み込み中</span><div class="teamdesc" id="detailD">―</div><a class="smalllink hidden" id="linkD" target="_blank" rel="noopener noreferrer">PRを開く</a></article>
     </div>
+  </section>
+
+  <section class="section panel" aria-label="開発PRとCIの観測状況">
+    <h2>開発PR・CIの観測状況</h2>
+    <p class="sub">正式割当とは別の観測欄。PRが開いていることは、AIが実行中であることを意味しません。</p>
+    <div class="taskcounts" id="activitySummary">GitHubを確認中</div>
+    <div id="prActivity"></div>
   </section>
 
   <section class="section two">
@@ -273,6 +281,44 @@
       root.appendChild(li)
     }
   }
+  function activityCounts(runs,sha,prNumber){
+    const counts={ok:0,running:0,failed:0,other:0,missing:0};
+    for(const name of REQUIRED.concat(EXTRA)){
+      const run=sha?latestWorkflow(runs,name,sha,"pull_request",prNumber):null;
+      if(!run){counts.missing++;continue}
+      if(run.status!=="completed")counts.running++;
+      else if(run.conclusion==="success")counts.ok++;
+      else if(run.conclusion==="failure"||run.conclusion==="timed_out"||run.conclusion==="action_required")counts.failed++;
+      else counts.other++
+    }
+    return counts
+  }
+  function developmentActivity(prs,runs){
+    const relevant=prs.filter(p=>p&&Number.isSafeInteger(p.number)&&p.base&&p.base.ref===BRANCH&&["A","B","C","D"].some(team=>hasTeam(p,team)));
+    const open=relevant.filter(p=>p.state==="open"&&!p.merged_at).sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)||b.number-a.number);
+    const merged=relevant.filter(p=>p.merged_at&&Number.isFinite(Date.parse(p.merged_at))).sort((a,b)=>Date.parse(b.merged_at)-Date.parse(a.merged_at)||b.number-a.number)[0]||null;
+    const rows=open.map(pr=>({pr,kind:"open",sha:pr.head&&pr.head.sha,counts:activityCounts(runs,pr.head&&pr.head.sha,pr.number)}));
+    if(merged)rows.push({pr:merged,kind:"merged",sha:merged.merge_commit_sha,counts:activityCounts(runs,merged.merge_commit_sha)});
+    return {openCount:open.length,rows}
+  }
+  function renderActivity(prs,runs){
+    const root=$("prActivity");clearChildren(root);
+    const activity=developmentActivity(prs,runs);
+    setText("activitySummary","取得範囲内の開発PR: 未マージ "+activity.openCount+"件 / 最新の統合1件（存在する場合）");
+    if(!activity.rows.length){addItem("div","対象PRを取得できませんでした","sub",root);return}
+    for(const row of activity.rows){
+      const {pr,kind,counts:c}=row,div=document.createElement("div");div.className="activityrow";
+      const link=addItem("a","#"+pr.number+" "+cap(pr.title,150),"recenttitle",div);
+      link.href="https://github.com/"+REPO+"/pull/"+pr.number;link.target="_blank";link.rel="noopener noreferrer";
+      const label=kind==="merged"?"最新統合":pr.draft?"ドラフトPR":"未マージPR";
+      addItem("div",label+" / "+(row.sha?"SHA "+cap(row.sha,12):"SHA不明")+" / "+fmtDate(kind==="merged"?pr.merged_at:pr.updated_at),"taskbody",div);
+      const state=kind==="merged"&&c.ok===7?"独立CI 7/7 成功":c.failed?"CI失敗を観測":c.running?"CI実行・待機を観測":kind==="merged"?"独立CI未確認あり":"候補CIの観測";
+      addItem("span",state,"pill "+(c.failed?"error":c.running?"running":kind==="merged"&&c.ok===7?"done":""),div);
+      addItem("div","成功 "+c.ok+" / 実行・待機 "+c.running+" / 失敗 "+c.failed+" / その他 "+c.other+" / 未観測 "+c.missing,"taskbody",div);
+      if(kind==="open")addItem("div","候補CIは変更範囲で異なるため、未観測を失敗・合格とは判定しません。","metric-note",div);
+      root.appendChild(div)
+    }
+  }
   function renderRecent(prs){
     const root=$("recent");clearChildren(root);
     const recent=prs.filter(p=>["A","B","C","D"].some(team=>hasTeam(p,team))).slice().sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)).slice(0,5);
@@ -376,7 +422,7 @@
       const state=decodeContent(fetched[0]),prs=fetched[1],runs=(fetched[2]||{}).workflow_runs||[],dispatch=dispatchStatus(fetched[3]),q=roundFromQueue(fetched[4]);
       if(!Array.isArray(prs)||!Array.isArray(runs))throw Error("GitHub応答を解析できません");
       const round=dispatch.round;
-      renderMetrics(state,round,prs);renderSpeed(round,prs,runs,dispatch);renderTasks(q.round===round?q.section:"",round,state,dispatch);renderRecent(prs);
+      renderMetrics(state,round,prs);renderSpeed(round,prs,runs,dispatch);renderTasks(q.round===round?q.section:"",round,state,dispatch);renderRecent(prs);renderActivity(prs,runs);
       setText("roundNote",(dispatch.state==="active"?(dispatch.phase==="integration_support"?"統合補助":"通常開発"):"休止・未割当")+" ／ #125 rev "+dispatch.revision+" ／ 正式版 v"+(state.release&&state.release.current||"―"));
       const items=["A","B","C","D"].map(team=>({team,item:teamStatus(team,round,prs,runs,dispatch)}));
       items.forEach(x=>showTeam(x.team,x.item));renderSummary(items,round,dispatch);announce(items);

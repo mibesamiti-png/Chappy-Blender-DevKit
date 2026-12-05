@@ -21,7 +21,7 @@ class DashboardStaticTests(unittest.TestCase):
         for identity in ("refresh", "automatic", "sound", "teamA", "teamB",
                          "teamC", "teamD", "progress", "cadence", "tasks",
                          "previewSound", "soundVolume", "soundVolumeValue", "teamSummary", "teamLead",
-                         "waitAfterBCD", "aLead", "taskCounts", "openTasks"):
+                         "waitAfterBCD", "aLead", "taskCounts", "openTasks", "activitySummary", "prActivity"):
             self.assertIn('id="' + identity + '"', page)
         self.assertIn("api.github.com/repos/", page)
         self.assertIn("raw.githubusercontent.com/", page)
@@ -45,7 +45,7 @@ class DashboardStaticTests(unittest.TestCase):
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume,openTaskSummary,parseVolume};",
+            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume,openTaskSummary,parseVolume,developmentActivity};",
             1,
         )
         js = """
@@ -113,6 +113,27 @@ const a31={...a,number:221,title:'[A][R31 F022-03] Integrated development kit in
 const current=runsFor(seven,'merge-a','pull_request');
 assert.equal(dashboard.teamStatus('A',31,[a31],current).state,'done');
 assert.equal(dashboard.teamStatus('A',31,[a31],current).completedId,'31:A');
+const dev='feature/v0.18-shape-diagnostics';
+const activityPRs=[
+  {...a31,state:'closed',base:{ref:dev}},
+  {number:240,title:'[A] Individual dashboard',base:{ref:dev},state:'open',draft:true,head:{sha:'candidate-240'},updated_at:'2026-11-08T06:00:00Z'},
+  {number:241,title:'[A] Closed experiment',base:{ref:dev},state:'closed',head:{sha:'closed'},updated_at:'2026-11-08T07:00:00Z'},
+  {number:25,title:'[A] Formal release',base:{ref:'main'},state:'open',head:{sha:'release'}},
+  {number:115,title:'[Research] Research',base:{ref:dev},state:'open',head:{sha:'research'}}
+];
+const activityRuns=current.concat(runsFor(five,'candidate-240','pull_request').slice(0,2),
+  [{...runsFor([five[2]],'candidate-240','pull_request')[0],status:'in_progress',conclusion:null}],
+  [{...runsFor([five[3]],'candidate-240','pull_request')[0],conclusion:'failure'}],
+  [{...runsFor([five[4]],'candidate-240','pull_request')[0],conclusion:'cancelled'}],
+  runsFor(['CBDK Blender verified archive cache prime'],'candidate-240','push'),
+  runsFor([seven[5]],'old-head','pull_request'));
+const activity=dashboard.developmentActivity(activityPRs,activityRuns);
+assert.equal(activity.openCount,1);
+assert.deepEqual(activity.rows.map(x=>[x.pr.number,x.kind]),[[240,'open'],[221,'merged']]);
+assert.deepEqual(activity.rows[0].counts,{ok:2,running:1,failed:1,other:1,missing:2});
+assert.deepEqual(activity.rows[1].counts,{ok:7,running:0,failed:0,other:0,missing:0});
+assert.equal(dashboard.developmentActivity(activityPRs,[]).rows[1].counts.missing,7);
+assert.equal(dashboard.developmentActivity([],activityRuns).rows.length,0);
 const cacheOnly=runsFor(['CBDK Blender verified archive cache prime'],'merge-a','push');
 assert.notEqual(dashboard.teamStatus('A',31,[a31],cacheOnly).state,'done');
 assert.notEqual(dashboard.teamStatus('A',31,[a31],current.slice(1).concat(runsFor([seven[0]],'merge-a','push'))).state,'done');
