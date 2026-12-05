@@ -52,4 +52,8 @@ jobs:
           retention-days: 14
           if-no-files-found: error
       # Never upload browser_synthetic.html or any private GLB-derived viewer.
+      # One-shot evidence branch only; never merge this network-dependent step.
+      - name: Bounded anonymous live dashboard browser observation (experiment only)
+        timeout-minutes: 2
+        run: node scripts/dashboard_live_api_observation.mjs
 
