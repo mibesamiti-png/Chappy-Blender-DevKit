@@ -30,7 +30,7 @@ const browser=await chromium.launch({headless:true});
 try {
   const page=await browser.newPage({viewport:{width:1366,height:768}});
   const errors=[],unexpected=[],requests=[];
-  let mode="paused", revision=35, runs=[], rawFails=false, failIssue=false;
+  let mode="paused", revision=35, runs=[], rawFails=false, failIssue=false, holdState=null;
   page.on("pageerror",e=>errors.push(e.message));
   // Observe actual AudioContext oscillator starts, not human audibility.
   await page.addInitScript(()=>{
@@ -64,7 +64,7 @@ try {
       unexpected.push(req.url());await route.abort();return;
     }
     switch(url.pathname.slice(prefix.length)){
-      case "/contents/docs/project/STATE.json": data=encoded(JSON.stringify(state));break;
+      case "/contents/docs/project/STATE.json": if(holdState)await holdState;data=encoded(JSON.stringify(state));break;
       case "/contents/docs/PARALLEL_ROLLING_QUEUE.md": data=encoded(queue);break;
       case "/issues/125":
         if(failIssue){status=403;headers["x-ratelimit-remaining"]="0";data={message:"rate limited"};}
@@ -140,7 +140,50 @@ try {
   await page.waitForFunction(()=>document.getElementById("sound").getAttribute("aria-pressed")==="true");
   await refresh();
   assert.equal(await count(),0,"Completion re-announced after reload");
+  // Exercise the real listener in Chromium with controlled visibility/time;
+  // this is not a physical OS tab switch or an actual GitHub API request.
+  const batches=()=>requests.filter(x=>x.includes("/contents/docs/project/STATE.json?")).length;
+  const resume=async(visibility,advance)=>page.evaluate(({visibility,advance})=>{
+    if(!window.__cbdkResumeClock){
+      const realNow=Date.now.bind(Date);
+      window.__cbdkResumeClock={realNow,offset:0};
+      Date.now=()=>realNow()+window.__cbdkResumeClock.offset;
+    }
+    window.__cbdkResumeClock.offset+=advance;
+    Object.defineProperty(document,"visibilityState",{configurable:true,value:visibility});
+    document.dispatchEvent(new Event("visibilitychange"));
+  },{visibility,advance});
+  const beforeResume=batches();
+  await resume("visible",300000); // auto remains OFF
+  await page.waitForTimeout(150);
+  assert.equal(batches(),beforeResume,"Auto OFF must suppress resume refresh");
+  await page.locator("#automatic").click();
+  assert.equal(await page.locator("#automatic").getAttribute("aria-pressed"),"true");
+  await resume("hidden",0);
+  await page.waitForTimeout(150);
+  assert.equal(batches(),beforeResume,"Hidden event must not refresh");
+  let releaseState;
+  holdState=new Promise(resolve=>{releaseState=resolve});
+  try{
+    await resume("visible",0);
+    await page.waitForFunction(()=>document.getElementById("refresh").disabled);
+    // Another visible event during the outstanding batch must not duplicate it.
+    await resume("visible",300000);
+    assert.equal(await page.locator("#refresh").isDisabled(),true);
+  }finally{releaseState();holdState=null}
+  await settle();
+  assert.equal(batches(),beforeResume+1,"Stale visible resume must fetch once");
+  assert.equal(await txt("connection"),"更新成功");
+  assert.equal(await count(),0,"Resume must not replay known completions");
+  await resume("visible",-300000);
+  await page.waitForTimeout(150);
+  assert.equal(batches(),beforeResume+1,"Fresh visible resume must not fetch again");
+  await page.evaluate(()=>{
+    Date.now=window.__cbdkResumeClock.realNow;
+    delete document.visibilityState;
+    delete window.__cbdkResumeClock;
+  });
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
-  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed synthetic_http_only");
+  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed visibility_resume_simulated stale_once busy_suppressed auto_off fresh_suppressed synthetic_http_only");
 }finally{await browser.close()}
