@@ -1554,3 +1554,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-05 JST — NEXT-024 stale tab resume candidate
 
 #234 dev 4660394f6db260c985eecef7ed6ebb0c40df66d9 独立7/7＋prime成功、Windows mesh GUI準備受入のみ。明示dispatch操作が現接続にないためNEXT-002は起動待ち、Notion/PRに記録済み。通常CIの起動条件は迂回変更しない。独立既存NEXT-024を優先し、dashboardにvisibilitychange未実装という具体的不足を確認。自動ON・visible・未取得中・最終取得開始5分以上（または時計巻戻り）のみ1回即時取得しタイマー再設定。背景ポーリング、通知dedup、API制限、権限維持。Node境界7条件と既存実Chromiumの制御したvisibility/time・合成HTTP・取得中抑止/auto OFF/hidden/fresh/通知再発なしを追加。実OSタブ切替・実API/Windows可聴音未検証、候補CI未確認。#125 rev35 paused、R32/main/正式版/Pages/STATE変更なし。
+
+## 2026-12-05 JST — #234/#235 accepted evidence ledger synchronization candidate
+
+#234 dev 4660394f6db260c985eecef7ed6ebb0c40df66d9 独立7/7＋prime、Blender47514374154 全4環境、Windows背景18/18・実GUI2件skip、既存Linux複数7状態一致。Windows固定mesh GUI準備のみ受入、明示dispatchなし（現接続に起動機能なし）。#235 dev f84e2b0e8039b5ff9139a58e563c7c3c575b6f9c 修正後候補4/4、独立7/7＋prime（Python47519118582 Windows47519118605 Chromium47519118604 Handoff47519118623 Kit47519118591 Skill47519118588 Blender47519118567）。実Chromium job145671252815 の制御visibility/time・合成HTTPで復帰即時1回、OFF/hidden/busy/fresh抑止・通知dedup成功。初回テスト文字列衝突を2行修正、製品変更なし。Python1439×3（8 skip）、kit520/520 HEAD一致、Linux複数7状態再照合、Windows背景18/18、実GUI2件skip。両PR/Notion同期確認済み。GUI-001/DASH-001 partial、NEXT-002/024継続、受入証拠のみSTATEと生成HANDOFFに同期する候補。実OSタブ切替/長時間休止/実API/Windows可聴音/実GUI/実データ未検証。44要件/24 NEXT/last_verified/main/正式版/#125 rev35 paused/R32なし維持。候補CI未確認。
