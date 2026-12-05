@@ -43,7 +43,7 @@
 |---|---|---|---|
 | R45A | 胴から膝までの全体輪郭を再比較し、同じ近似ガイドを用いて膝部まで拡張。 | 後続基準A04は345頂点・320四角面。A01で再使用したガイドとの残差が減った。 | 膝までの細りを見やすくしたが、臀部の折れと前側接続は未解決。A04は診断用。 |
 
-- R45B–Z・R46A–Jの35回は既存コミットの本文差分（`research/organic_shape_phase213/README.md`）で記録を確認したため、新規復旧には数えない。R45Xは[既存コミット](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/commit/67cb0dfde5db85f74bb6649a6936f0ec8d06b14e)があるが、私有原ZIPは未取得。他34回は回別ZIPも照合した。
+- R45B–Z・R46A–Jの35回は既存コミットの本文差分（`research/organic_shape_phase213/README.md`）で記録を確認したため、新規復旧には数えない。R45Xは[既存コミット](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/commit/67cb0dfde5db85f74bb6649a6936f0ec8d06b14e)があるが、原本の回別ZIPと全再現コードは未発見。ただしR45Y同梱の同じ候補モデルを確認。ほか34回は回別ZIPも照合した。
 - R47A以降の一般有機曲面・再トポロジー研究は今回の人体造形記録と分ける。
 
 ## 再現材料・公開範囲
