@@ -1586,3 +1586,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 #238 dev 845cc77b9784d210567559fd69f8b95fde53be7f 独立7/7、Chromium145731719601で課題一覧・保留区別・詳細維持実測成功。正式ラウンド休止時に個別PR/CIが見えにくい課題へ、既存PR/Actions取得のみを使用した開発ブランチ向けチーム名義の未マージPRと最新統合1件の観測欄を追加する候補。候補の変更範囲別CIと統合7系統を区別、実行中とPR存在を同一視しない。研究/main/閉鎖未マージ除外、追加API/依存なし、#125/通知/STATE/正式版維持。候補CI未確認。
 
 #239旧候補73cf2ffc996bの4系統成功を確認。#240音量と#242引き継ぎを含むdev de1f2a5c43d0との競合を解消し、既存音量・通知・STATE・手動起動設定を維持して同一PRで再検証する。新HEADのCIは未確認。正式版/main/R32/#125/last_verified変更なし。
+
+## 2026-12-06 JST — #239 開発PR・CI観測欄の限定受入
+
+旧候補73cf2ffc996bの4CI後、#240/#242を含むdevとの競合を5ファイルで解消。新候補2ff4c5eea0de 4/4（Python47569935630 Windows47569935633 Chromium47569935677 Handoff47569935671）、統合dev 76f4384b0664dcd7da1e5873a3b7270d1647cd43 独立7/7（Python47570402085 Windows47570402262 Blender47570402080 Chromium47570402272 Handoff47570402282 Kit47570402090 Skill47570402267）、追加prime47570402256成功。候補/dev tree完全一致。全実行ジョブのstep失敗0、Blender4環境成功、Windows GUI2工程は明示dispatchなしでskip。実Chromium job145831675397に individual_pr_activity/exact_merge_ci/candidate_observation_only と volume_zero/gain/persist の成功marker、Python3.11 job145831675720で1442件（8 skip）。候補CIの観測は全必須合格と同義でない。実通信/実Windows可聴音/OSタブ切替/実データ/権利/配布未確認。#125 rev35 paused、正式v0.17.0/main/last_verified/44要件/24 NEXT各状態/R32維持。正本と生成文書に限定受入を反映する候補、生成器の手元実行なし、既存CIで検証する。
