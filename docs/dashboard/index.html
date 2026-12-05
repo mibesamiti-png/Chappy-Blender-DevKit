@@ -32,7 +32,8 @@
   .pill.error{background:#4c2530;color:#ffabb5}.teamdesc{margin-top:11px;color:#aebcd1;font-size:12px;min-height:55px;line-height:1.6;overflow-wrap:anywhere}
   .smalllink{display:block;margin-top:11px;font-size:12px}.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
   .tasks{list-style:none;margin:0;padding:0}.tasks li{border-top:1px solid #27374d;padding:12px 0}.tasks li:first-child{border-top:none;padding-top:0}
-  .tasktop{font-size:13px;font-weight:750;margin-bottom:4px}.taskbody{font-size:12px;color:#a9b9ce;line-height:1.6}
+  .tasktop{font-size:13px;font-weight:750;margin-bottom:4px}.taskbody{font-size:12px;color:#a9b9ce;line-height:1.6;overflow-wrap:anywhere}
+  .taskcounts{margin:12px 0;color:#a9b9ce;font-size:12px;line-height:1.6}.taskdetail{margin-top:6px;color:#a9b9ce;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.taskdetail summary{cursor:pointer;color:#9cc3ff}
   .recent{display:flex;flex-direction:column;gap:9px}.recententry{display:flex;gap:11px;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #27374d;padding-bottom:9px}
   .recententry:last-child{border:0}.recenttitle{font-size:12px;line-height:1.5}.recenttime{white-space:nowrap;color:#93a9c5;font-size:11px}
   .notice{font-size:12px;line-height:1.65;color:#9baec9;border-top:1px solid #293951;margin-top:24px;padding-top:17px}
@@ -86,7 +87,7 @@
   </section>
 
   <section class="section two">
-    <div class="panel"><h2>次に実装・検証するもの</h2><ul class="tasks" id="tasks"><li class="sub">ローリングキューを取得しています</li></ul></div>
+    <div class="panel"><h2>次に実装・検証するもの</h2><ul class="tasks" id="tasks"><li class="sub">ローリングキューを取得しています</li></ul><h2 style="margin-top:20px">共通開発課題</h2><div class="taskcounts" id="taskCounts">STATEを確認中</div><ul class="tasks" id="openTasks"></ul></div>
     <div class="panel"><h2>最近の統合・PR</h2><div class="recent" id="recent"><div class="sub">取得しています</div></div></div>
   </section>
 
@@ -232,8 +233,40 @@
     if(dispatch&&dispatch.state!=="active"){const li=document.createElement("li");addItem("div","正式割当なし","tasktop",li);addItem("div","旧ラウンドの作業票は再開指示ではありません。","taskbody",li);list.appendChild(li)}else{
       ["B","C","D"].forEach(team=>{const li=document.createElement("li");addItem("div",team+" / R"+round,"tasktop",li);addItem("div",taskText(section,round,team),"taskbody",li);list.appendChild(li)});
     }
-    const next=(state.next_actions||[]).find(a=>a.status==="in_progress");
-    if(next){const li=document.createElement("li");addItem("div","共通の継続課題: "+next.id,"tasktop",li);addItem("div",cap(next.title,150),"taskbody",li);list.appendChild(li)}
+    renderOpenTasks(state);
+  }
+  function openTaskSummary(state){
+    if(!Array.isArray(state.next_actions))return null;
+    const counts={done:0,in_progress:0,todo:0,deferred:0,unknown:0};
+    const open=[];
+    for(const task of state.next_actions){
+      if(!task||typeof task!=="object"||!Object.hasOwn(counts,task.status)||task.status==="unknown"){counts.unknown++;continue}
+      counts[task.status]++;
+      if(task.status==="in_progress"||task.status==="todo"||task.status==="deferred")open.push(task)
+    }
+    const rank={in_progress:0,todo:1,deferred:2};
+    const priority=t=>Number.isSafeInteger(t.priority)&&t.priority>0?t.priority:Infinity;
+    open.sort((a,b)=>rank[a.status]-rank[b.status]||priority(a)-priority(b)||String(a.id).localeCompare(String(b.id)));
+    return {counts,open,total:state.next_actions.length}
+  }
+  function renderOpenTasks(state){
+    const root=$("openTasks"),expanded=new Set([...root.querySelectorAll("details[open]")].map(el=>el.dataset.taskId));
+    clearChildren(root);
+    const data=openTaskSummary(state);
+    if(!data){setText("taskCounts","共通課題の情報なし");return}
+    const c=data.counts,labels={in_progress:"継続",todo:"未着手",deferred:"保留"};
+    setText("taskCounts","完了 "+c.done+" / 継続 "+c.in_progress+" / 未着手 "+c.todo+" / 保留 "+c.deferred+" / 全 "+data.total+(c.unknown?" / 不明 "+c.unknown:""));
+    if(!data.open.length){addItem("li","表示対象の未完了課題はありません","sub",root);return}
+    for(const task of data.open){
+      const li=document.createElement("li");
+      addItem("div",labels[task.status]+" / "+cap(task.id,40)+" / 優先度 "+(Number.isSafeInteger(task.priority)&&task.priority>0?task.priority:"―"),"tasktop",li);
+      addItem("div",cap(task.title,180),"taskbody",li);
+      if(typeof task.acceptance==="string"&&task.acceptance.trim()){
+        const details=document.createElement("details");details.className="taskdetail";details.dataset.taskId=String(task.id);details.open=expanded.has(details.dataset.taskId);
+        addItem("summary","受入条件・現在の証拠","",details);addItem("div",task.acceptance,"taskbody",details);li.appendChild(details)
+      }
+      root.appendChild(li)
+    }
   }
   function renderRecent(prs){
     const root=$("recent");clearChildren(root);

@@ -21,7 +21,7 @@ class DashboardStaticTests(unittest.TestCase):
         for identity in ("refresh", "automatic", "sound", "teamA", "teamB",
                          "teamC", "teamD", "progress", "cadence", "tasks",
                          "previewSound", "teamSummary", "teamLead",
-                         "waitAfterBCD", "aLead"):
+                         "waitAfterBCD", "aLead", "taskCounts", "openTasks"):
             self.assertIn('id="' + identity + '"', page)
         self.assertIn("api.github.com/repos/", page)
         self.assertIn("raw.githubusercontent.com/", page)
@@ -45,7 +45,7 @@ class DashboardStaticTests(unittest.TestCase):
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume};",
+            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume,openTaskSummary};",
             1,
         )
         js = """
@@ -55,6 +55,21 @@ global.document = { addEventListener(){}, getElementById(id) {
   return elements[id] || (elements[id] = {textContent:'',addEventListener(){},setAttribute(){}});
 }};
 const dashboard = """ + script + """;
+const taskState={next_actions:[
+  {id:'NEXT-024',status:'in_progress',priority:24},
+  {id:'NEXT-004',status:'deferred',priority:1},
+  {id:'NEXT-009',status:'in_progress',priority:9},
+  {id:'NEXT-002',status:'in_progress',priority:2},
+  {id:'NEXT-003',status:'done',priority:3},
+  {id:'NEXT-025',status:'todo',priority:1},
+  {id:'NEXT-026',status:'unrecognized'},null]};
+const tasks=dashboard.openTaskSummary(taskState);
+assert.deepEqual(tasks.counts,{done:1,in_progress:3,todo:1,deferred:1,unknown:2});
+assert.deepEqual(tasks.open.map(x=>x.id),['NEXT-002','NEXT-009','NEXT-024','NEXT-025','NEXT-004']);
+assert.equal(tasks.total,8);
+assert.equal(taskState.next_actions[0].id,'NEXT-024');
+assert.equal(dashboard.openTaskSummary({}),null);
+assert.deepEqual(dashboard.openTaskSummary({next_actions:[]}).open,[]);
 const resume=dashboard.shouldRefreshOnResume;
 assert.equal(resume(true,true,false,0,299999),false);
 assert.equal(resume(true,true,false,0,300000),true);

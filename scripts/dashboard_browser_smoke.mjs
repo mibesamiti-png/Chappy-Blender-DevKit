@@ -12,7 +12,12 @@ const five = ["CBDK Python tests", "CBDK Windows PowerShell launcher regression"
   "CBDK durable handoff"];
 const seven = five.concat(["CBDK Windows kit package", "CBDK Agent Skill package"]);
 const state = { requirements: [{status:"implemented"},{status:"partial"}],
-  release:{current:"0.17.0",next_planned:"0.18.0"},next_actions:[] };
+  release:{current:"0.17.0",next_planned:"0.18.0"},next_actions:[
+    {id:"NEXT-024",priority:24,status:"in_progress",title:"Live dashboard",acceptance:"LIVE_ACCEPTANCE"},
+    {id:"NEXT-004",priority:1,status:"deferred",title:"Deferred install",acceptance:"DEFERRED_ACCEPTANCE"},
+    {id:"NEXT-002",priority:2,status:"in_progress",title:"Undo and Redo",acceptance:"UNDO_ACCEPTANCE <not markup>"},
+    {id:"NEXT-001",priority:6,status:"done",title:"DONE_MUST_NOT_DISPLAY"}
+  ] };
 const queue = "## R30 正式割当\n### R30 B\nSTALE_TASK_MUST_NOT_DISPLAY";
 const b = {number:9001,title:"[Team B R31] Synthetic fixture",head:{sha:"synthetic-b"},
   created_at:stamp,updated_at:stamp};
@@ -88,6 +93,14 @@ try {
   for(const team of ["A","B","C","D"])assert.match(await txt("status"+team),/休止/);
   assert.doesNotMatch(await txt("tasks"),/STALE_TASK_MUST_NOT_DISPLAY/);
   assert.equal(await txt("progress"),"75%");
+  assert.match(await txt("taskCounts"),/完了 1 \/ 継続 2 \/ 未着手 0 \/ 保留 1 \/ 全 4/);
+  assert.deepEqual(await page.locator("#openTasks .tasktop").allTextContents(),[
+    "継続 / NEXT-002 / 優先度 2","継続 / NEXT-024 / 優先度 24","保留 / NEXT-004 / 優先度 1"]);
+  assert.doesNotMatch(await txt("openTasks"),/DONE_MUST_NOT_DISPLAY/);
+  const firstDetails=page.locator('#openTasks details[data-task-id="NEXT-002"]');
+  await firstDetails.locator("summary").click();
+  assert.match(await firstDetails.innerText(),/UNDO_ACCEPTANCE <not markup>/);
+  assert.equal(await firstDetails.locator("not").count(),0);
   assert.equal(await count(),0);
   assert.equal(await txt("flash"),"");
   await page.locator("#automatic").click();
@@ -102,6 +115,8 @@ try {
   runs=makeRuns(five.slice(0,4),"synthetic-b").concat(makeRuns(["CBDK Blender verified archive cache prime"],"synthetic-merge","push"));
   await refresh();
   assert.match(await txt("statusB"),/確認中/);
+  assert.equal(await firstDetails.getAttribute("open"),"");
+  assert.match(await firstDetails.innerText(),/UNDO_ACCEPTANCE/);
   assert.doesNotMatch(await txt("statusA"),/^完了$/);
   assert.equal(await count(),3);
 
@@ -119,6 +134,8 @@ try {
   await refresh();
   assert.match(await txt("connection"),/取得失敗/);
   assert.match(await txt("errorBox"),/利用上限/);
+  assert.equal(await firstDetails.getAttribute("open"),"");
+  assert.match(await txt("taskCounts"),/継続 2/);
   assert.equal(await count(),9);
   assert.equal(await txt("round"),"R31");
   failIssue=false;rawFails=true;mode="paused";revision=37;
@@ -185,5 +202,5 @@ try {
   });
   assert.deepEqual(errors,[]);
   assert.deepEqual(unexpected,[]);
-  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed visibility_resume_simulated stale_once busy_suppressed auto_off fresh_suppressed synthetic_http_only");
+  console.log("CBDK_DASHBOARD_BROWSER_PASS paused active exact_sha cache_only_rejected preview dedup rate_limit raw_fallback reload oscillator_observed visibility_resume_simulated stale_once busy_suppressed auto_off fresh_suppressed open_tasks_sorted deferred_distinct details_persist stale_tasks_retained synthetic_http_only");
 }finally{await browser.close()}
