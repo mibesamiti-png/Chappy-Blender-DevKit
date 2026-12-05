@@ -1570,3 +1570,5 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-06 JST — NEXT-009 メソッド冒頭importの解析漏れ修正候補
 
 既存GLB-021合成ソケットfixtureの局所 `import bpy` をGLB-010が認識しなかった具体的な不足を修正する候補。メソッド先頭の明示bpy/bmesh importと一意aliasのみ追加、条件/後置/衝突/例外/パターン/明示属性変更を拒否。既存fixtureと正負例を既存テストへ追加。ASTのみ、因果・実行時束縛・実データ未確認。CI未確認、#125 rev35 paused、R32/main/正式版/STATE/last_verified変更なし。
+
+同候補の既存GLB-021結合verifierを拡張。実GLB集計→結合レビュー→triageで経路1を維持、2宣言の曖昧さ・因果未証明を維持。既存3状態の合成実測を再利用しCI設定/実験数は変更なし。CI未実施。

@@ -62,3 +62,5 @@ NEXT-008/009全体は継続。NEXT-002 GUI、実データ使用/実行、ライ�
 ## 2026-12-06 JST — メソッド冒頭の明示import（候補）
 
 GLB-010の既存合成fixture `tests/fixtures/glb021_synthetic_settings.py` はメソッド内 `import bpy` を使用するが、従来のモジュール直下import限定では構文経路を見逃す。docstringと連続するimport文の範囲で直接 `import bpy/bmesh [as alias]` を認識し、唯一の局所束縛・引数非衝突を要求。条件付き/後置import、別import、再代入/削除、global/nonlocal、例外/パターン束縛、明示module属性書換えは新経路として認めない。既存直接/局所aliasの経路形式、1段helperの制限、私有ソース非実行・因果未証明を維持。既存fixtureと制御した正負例で確認する候補（CI未確認）。
+
+既存のBlender CI `scripts/verify_glb021_experiment_link.py` に、実GLB集計から結合レビュー・triageへの経路件数1の伝達と、既存2宣言fixtureで選択しないことを3既存状態（完了/未完了/失敗）で確認する条件を追加。既存測定を再利用し、新規Blender実験やCI設定は追加しない。受入は実CI結果確認後。
