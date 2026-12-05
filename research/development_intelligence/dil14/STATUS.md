@@ -31,3 +31,6 @@ Chappy Hub / Trading Labの共同実験で、改善提案309文字が独自の30
 
 ## 2026-12-03 進捗
 [公開記録調査と次の比較方針](INCIDENT_EVIDENCE.md)。固定版報告・Hub PR39メタデータ・Lab監査を取得。309/300停止の記録と短文化提案（draft、未マージ）を確認。元の生回答/実機ログ・実AI品質は未検証。保存容量の別制約、誤数値、候補実験harnessの欠陥も報告されているため、単なる上限増減は採用しない。既存CQ実験を再実行しない。次は有限比較を固定して実行。新規CI不整合課題は [DIL-11追加検証候補](../dil11/GREEN_CI_FOLLOWUP.md) に登録、DIL-14優先を維持。前登録HEAD 1db06b7809e6d90a2e1dac10c03286041c309a79 の通常3ワークフローと研究intent checkがsuccess（実験の合格ではない）。
+
+## 2026-12-05 fixed comparison
+[Method](METHOD.md), [decision model](decision.js), [cases](CASES.json). Six development, 18 holdout, one execution after freeze, no tuning. Previous exact-head 38cb2f47 normal three checks and DIL-12 intent check succeeded, not DIL-14 execution evidence.
