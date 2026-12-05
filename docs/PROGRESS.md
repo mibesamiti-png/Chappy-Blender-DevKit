@@ -1550,3 +1550,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-05 JST — NEXT-002 explicit Windows mesh GUI pilot candidate
 
 #233 dev 2d7c0059c705c1bb32398ef4bfd3d051e7ab2d30 独立7/7＋cache prime成功、GUI-001 partial受入、実GUI回帰とSTATE/HANDOFF整合確認。既存Windows foreground/Win32入力driverに#232の固定multi nudge observer/7状態validatorを接続。別の明示workflow_dispatch input team_a_mesh_gui_pilot(default false)、通常CIでは実デスクトップ入力なし。固定自作レシピZIPを既存CLIで生成、隔離offline Blender、Win32入力desktop/前面PID・HWND確認、全7状態比較、元ZIP SHA不変、失敗非0とartifact保存。既存関節pilotの別input維持。新規runner/依存なし。実Windows GUI未実測、明示承認なしdispatchしない。製品sidebar click/任意モデル/操作感は未確認。NEXT-002継続、#125 rev35 paused、R32/main/正式版変更なし。
+
+## 2026-12-05 JST — NEXT-024 stale tab resume candidate
+
+#234 dev 4660394f6db260c985eecef7ed6ebb0c40df66d9 独立7/7＋prime成功、Windows mesh GUI準備受入のみ。明示dispatch操作が現接続にないためNEXT-002は起動待ち、Notion/PRに記録済み。通常CIの起動条件は迂回変更しない。独立既存NEXT-024を優先し、dashboardにvisibilitychange未実装という具体的不足を確認。自動ON・visible・未取得中・最終取得開始5分以上（または時計巻戻り）のみ1回即時取得しタイマー再設定。背景ポーリング、通知dedup、API制限、権限維持。Node境界7条件と既存実Chromiumの制御したvisibility/time・合成HTTP・取得中抑止/auto OFF/hidden/fresh/通知再発なしを追加。実OSタブ切替・実API/Windows可聴音未検証、候補CI未確認。#125 rev35 paused、R32/main/正式版/Pages/STATE変更なし。

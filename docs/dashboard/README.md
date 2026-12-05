@@ -71,3 +71,7 @@ GitHubの時刻から以下を計算します。**時間は分単位に丸めた
 ## 実Chromiumによる限定ブラウザ回帰
 
 既存Chromiumジョブに `node scripts/dashboard_browser_smoke.mjs` を追加。ローカルHTMLを実ブラウザで開き、合成GitHub応答の休止→通常→成功、cache-onlyの非合格、通知の一回性、音試聴の実AudioContext oscillator開始、403レート制限、Raw→Contents fallback、再読込後の状態を確認する。外部HTTPはすべて隔離して応答を制御し、実GitHub通信やWindowsの実際の可聴音・タブ復帰/実利用環境の保証とは区別する。既存GLBブラウザ検証・必須チェックは変更しない。
+
+## タブ復帰時の更新（NEXT-024候補）
+
+自動更新ONで画面がvisibleに戻り、最後の取得開始から5分以上経過した場合は直ちに1回更新して5分タイマーを再設定する。時計が巻き戻った場合も復帰時に再取得する。非表示・自動更新OFF・取得中・5分未満では追加取得しない。既存の背景ポーリング、完了通知の重複防止、API制限表示は維持する。実Chromiumの制御したvisibilitychange/時刻と合成HTTPで検査する候補であり、実OSのタブ切替、長時間休止、実GitHub通信、Windows可聴音の実測ではない。

@@ -41,20 +41,28 @@ class DashboardStaticTests(unittest.TestCase):
         match = re.search(r"<script>\s*([\s\S]+?)\s*</script>", page)
         self.assertIsNotNone(match)
         script = match.group(1)
-        needle = "  applyAutomatic();refresh()"
+        needle = "\n  applyAutomatic();refresh()"
         self.assertEqual(script.count(needle), 1)
         script = script.replace(
             needle,
-            "  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus};",
+            "\n  return {roundFromQueue,taskText,ci,teamStatus,announce,renderSummary,speedMetrics,dispatchStatus,shouldRefreshOnResume};",
             1,
         )
         js = """
 const assert = require('node:assert/strict');
 const elements = {};
-global.document = { getElementById(id) {
+global.document = { addEventListener(){}, getElementById(id) {
   return elements[id] || (elements[id] = {textContent:'',addEventListener(){},setAttribute(){}});
 }};
 const dashboard = """ + script + """;
+const resume=dashboard.shouldRefreshOnResume;
+assert.equal(resume(true,true,false,0,299999),false);
+assert.equal(resume(true,true,false,0,300000),true);
+assert.equal(resume(false,true,false,0,300000),false);
+assert.equal(resume(true,false,false,0,300000),false);
+assert.equal(resume(true,true,true,0,300000),false);
+assert.equal(resume(true,true,false,null,0),true);
+assert.equal(resume(true,true,false,100,0),true);
 const queue = '## 2026-11-08 — R7統合完了・R8正式割当\\n### R8候補 — B / GLB\\n境界検証\\n\\n### R8候補 — C / UI\\nUIの復元';
 const q = dashboard.roundFromQueue(queue);
 assert.equal(q.round,8);

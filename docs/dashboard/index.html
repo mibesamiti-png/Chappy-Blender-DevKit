@@ -110,7 +110,7 @@
   const EXTRA=["CBDK Windows kit package","CBDK Agent Skill package"];
   const KEYS={seen:"cbdk-live-v1-seen",auto:"cbdk-live-v1-auto"};
   const $=id=>document.getElementById(id);
-  let auto=true, timer=null, busy=false, firstLoad=true, seen={}, audio=null, audioEnabled=false;
+  let auto=true, timer=null, busy=false, firstLoad=true, seen={}, audio=null, audioEnabled=false, lastAttempt=null;
   function getStore(key){try{return localStorage.getItem(key)}catch(_){return null}}
   function setStore(key,val){try{localStorage.setItem(key,val)}catch(_){}}
   try{seen=JSON.parse(getStore(KEYS.seen)||"{}")||{}}catch(_){seen={}}
@@ -325,7 +325,7 @@
     }else setText("flash","")
   }
   async function refresh(){
-    if(busy)return;busy=true;$("refresh").disabled=true;setConnection("GitHubを確認中","");$("errorBox").classList.add("hidden");
+    if(busy)return;busy=true;lastAttempt=Date.now();$("refresh").disabled=true;setConnection("GitHubを確認中","");$("errorBox").classList.add("hidden");
     try{
       const qs="?ref="+encodeURIComponent(BRANCH);
       const fetched=await Promise.all([
@@ -354,6 +354,15 @@
     $("automatic").setAttribute("aria-pressed",String(auto));
     if(timer)clearInterval(timer);timer=auto?setInterval(refresh,PERIOD):null;setStore(KEYS.auto,String(auto))
   }
+  function shouldRefreshOnResume(visible,enabled,inFlight,last,now){
+    return visible&&enabled&&!inFlight&&(last===null||now-last>=PERIOD||now<last)
+  }
+  document.addEventListener("visibilitychange",()=>{
+    if(!shouldRefreshOnResume(document.visibilityState==="visible",auto,busy,lastAttempt,Date.now()))return;
+    // Restart the interval only when a stale view actually resumes a fetch.
+    // This avoids an immediate second automatic fetch after returning.
+    applyAutomatic();refresh()
+  });
   $("refresh").addEventListener("click",refresh);
   $("automatic").addEventListener("click",()=>{auto=!auto;applyAutomatic()});
   $("sound").addEventListener("click",async()=>{
