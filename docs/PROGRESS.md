@@ -1558,3 +1558,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-05 JST — #234/#235 accepted evidence ledger synchronization candidate
 
 #234 dev 4660394f6db260c985eecef7ed6ebb0c40df66d9 独立7/7＋prime、Blender47514374154 全4環境、Windows背景18/18・実GUI2件skip、既存Linux複数7状態一致。Windows固定mesh GUI準備のみ受入、明示dispatchなし（現接続に起動機能なし）。#235 dev f84e2b0e8039b5ff9139a58e563c7c3c575b6f9c 修正後候補4/4、独立7/7＋prime（Python47519118582 Windows47519118605 Chromium47519118604 Handoff47519118623 Kit47519118591 Skill47519118588 Blender47519118567）。実Chromium job145671252815 の制御visibility/time・合成HTTPで復帰即時1回、OFF/hidden/busy/fresh抑止・通知dedup成功。初回テスト文字列衝突を2行修正、製品変更なし。Python1439×3（8 skip）、kit520/520 HEAD一致、Linux複数7状態再照合、Windows背景18/18、実GUI2件skip。両PR/Notion同期確認済み。GUI-001/DASH-001 partial、NEXT-002/024継続、受入証拠のみSTATEと生成HANDOFFに同期する候補。実OSタブ切替/長時間休止/実API/Windows可聴音/実GUI/実データ未検証。44要件/24 NEXT/last_verified/main/正式版/#125 rev35 paused/R32なし維持。候補CI未確認。
+
+## 2026-12-06 JST — NEXT-024 共通開発課題の一覧表示候補
+
+既存ライブボードはSTATE.next_actionsの最初のin_progressのみ表示していた。全24件の状態別集計・継続/未着手/保留の一覧・優先度順・受入条件の展開と更新後の展開維持を追加する候補。休止中も共通課題は情報として表示し、割当や開始指示にしない。追加API・外部依存なし、既存通知/正式割当/検証判定維持。Node/実Chromium合成回帰に追加、候補CI未確認。#237 は匿名実Chromiumの5 GET全200を観測し未マージ終了、実Windows等は未検証。#125 rev35 paused、R32/main/Pages/正式版/STATE/last_verified変更なし。
