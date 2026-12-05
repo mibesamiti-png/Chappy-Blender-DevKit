@@ -16,6 +16,7 @@
   h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;margin:6px 0 8px}
   h2{font-size:17px;margin:0 0 14px}.sub{font-size:13px;color:#a6b5cc;line-height:1.65;margin:0}
   .controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .volumeControl{display:inline-flex;align-items:center;gap:6px;color:#a6b5cc;font-size:12px}.volumeControl input{width:90px;accent-color:#78bcff}.volumeControl output{min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
   .controls button{font-size:13px}.meta{font-size:12px;color:#a6b5cc;margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#f5bc57;margin-right:6px}
   .dot.ok{background:#46ce9c}.dot.fail{background:#ff7385}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -55,6 +56,7 @@
       <button type="button" id="refresh" title="GitHubから取得">↻ 手動更新</button>
       <button type="button" id="automatic" aria-pressed="true">● 自動更新 ON（5分）</button>
       <button type="button" id="sound" aria-pressed="false">♪ 通知音 OFF</button>
+      <label class="volumeControl" for="soundVolume">音量 <input id="soundVolume" type="range" min="0" max="100" step="1" value="100"><output id="soundVolumeValue" for="soundVolume">100%</output></label>
       <button type="button" id="previewSound" class="hidden" title="通知音を一回鳴らして確認">♫ 試聴</button>
     </div>
   </header>
@@ -92,7 +94,7 @@
   </section>
 
   <div class="notice">
-    <div>● 音が鳴るか試したいときは「♪ 通知音」をONにして「♫ 試聴」をクリック。初回読込済みの完了・すでに通知したラウンドでは鳴らしません。</div>
+    <div>● 音が鳴るか試したいときは「♪ 通知音」をONにして「♫ 試聴」をクリック。音量0〜100%を調整できます（0%は無音）。初回読込済みの完了・すでに通知したラウンドでは鳴らしません。</div>
     <div>● 画面を開いている間のみ5分ごとに更新。閉じたタブでは監視しません。通知音は「♪ 通知音」を押して有効化した後に、新しく完了を確認したA/B/C/Dにつき一度だけ鳴ります。初回表示の過去の完了は鳴りません。ブラウザの省電力・音声制限が優先されます。</div>
     <div>● 完了 = B/C/Dは担当PRのHEADで5系統CI成功、Aは統合PRのマージ後に別SHAの7系統push CI成功。未実行のCIを成功扱いしません。数字は自動推定を含み、一般ユーザー向け完成・ライセンス承認を意味しません。</div>
     <div>● v3の速度値はGitHubのPR created_at / merged_at とActions updated_atから計算します。Actions最終更新は厳密なテスト終了時刻ではないため、BCD完了→Aマージ時間は近似値です。PR/CIが取得できない場合は「―」を表示します。開発着手時刻や作業時間そのものではありません。</div>
@@ -109,13 +111,16 @@
   const PERIOD=5*60*1000;
   const REQUIRED=["CBDK Python tests","CBDK Windows PowerShell launcher regression","CBDK Blender multi-version runtime smoke","CBDK offline 3D browser interaction smoke","CBDK durable handoff"];
   const EXTRA=["CBDK Windows kit package","CBDK Agent Skill package"];
-  const KEYS={seen:"cbdk-live-v1-seen",auto:"cbdk-live-v1-auto"};
+  const KEYS={seen:"cbdk-live-v1-seen",auto:"cbdk-live-v1-auto",volume:"cbdk-live-v1-volume"};
   const $=id=>document.getElementById(id);
-  let auto=true, timer=null, busy=false, firstLoad=true, seen={}, audio=null, audioEnabled=false, lastAttempt=null;
+  let auto=true, timer=null, busy=false, firstLoad=true, seen={}, audio=null, audioEnabled=false, lastAttempt=null, soundVolume=100;
   function getStore(key){try{return localStorage.getItem(key)}catch(_){return null}}
   function setStore(key,val){try{localStorage.setItem(key,val)}catch(_){}}
   try{seen=JSON.parse(getStore(KEYS.seen)||"{}")||{}}catch(_){seen={}}
   auto=getStore(KEYS.auto)!=="false";
+  function parseVolume(value){return typeof value==="string"&&/^(?:0|[1-9][0-9]?|100)$/.test(value)?Number(value):100}
+  soundVolume=parseVolume(getStore(KEYS.volume));
+  function renderVolume(){ $("soundVolume").value=String(soundVolume);setText("soundVolumeValue",soundVolume+"%") }
   const fmtDate=val=>val?new Date(val).toLocaleString("ja-JP",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"―";
   function cap(str,n){str=String(str||"").replace(/[\s\n]+/g," ").trim();return str.length>n?str.slice(0,n-1)+"…":str}
   function setText(id,text){$(id).textContent=String(text)}
@@ -329,14 +334,14 @@
     else setText("cadence","測定待ち")
   }
   function playCompletion(n){
-    if(!audioEnabled||!audio)return;
+    if(!audioEnabled||!audio||soundVolume===0)return;
     try{
       if(audio.state==="suspended")audio.resume().catch(()=>{});
       const base=audio.currentTime+.05+n*.65;
       [660,880,1047].forEach((hz,i)=>{
         const osc=audio.createOscillator(),gain=audio.createGain(),start=base+i*.105;
         osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.0001,start);
-        gain.gain.exponentialRampToValueAtTime(.055,start+.02);
+        gain.gain.exponentialRampToValueAtTime(.055*soundVolume/100,start+.02);
         gain.gain.exponentialRampToValueAtTime(.0001,start+.15);
         osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.17)
       })
@@ -405,7 +410,9 @@
       $("sound").textContent="♫ 通知音 ON";$("sound").setAttribute("aria-pressed","true");$("previewSound").classList.remove("hidden");setText("flash","次の新規完了から通知します")
     }catch(_){setText("flash","音声が使えません。ブラウザ設定を確認してください")}
   });
-  $("previewSound").addEventListener("click",()=>{if(audioEnabled){playCompletion(0);setText("flash","通知音を試聴しました")}});
+  $("soundVolume").addEventListener("input",()=>{soundVolume=parseVolume($("soundVolume").value);renderVolume();setStore(KEYS.volume,String(soundVolume))});
+  $("previewSound").addEventListener("click",()=>{if(audioEnabled){playCompletion(0);setText("flash",soundVolume===0?"音量0%のため試聴は無音です":"通知音を試聴しました")}});
+  renderVolume();
   applyAutomatic();refresh()
 })();
 </script>

@@ -1562,3 +1562,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-06 JST — NEXT-024 共通開発課題の一覧表示候補
 
 既存ライブボードはSTATE.next_actionsの最初のin_progressのみ表示していた。全24件の状態別集計・継続/未着手/保留の一覧・優先度順・受入条件の展開と更新後の展開維持を追加する候補。休止中も共通課題は情報として表示し、割当や開始指示にしない。追加API・外部依存なし、既存通知/正式割当/検証判定維持。Node/実Chromium合成回帰に追加、候補CI未確認。#237 は匿名実Chromiumの5 GET全200を観測し未マージ終了、実Windows等は未検証。#125 rev35 paused、R32/main/Pages/正式版/STATE/last_verified変更なし。
+
+## 2026-12-06 JST — NEXT-024 通知音量の調整候補
+
+既存通知はON/OFF・試聴のみだった。0〜100%の音量設定、0%無音、従来ピークを超えない倍率、次の発音から適用、ローカル保存（通知音の有効化は再読込後OFF）を追加する候補。既存Node/Chromium回帰へ追加、CI未確認。#238 dev 845cc77b9784 独立7CI完了はPR記録参照。Windows実GUI・可聴音・物理タブ切替は未確認。R32/main/Pages/正式版/STATE/last_verified変更なし、#125 rev35 paused。
