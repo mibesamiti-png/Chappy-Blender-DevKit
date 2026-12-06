@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A23更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A24更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -334,5 +334,17 @@
 - A22 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A23非公開目録・検索目録を追加保存。243検索ラベル・250取得経路。編集可能な比較BLEND1件（3候補）を個別digest付きで登録。初回目録uploadはファイル未生成で失敗、生成・検査後に再試行して成功。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A22からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A24 — 2026-12-06 JST
+
+- 現行研究HEAD `9dc8a5d85d7225bd5e1f3b83991400852a7ceab8`。新規 [09T](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/f63281647dd873ca6030ed8373f5cf24f80663e6/research/geometry_lab/GL_RIG_09T_CONTINUOUS_UPPERBODY.md)・[09U](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4560927a449d7e2c098091c144b9f11144c725bf/research/geometry_lab/GL_RIG_09U_CHEST_CONTROLS.md)・[09V](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/9dc8a5d85d7225bd5e1f3b83991400852a7ceab8/research/geometry_lab/GL_RIG_09V_CONTINUOUS_FOREARM.md) の3成果ZIP（26/25/23 entries）、全74メンバーCRC合格、公開記録SHA256・サイズ3/3一致。形状キー評価・readback記録6+8+6=20構成確認、新規skin評価0。研究記録累計245 ID（242+3、歴史的全件再集計なし）。今回の新規研究記録・ZIP欠落0。
+- 07N/09N/09R既存ZIPは目録digest一致、新規3件の期待入力メンバーdigest10/10一致（07Nの3照合は原本保全）。09T→09Uのrest・面接続・旧4変位配列・旧4キー合成座標完全一致。09U→09Vは旧1776頂点/1706面と7変位配列完全一致、旧7キー合成座標は112成分に非ゼロ差、最大1.1102230246251565e-16。初回の厳密一致assertはこの差を検出したため、差の大きさを別途測定し、完全一致でない数値的一致として記録。配列から辺入射・面向き・Euler -2・4境界loopを再計算、09Uの新3キーと09Vの新2キーの開境界変位0を独立確認。Blender/BVH/vertex linkの独立再実行・元OBJ抽出の独立再現なし。
+- 09Tの広域連続設計、09Uの独立胸部形状キー、09Vの前腕連続延長と新2キーを既存S04へ反映。最大形状キー設定には旧胸部の局所歪みが残るため、静的例示を採用済み人体品質や安全な設定範囲と混同しない。ユーザーが指定した女性乳房形状・男性大胸筋形状の別個の研究目標を継承。旧採用07N維持。人体精度・rig/旧shape key移植・肘屈曲/回内・Unity/VRChat未検証。
+- A23 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A24非公開目録・検索目録を追加保存。246検索ラベル・253取得経路。新規編集可能なBLEND3件を個別メンバーdigest付きで登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
+
+### 横断観察（A23からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
