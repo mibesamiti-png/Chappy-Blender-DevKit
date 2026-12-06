@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A32更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A33更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -447,5 +447,17 @@
 - A31 Library取得目録・検索目録とローカル版バイト一致、親digest一致。A32非公開目録・検索目録追加保存、261検索ラベル・268取得経路。編集可能BLEND1件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデルに変更なし。
 
 ### 横断観察（A31からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。runtime枝HEAD `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A33 — 2026-12-07 JST
+
+- 現行研究HEAD `ba452d51488addbdb99ba9cae31a08b350614815`。新規 [10L](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ba452d51488addbdb99ba9cae31a08b350614815/research/geometry_lab/GL_RIG_10L_REGIONAL_DISTRIBUTION.md) の成果ZIP1件、全31メンバーCRC合格、公開記録SHA256・サイズ一致、内部SHA256SUMS 30/30一致。研究記録累計261 ID（260+1、歴史的全件再集計なし）、期待ZIP欠落0。native形状評価記録11設定、新規skin評価0。
+- 10K原本ZIP・candidate_arrays.npzのdigest一致、旧49配列（44変位場含む）のNPZファイル自体がバイト完全一致。renderer helper・既存係数式ファイルもバイト完全一致。入力BLENDは存在・digest登録済みだが実行時入力の期待hashは未記録。13380頂点・13378quad、全辺2面を再計算確認。11設定の形状指標・体積比・231係数・44部位RMSを独立NumPy再計算し最大絶対差0。11経路各21点の単調増加確認、45回二分探索のscale差最大5.684341886080802e-14、目標体積比差最大2.220446049250313e-15。11native記録のBVH候補0、readback記録44キー/21driver/11 profileを確認。Blender/BVH/render/readback独立再実行なし。
+- S04に上/中/下の地域配分と各族uniformへの総幾何体積一致を追加。地域別脂肪/筋肉量を保つ実験ではなく、係数の内部再配分。保存BLENDの地域profileは不活性JSONで、試験時driverを一時muteして評価する方式。操作UIや常時稼働する地域制御は未実装。外観差が弱く局所形状の改善を優先、連続範囲・人体精度・rig/Unity/VRChat未検証。正式採用07N維持。
+- A32 Library取得目録・検索目録とローカル版バイト一致、親digest一致。A33非公開目録・検索目録追加保存、262検索ラベル・269取得経路。編集可能BLEND1件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデルに変更なし。
+
+### 横断観察（A32からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。runtime枝HEAD `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
