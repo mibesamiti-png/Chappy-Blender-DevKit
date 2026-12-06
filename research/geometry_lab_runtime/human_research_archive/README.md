@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A20更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A21更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -296,5 +296,18 @@
 - A19のLibrary取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A20の非公開目録・検索目録を追加保存。236検索ラベル・243取得経路。新規の編集可能な試作BLEND2件も個別digest付きで登録した。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A19からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A21 — 2026-12-06 JST
+
+- 現行研究HEAD `4576b1324db85dd74e67a550d9847baa6484b0ec`。新規 [09M](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/dd576aeeeb69bad83a561066820aa4567f731aab/research/geometry_lab/GL_RIG_09M_REFERENCE_SECTIONS.md)・[09N](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4ed14ba978b8a98a6a7d253c32767be2527811c9/research/geometry_lab/GL_RIG_09N_REFERENCE_TOPOLOGY.md)・[09O](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4576b1324db85dd74e67a550d9847baa6484b0ec/research/geometry_lab/GL_RIG_09O_REFERENCE_DERIVED_SHOULDER.md) の3成果ZIP（34/15/33 entries）、全82メンバーCRC合格、公開記録SHA256・サイズ3/3一致。新規skin評価記録11+0+24=35行。09Nは形状比較でありskin評価0。独立Blender再実行なし。研究記録累計238 ID（235+3、歴史的全件再集計なし）。今回の新規研究記録・ZIP欠落0。
+- 07N/09I/09L既存ZIPは目録digest一致、新規3件の期待入力メンバーdigest9/9一致（07Nの3照合は原本保全のみ）。09L→09M面接続/weight、09N→09O参照面接続と派生面接続、09O参照2種のweight、09N→09O試作crop面接続は完全一致。09N保存符号化cropと復号配列の面接続・座標整数表現（1e-4精度）一致。実行時証明ではない。
+- 外部参考資料の由来確認: [MakeHuman固定commitのLICENSE.md](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md) blob `5d1a49d31ebdaa46b06c52eae2c005c678a63ffa` と同commitのbase.obj blob `d26635e9326e3cca30778fd7b9c00062b03cce09`（取得テキスト1,749,303文字）をconnectorで再取得。bundled base meshのCC0 1.0及びOBJ headerのCC0表記を確認。コードAGPL・第三者資産の個別条件と区別する。フルOBJをローカル保存せず、元OBJからのcrop/section独立再抽出は未実施。公開枝に人体資産を追加しない。
+- 09Mのfit用断面を独立検証と扱わず、09Nの異なるcrop/姿勢/密度を直接品質順位にせず、09Oは実参考から派生したtopologyと明記する知見を既存S04/R08へ反映。元MakeHuman rig/weightの検証ではなく、全身接続・shape key移植・人体精度・Unity/VRChat未検証。採用07N維持。
+- A20のLibrary取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A21の非公開目録・検索目録を追加保存。239検索ラベル・246取得経路。新規編集可能なBLEND3件のメンバーdigestを登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
+
+### 横断観察（A20からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
