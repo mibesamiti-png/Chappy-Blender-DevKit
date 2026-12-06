@@ -31,3 +31,53 @@
 ### 今後の記録の付け方
 
 完了した回ごとに、(1)変更前の基準と目的、(2)変更点、(3)検証環境・条件・対照・数値、(4)失敗・原因、(5)採否、(6)未検証と次の担当が再開する地点、を記録する。私有ZIPを開けた事実と実験の独立再実行を別欄にする。報告だけの回や後続からの間接確認は明示。公開側には人体データ、私有参照、画像、座標などの入力を記録しない。別候補の不採用は研究全体の終了ではない。
+
+
+## Archive 専任監査 A01 — 2026-12-06 JST
+
+本節は資産管理の差分であり、研究採否や現行研究枝の状態を変更しない。初回バックフィルの136件に重複計上しない。
+
+### 再開入口と監査時点
+
+- [現行研究 README](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/README.md)：監査時点の研究HEADは `4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681`、最新は08G。次回は現行枝HEADを取得して差分のみ照合する。
+- 静的比較基準07Nを維持。08G graph18は比較候補であり採用されていない。ゲーム/Unity受入や解剖学的精度は未確定。
+- [専用実行環境 README](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ca37c04f43de49ed246686b264bc94b7e36f7b22/research/geometry_lab_runtime/README.md)：専用枝HEAD `ca37c04f43de49ed246686b264bc94b7e36f7b22`。Blender 4.4.3、公式pin・取得・bootstrap・復元手順は現行READMEを優先。転送Artifactは期限付き。今回の監査ではBlender起動・人体実験の再実行なし。
+
+### 07U以後の12研究：実物との対応監査
+
+| 研究記録（監査時点固定） | ZIP実物・CRC | 記録中の外側SHA256 |
+|---|---|---|
+| [GL-RIG-07V](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_07V_SINGLE_SUPPORT.md) | 確認済・合格 | 記載なし（同一性未確定） |
+| [GL-RIG-07W](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_07W_ALTERNATING_SWING.md) | 確認済・合格 | 記載なし（同一性未確定） |
+| [GL-RIG-07X](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_07X_TWO_STEP.md) | 確認済・合格 | 一致 |
+| [GL-RIG-07Y](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_07Y_HEEL_TO_TOE.md) | 確認済・合格 | 一致 |
+| [GL-RIG-07Z](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_07Z_UPPER_BODY.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08A](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08A_PERIODIC_WALK.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08B](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08B_SUBFRAME_CONTACT.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08C](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08C_FASTER_GAIT.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08D](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08D_ANATOMY_AUDIT.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08E](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08E_EXPORT_SKINNING_AUDIT.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08F](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08F_CONTOUR_TRIAL.md) | 確認済・合格 | 一致 |
+| [GL-RIG-08G](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4f6e9cfbfe3dfd45164a934fd7c3183b4ac8d681/research/geometry_lab/GL_RIG_08G_GRAPH_CONTOUR.md) | 確認済・合格 | 一致 |
+
+12/12の元ZIP候補を非公開保管先から取得し、全メンバーのCRCを検査。10/12は公開研究記録に記載された外側SHA256と一致、2件は比較対象digest未記載。08D–08GのZIPにはBLENDが含まれないが、監査・比較試験であり、新規BLENDの欠落と自動判定しない。08Gは07Nを別途必要とする。新規12研究の記録またはZIP欠落は今回の範囲では0。独立再実行は0/12。歴史的136+56件と合わせた記録確認数は204 ID（既存集計を継承し、全IDの独立再集計は未実施）。
+
+### 優先欠落5 IDの差分
+
+| ID | 今回確認した実物・根拠 | 未確定・次の扱い |
+|---|---|---|
+| R42N | 後続R42OのZIP、README・実験コード・候補形状・再測定表を確認。R42N由来の3親条件と追加の派生候補が残る。後続で81新条件と親条件を比較。 | 部分復旧。元回の全探索、独立報告、採否、全コードと元ZIPは未確認。後続評価を元回の実測と混同しない。 |
+| R45X | R45YのZIP内に変更前X02比較用モデルと報告を確認。 | 元ZIP・全再現コード未確認。X02の存在はR45X全体の復旧ではない。 |
+| GL-RIG-05N | [汎用実験コード](../forearm_twist_synthetic.mjs) の実物をGitHubから取得。計画記録には人工63条件、native gate未達を明記。 | 当時の独立ZIP生成有無は未確認。人体モデル更新なし。再実行は未実施。 |
+| GL-RIG-05O | [寸法基準コード](../anatomical_reference.mjs) の実物をGitHubから取得。計画記録には10 JavaScript checks、群平均の比率で個体合否を判定しないと明記。 | 当時の独立ZIP生成有無は未確認。native人体評価なし。再実行は未実施。 |
+| GL-RIG-05P | [既存計画記録](../GL_RIG_PLAN.md) と後続05Qの実物を照合。05Pは保存済み05M画像の目視評価で、新規mesh・script・rig・renderは生成しなかったとの当時記録。 | 独立ZIPを生成した根拠なし。元画像の当該評価との個別対応は未監査。元ZIP未発見と成果物未生成を区別する。 |
+
+### 非公開目録と既存コード控えの監査
+
+最新12研究と優先欠落を照合するため、合計16 ZIP（最新12、R42O、R45Y、05Q、既存コード控え）を読み取り専用で取得しCRC検査全件合格。既存コード控えの内部目録は190アーカイブ・186研究系列ID、950 PythonファイルのSHA256照合950/950一致。元ZIP群すべてとの再照合や実行検証ではない。優先欠落5 IDのコードはその控えに収録されていないが、05N/Oの汎用コードは別にGitHubで確認できた。非公開側にZIP外側hash、メンバー名・サイズ・CRCを持つ差分目録を保存した。公開側には非公開資産へのリンク・座標・モデル・画像・私有コードを新規掲載しない。
+
+### 状態の扱いと次回監査
+
+記録の存在、資産の存在（ZIP・コード・画像等の種類別）、出所（直接／後続の間接証拠）、同一性照合、再現手順の存在、独立再実行、採否を別々の軸で管理する。未生成、未発見、未検証を混同しない。研究IDは1件として数え、複数試行や同一hashの複製を増分にしない。母数未確定の全体回収率は算出しない。
+
+次は (1) R42Nの後続親候補の対応・元研究の直接記録、R45Xの前後の比較・元コード、05Pの既存画像の出所を確認する、(2) 07V/Wの既存の非公開保存時digestを探索、(3) 最新HEADの増分記録と非公開目録のみ照合する。既存の研究系列別記録とコード控えを再利用し、既知の136件を再調査しない。非公開原本や現行研究枝・実行環境枝を変更しない。
