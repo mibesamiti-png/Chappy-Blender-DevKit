@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A27更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A28更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -384,5 +384,18 @@
 - A26 Library取得目録・検索目録とローカル版のバイト一致、親digest確認。A27非公開目録・検索目録追加保存、253検索ラベル・260取得経路（10Cは記録のみの1経路、外部参考原本2経路は別欄）。編集可能BLEND2件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A26からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A28 — 2026-12-07 JST
+
+- 現行研究HEAD `fcf124a186c90cbfdb4ea1ab5d7d65b64f90253c`。新規 [10D](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8e9357d62df8cc5aaed4c365789e85a915184cfd/research/geometry_lab/GL_RIG_10D_REFERENCE_COMPOSITION_AUDIT.md)・[10E](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/b38130811e31059534f6ca1480dbc4265dbf686e/research/geometry_lab/GL_RIG_10E_LOCAL_NAVEL_COMPOSITION.md) は公開source-space数値実験26/60条件の記録のみ。元10A・10Bの取得失敗とBlender不在を明記。新規モデルZIPなしは仕様通りだが、独立実行可能なJS保存は未確認（10Eは未保存と明記）。独立再計算なし。
+- [10F](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/fcf124a186c90cbfdb4ea1ab5d7d65b64f90253c/research/geometry_lab/GL_RIG_10F_RECOVERED_CHEST_CORRECTION.md) の成果ZIPはLibrary一覧・実ファイル取得で存在確認、全6メンバーCRC合格、公開記録SHA256・サイズ一致、内部SHA256SUMS 5/5一致。10A/10Bの原本SHA256は10Fスクリプト期待値2/2一致。07N/09Zと外部参考原本2件のdigestも既存目録に一致（補助照合4件、10F実行依存とは区別）。研究記録累計255 ID（252+3、歴史的全件再集計なし）。今回の期待ZIP欠落0。
+- 10Fは10A/10B由来の全13380頂点・13378面・21変位配列・source mappingを完全保持。保存補正2場について18条件の辺/面積比・警告数・負normal dot数を独立NumPy再計算、全指標一致（比の最大絶対差0）。seed/ROI 242/452・216/411、ROI外の変更0も独立確認。調和solver再実行・Blender/BVH/レンダリング/姿勢検証なし。S04にsource-spaceと元モデルの違い、局所合成の副作用、10Fの資産回復を反映。
+- 取得障害の教訓：10D/Eの意味検索不一致は資産消失の証拠ではなかった。10Fはrecent Library一覧で正確なZIP名を確認し取得。次回は既存非公開検索目録を起点に、正確なファイル名の一覧照合→取得→SHA256照合を優先する。Blender実行環境の復旧は別条件。新しい管理機構を追加しない。
+- A27 Library取得目録・検索目録とローカル版のバイト一致、親digest一致。A28非公開目録・検索目録を追加保存、256検索ラベル・263取得経路。10D/Eは記録のみの各1経路。原本・現行研究枝・実行環境枝・採用07Nに変更なし。人体精度・Unity/VRChat未検証。
+
+### 横断観察（A27からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
