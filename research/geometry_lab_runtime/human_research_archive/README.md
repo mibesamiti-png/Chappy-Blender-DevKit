@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A21更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A22更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -309,5 +309,18 @@
 - A20のLibrary取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A21の非公開目録・検索目録を追加保存。239検索ラベル・246取得経路。新規編集可能なBLEND3件のメンバーdigestを登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A20からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A22 — 2026-12-06 JST
+
+- 現行研究HEAD `194c48727333d08e569b0cee384391787b189a0a`。新規 [09P](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/4471c9c5b5ea74e9433aa7da53222bb0328aa889/research/geometry_lab/GL_RIG_09P_REFERENCE_WEIGHTS.md)・[09Q](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/06dd6d9aafb2a9ed14ae92dd3984de4d3770d0e1/research/geometry_lab/GL_RIG_09Q_INDIVIDUAL_REFERENCE_RIG.md)・[09R](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/194c48727333d08e569b0cee384391787b189a0a/research/geometry_lab/GL_RIG_09R_BOUNDARY_CORRESPONDENCE.md) の3成果ZIP（33/36/15 entries）、全84メンバーCRC合格、公開記録SHA256・サイズ3/3一致。保存済み姿勢評価24+22+4=50条件確認（09Rは元モデル4姿勢、候補skin評価なし）。研究記録累計241 ID（238+3、歴史的全件再集計なし）。今回の新規研究記録・ZIP欠落0。
+- 07N/08Z/09F/09N/09O既存ZIPは目録digest一致。新規3件の期待入力メンバーdigest16/16一致。09N→09P→09Qの参照面接続、09P→09Qのrest座標、09N→09Rの参照面接続は完全一致。09O→09Pの対応8姿勢最大座標成分差2.3842e-7、09P→09Qの対応8姿勢2.2352e-6（改訂guard1e-5以内、初期2e-6を超える）。09Q保存配列の寄与group数14（09P記録13を訂正）、影響数>4の152頂点とhistogram一致、top4最大4影響確認。独立実行の証明ではない。
+- MakeHuman固定commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` のdefault.mhskel、default_weights.mhw、tpose.bvh、benchmark.bvhを再取得、各公開記録blob4/4一致。rig/weightメタデータCC0、BVH両方Frames:1確認。A21のライセンス確認を継承。外部ソース全文のローカル保存・元MakeHumanアプリの独立実行・モーション連続性の検証なし。09Qではsource roll plane/root未再現、比較guard変更記録あり。
+- 09Rの境界対応は50対130・24対40頂点を確認。直接fitの法線反転・面積悪化、BVH候補ゼロでも不採用という判断を既存S04へ、09P/Qのgroup訂正・参照weightの集約と個別復元・影響数制限・単一公式姿勢の限界をR08へ反映。新規候補の統合・既存shape key移植・人体精度・Unity/VRChat未検証。採用07N維持。
+- A21 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A22非公開目録・検索目録を追加保存。242検索ラベル・249取得経路。新規編集可能なBLEND3件を個別digest付きで登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
+
+### 横断観察（A21からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
