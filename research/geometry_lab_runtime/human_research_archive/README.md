@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A18更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A19更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -272,5 +272,17 @@
 - 非公開検索目録230検索ラベル・237取得経路。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A17からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A19 — 2026-12-06 JST
+
+- 現行研究HEAD `2735715e9139b8c3c5a4f3170cd0e4d0645e6124`。09G–09Jの新規成果ZIP4件（35/19/23/31 entries）、計108メンバーのCRC合格、公開研究記録のSHA256・サイズ4/4一致。新規skin評価記録24+6+6+27=63行。09Gの再利用基準24行は重複加算しない。独立Blender再実行なし。研究記録累計233 ID（229+4、歴史的全件再集計なし）。今回の新規研究記録・ZIP欠落0。
+- 07N/08Z/09F既存ZIPは目録digestに一致。新規4件のsource/input・dependencies期待メンバーdigest計13/13一致（07Nの4照合はうち3件が独立試作に対する基準原本の保全確認であり、形状入力としての利用を意味しない）。09H→09Iの接続・ウェイト配列完全一致、09I→09Jの接続・rest・original weight配列完全一致。09Iの6保存姿勢と09J originalの対応座標配列の最大成分差0。実行時証明ではない。
+- [09G](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/7bc0e13b784689b1ea006b26a2ba0162f685a2e6/research/geometry_lab/GL_RIG_09G_AXILLARY_FOLDS.md) の固定接続warp停止、[09H](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/d8a8c30ca8b8e9bdb9044cd94eaceb8fb43c86a7/research/geometry_lab/GL_RIG_09H_INDEPENDENT_SHOULDER.md) 独立肩shell、[09I](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/90cec736ae6f78b1858e42147a46805f6183a971/research/geometry_lab/GL_RIG_09I_ROUNDED_OPENING.md) 開口丸め、[09J](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/2735715e9139b8c3c5a4f3170cd0e4d0645e6124/research/geometry_lab/GL_RIG_09J_DIRECTIONAL_WEIGHTS.md) 方向別weightの知見を既存S04/R08へ反映。独立試作ROIと全身ROIの数値を直接比較しない。採用07N維持、09Iは独立比較基準のみ。人体精度・Unity/VRChat未検証。
+- A18のLibrary取得目録digestを検索目録の親参照と照合し、A19非公開目録・検索目録を追加保存。234検索ラベル・241取得経路。今回の4ZIP内にある編集可能な試作BLEND4件を個別digest付きで登録した。原本・現行研究枝・実行環境枝・採用モデル変更なし。
+
+### 横断観察（A18からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
