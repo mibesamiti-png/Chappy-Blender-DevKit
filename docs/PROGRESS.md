@@ -1602,3 +1602,7 @@ Quick Previewと表面比較は既存inspect_glbで外部buffer/image URIを拒�
 ## 2026-12-06 JST — NEXT-007 Quick Preview座標系の明示・描画補正候補
 
 実環境numpy2.3.5/trimesh4.11.1/matplotlib3.10.8で自作非対称box GLBのworld bounds [0,1,2]→[2,5,8] を読取確認。通常Blender importはglTF Y-up→Z-up、旧Quickはnode transformのみ適用後Z-up cameraで描画していた。描画派生配列を(x,-z,y)へ変換、旧bounds値保持、schema2でbounds座標系とview_bounds/座標系を明示。既存Python 3.11 CIだけoptional extraを導入し、実GLB・7PNG・変換符号/寸法・元バイト不変を1回検証。他版は依存なしskip。現時点は候補未検証、Blenderとの画素/部品bounds完全一致・実ユーザーGLB未保証。#125 rev35 paused、R32/main/release/STATE変更なし。
+
+## 2026-12-06 JST — #246限定受入・NEXT-007 同一GLBの両renderer比較候補
+
+#246 dev 9066d7099b57313a715145fdd031df86d47420ff 候補4CI＋独立7CI、追加prime47613113395成功。Python47613113376 job145967053871で1446件（8 skip）、実GLB fallback変換合格。Blender47613113433全4環境成功（Windows明示GUI2工程skip）。Quickの各部品にview_boundsを加え、既存4.4.3 Linux jobのCube/Sphere fixture/Blender previewを再利用した直接比較を1回追加。全体・2部品の一意なbounds対応、絶対誤差1e-5、7PNG×2デコード、Quick前後の元SHAを測定しJSON/ログを既存artifactに含める。候補未実行。固定合成fixtureのboundsのみ、画素/roll・任意回転bounds・一般部品identity・実ユーザーGLB未保証。新規workflow/チーム起動なし、#125 rev35 paused、main/release/STATE維持。
