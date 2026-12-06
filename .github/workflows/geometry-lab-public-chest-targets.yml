@@ -1,0 +1,39 @@
+name: Geometry Lab public adult chest targets
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths: ['.github/workflows/geometry-lab-public-chest-targets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify pinned public CC0 targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public-targets"
+          cd "$RUNNER_TEMP/public-targets"
+          root=https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+          get() { curl -fLsS --retry 2 --max-time 60 "$root/$1" -o "${1##*/}"; test "$(git hash-object "${1##*/}")" = "$2"; }
+          get makehuman/data/targets/breast/female-young-averagemuscle-averageweight-averagecup-maxfirmness.target a9a031a9c218c5cf0c5e3920e9e57dfdce75a9b6
+          get makehuman/data/targets/breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness.target 2ff890c95741f40211408ea507c15bec00051798
+          get makehuman/data/targets/breast/female-young-averagemuscle-averageweight-mincup-averagefirmness.target d132334015a5aebb311ea82cbff5e383b5d74869
+          get makehuman/data/targets/macrodetails/african-female-young.target a7d2b130667cc81ecd1ca0598da9be27bec1864a
+          get makehuman/data/targets/macrodetails/african-male-young.target dd5743e48700267d76596f575bf17b4b5cc3b3e0
+          get makehuman/data/targets/macrodetails/asian-female-young.target f862c96add11c31ab1ca75c69e1c67ae5e0e3d5f
+          get makehuman/data/targets/macrodetails/asian-male-young.target 8cd3ef3e9ddb06ee2d166f75f9ac10871251f938
+          get makehuman/data/targets/macrodetails/caucasian-female-young.target 9d1f0cbeedc9a6a51abe33f1ebb5fa7c5a7edbf1
+          get makehuman/data/targets/macrodetails/caucasian-male-young.target c3b82f92c5ced85599199cd184b0faf3b3fc6881
+          get makehuman/data/targets/torso/torso-muscle-pectoral-incr.target 748ac8f473d9cb45086b662b9891ea71fdf56f04
+          sha256sum *.target > SHA256SUMS
+          printf '%s\n' "$root" 'Public unmodified source targets only; no private Geometry Lab model data.' > ORIGIN.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-public-adult-chest-targets
+          path: ${{ runner.temp }}/public-targets/
+          if-no-files-found: error
+          retention-days: 14
