@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 
+from .glb_inspector import GLBInspectionError, inspect_glb
+
 
 class GLBRenderError(ValueError):
     pass
@@ -46,9 +48,19 @@ def render_glb_preview(blender: str | Path, source: str | Path, output_dir: str 
     script = Path(__file__).resolve().parent.parent / "scripts" / "blender_glb_render.py"
     if not script.is_file():
         raise GLBRenderError(f"Trusted Blender renderer missing: {script}")
+    # Use the same static inspection boundary as the Quick Preview and
+    # surface review. No external buffer/image should reach the importer.
+    source_path = source_path.resolve()
+    try:
+        inspection = inspect_glb(source_path)
+    except (GLBInspectionError, OSError, RecursionError) as exc:
+        raise GLBRenderError("GLB failed static preflight") from exc
+    if inspection["external_uris"]:
+        raise GLBRenderError("External GLB URI resources are not allowed")
     target.mkdir(parents=True, exist_ok=True)
     command = [
-        str(blender_path), "--background", "--factory-startup", "--python-exit-code", "7",
+        str(blender_path), "--background", "--factory-startup", "--disable-autoexec",
+        "--python-exit-code", "7",
         "--python", str(script), "--", str(source_path.resolve()), str(target.resolve()), str(resolution),
     ]
     try:

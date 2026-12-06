@@ -1590,3 +1590,7 @@ A限定、#125 rev35 paused維持。既存Linux private Xvfb/xdotoolのfocus・�
 ## 2026-12-06 JST — #239 開発PR・CI観測欄の限定受入
 
 旧候補73cf2ffc996bの4CI後、#240/#242を含むdevとの競合を5ファイルで解消。新候補2ff4c5eea0de 4/4（Python47569935630 Windows47569935633 Chromium47569935677 Handoff47569935671）、統合dev 76f4384b0664dcd7da1e5873a3b7270d1647cd43 独立7/7（Python47570402085 Windows47570402262 Blender47570402080 Chromium47570402272 Handoff47570402282 Kit47570402090 Skill47570402267）、追加prime47570402256成功。候補/dev tree完全一致。全実行ジョブのstep失敗0、Blender4環境成功、Windows GUI2工程は明示dispatchなしでskip。実Chromium job145831675397に individual_pr_activity/exact_merge_ci/candidate_observation_only と volume_zero/gain/persist の成功marker、Python3.11 job145831675720で1442件（8 skip）。候補CIの観測は全必須合格と同義でない。実通信/実Windows可聴音/OSタブ切替/実データ/権利/配布未確認。#125 rev35 paused、正式v0.17.0/main/last_verified/44要件/24 NEXT各状態/R32維持。正本と生成文書に限定受入を反映する候補、生成器の手元実行なし、既存CIで検証する。
+
+## 2026-12-06 JST — NEXT-007/008 通常Blenderプレビューの外部参照事前拒否候補
+
+Quick Previewと表面比較は既存inspect_glbで外部buffer/image URIを拒否するが、通常glb-render（glb-regressionも同wrapper使用）は拡張子/存在確認後に直接Blender importへ進んでいた。実データ利用準備として既存静的parserを再利用し、不正コンテナ・外部URIを出力先作成/プロセス起動前に拒否、--disable-autoexecを既存起動に追加する候補。通常の埋込data URIは許容。既存テストfixtureを正しいGLBコンテナに置換し、相対外部buffer・HTTPS/file画像・不正GLB拒否と埋込data URI許容、入力不変を検査する。任意拡張のURI、競合書換え、Blender importerの脆弱性、直接script実行までの完全保護は保証しない。実データ未使用、候補CI未確認。#125 rev35 paused、正式版/main/R32/STATE/last_verified変更なし。
