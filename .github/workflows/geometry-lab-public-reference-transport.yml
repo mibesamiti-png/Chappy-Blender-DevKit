@@ -1,0 +1,37 @@
+name: Geometry Lab public CC0 reference transport
+on:
+  push:
+    branches: [research/organic-r47p-native-acceptance]
+    paths: ['.github/workflows/geometry-lab-public-reference-transport.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fetch pinned public source and verify Git blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/public-reference"
+          cd "$RUNNER_TEMP/public-reference"
+          root=https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482
+          curl --fail --location --retry 2 --max-time 60 "$root/makehuman/data/3dobjs/base.obj" -o base.obj
+          test "$(git hash-object base.obj)" = d26635e9326e3cca30778fd7b9c00062b03cce09
+          curl --fail --location --retry 2 --max-time 60 "$root/makehuman/data/rigs/default.mhskel" -o default.mhskel
+          test "$(git hash-object default.mhskel)" = b02cbecae00143856410d7561adf006d83bf9b3e
+          curl --fail --location --retry 2 --max-time 60 "$root/makehuman/data/rigs/default_weights.mhw" -o default_weights.mhw
+          test "$(git hash-object default_weights.mhw)" = 66185806afacf87749be8e5cf6dbf66496b2a6b0
+          curl --fail --location --max-time 60 "$root/LICENSE.md" -o LICENSE.md
+          test "$(git hash-object LICENSE.md)" = 5d1a49d31ebdaa46b06c52eae2c005c678a63ffa
+          sha256sum base.obj default.mhskel default_weights.mhw LICENSE.md > SHA256SUMS
+          printf '%s\n' "$root" 'Unmodified public reference assets only; no private Geometry Lab data.' > ORIGIN.txt
+          cat SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gl-public-makehuman-reference
+          path: ${{ runner.temp }}/public-reference/
+          if-no-files-found: error
+          retention-days: 14
