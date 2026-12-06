@@ -1606,3 +1606,7 @@ Quick Previewと表面比較は既存inspect_glbで外部buffer/image URIを拒�
 ## 2026-12-06 JST — #246限定受入・NEXT-007 同一GLBの両renderer比較候補
 
 #246 dev 9066d7099b57313a715145fdd031df86d47420ff 候補4CI＋独立7CI、追加prime47613113395成功。Python47613113376 job145967053871で1446件（8 skip）、実GLB fallback変換合格。Blender47613113433全4環境成功（Windows明示GUI2工程skip）。Quickの各部品にview_boundsを加え、既存4.4.3 Linux jobのCube/Sphere fixture/Blender previewを再利用した直接比較を1回追加。全体・2部品の一意なbounds対応、絶対誤差1e-5、7PNG×2デコード、Quick前後の元SHAを測定しJSON/ログを既存artifactに含める。候補未実行。固定合成fixtureのboundsのみ、画素/roll・任意回転bounds・一般部品identity・実ユーザーGLB未保証。新規workflow/チーム起動なし、#125 rev35 paused、main/release/STATE維持。
+
+## 2026-12-06 JST — #246–247 Quick座標系・直接比較限定受入
+
+#246 dev 9066d7099b57313a715145fdd031df86d47420ff 候補4/4＋独立7/7。#247候補0de515ac9594f801a7292d510be55983a27af7fb 5/5、統合dev 3a1bc832dd32f4c5e333f6158a216d7f9ad11a11 独立7/7（Python47621335613 Windows47621335702 Blender47621335634 Chromium47621335697 Handoff47621335670 Kit47621335661 Skill47621335615）、追加prime47621335643成功。候補/統合tree一致。Python3.11 job145992871471で1446件（8 skip）。候補Blender job145989786956と独立145992871630の4.4.3でCBDK_QUICK_BLENDER_PAIRED_PASS、全体/球体最大絶対bounds誤差1.1920928955078125e-7、立方体0、許容1e-5、2/2一意対応、7PNG×2 decode、Quick前後source SHA不変。候補GLB SHA256 16b024b0abb6181adedc318d1bd51f0cd312e4b611f7d07bccf37002af3eede8、独立fc8b9b7c38fd6cf4e93d464dd1b1b5c0bd419fcad093b4621e2f05da07188a80（別生成、同一バイトとは主張しない）。他2版の既存native検証成功、paired step意図的skip、Windows実GUI2工程skip。画素/roll・任意回転bounds・一般部品対応・実ユーザー比較未保証。44要件/24 NEXT状態、正式v0.17.0/last_verified/main/#125 rev35 paused維持。R32なし。記録更新候補、生成器は手元未実行。
