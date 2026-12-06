@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A29更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A30更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -411,4 +411,17 @@
 
 ### 横断観察（A28からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A30 — 2026-12-07 JST
+
+- 現行研究HEAD `6e5285dd37907666859e24e6ec50ae2cf74a7fd0`。新規 [10I](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/6e5285dd37907666859e24e6ec50ae2cf74a7fd0/research/geometry_lab/GL_RIG_10I_ABDOMINAL_FORMS.md) の成果ZIP1件、全29メンバーCRC合格、公開記録SHA256・サイズ一致、内部SHA256SUMS 28/28一致。native形状評価記録19構成、新規skin評価0。研究記録累計258 ID（257+1、歴史的全件再集計なし）。期待ZIP欠落0。
+- 10H原本ZIP・candidate_arrays.npzのdigest一致、renderer helperのバイト完全一致。旧37配列（32変位場を含む）を全件比較し完全一致。13380頂点・13378quad、全辺2面を再計算確認。新9場の支持頂点数一致。19設定の辺/面積比・警告数を独立NumPy再計算し最大絶対差0、native記録の警告数とも一致。16/19警告なし。全19のBVH候補0は研究側記録であり、本監査の独立再実行ではない。
+- MakeHuman固定commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` のstomach-navel-in/out.targetをconnectorで再取得。記録blob2/2一致、各19非ゼロ行（計38）とbuild.py内の手入力行を完全照合。保存source mappingと記録正規化定数による2変位場の再計算も保存配列と完全一致（最大差0）。原本ファイルのローカル実バイトhashは未実施。10E調和補正は10Iには未適用で、検証済みと扱わない。
+- S04へ腹部/臍の独立調整、初期midline不連続修正、手入力資料の検証、3/4対腹筋の排他的設定、臍陥凹/複合条件3件の警告残存と外観評価の限界を追記。既存採用07N維持。Blender/BVH/render/readbackの独立再実行、人体精度、rig、Unity/VRChat、連続slider検証なし。
+- A29 Library取得目録・検索目録とローカル版バイト一致、親digest一致。A30非公開目録・検索目録追加保存、259検索ラベル・266取得経路。編集可能BLEND1件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデルに変更なし。
+
+### 横断観察（A29からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。runtime枝HEAD `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
