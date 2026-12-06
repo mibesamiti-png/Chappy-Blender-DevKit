@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A26更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A27更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -371,5 +371,18 @@
 - A25 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A26非公開目録・検索目録追加保存、250検索ラベル・257研究資産取得経路（外部原本は別欄）。新規編集可能BLEND2件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A25からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A27 — 2026-12-07 JST
+
+- 現行研究HEAD `d9e51138e8f9a13bdddc82e2762dad1cd7d21d34`。前回A26保存済み09Y/09Zは重複監査せず、新規 [10A](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8d6fec5c41e1f2eb71aabdd532aea2726be0c324/research/geometry_lab/GL_RIG_10A_COMPLETE_BODY.md)・[10B](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/6c8baaf9f4697f74d77b5b05bd97a06f232e6e17/research/geometry_lab/GL_RIG_10B_ADULT_CHEST_REFERENCE.md) の成果ZIP2件（21/27 entries）、全48メンバーCRC合格、公開記録SHA256・サイズ2/2一致。静的形状評価記録3+13=16構成、新規skin評価0。[10C](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/d9e51138e8f9a13bdddc82e2762dad1cd7d21d34/research/geometry_lab/GL_RIG_10C_BODY_FORM_RESEARCH_SCOPE.md) は研究範囲・参照10変位場の調査記録のみ、新規候補・ZIPなしは仕様通り。研究記録累計252 ID（249+3、歴史的全件再集計なし）。今回の新規研究記録・期待ZIP欠落0。
+- 07N/09Z既存ZIPとA25外部参照原本ZIP・6メンバーのdigest一致。新規2件の期待入力19/19一致（10Bの参照ターゲット10ファイル含む）。09Z→10Aの旧9184頂点/9160面・13変位配列・全13キー合成座標完全一致、追加領域への延長Chest_Ribcage 1402/Back_Volume 501頂点（>1e-6）、他11変位0。10A→10Bの全13380頂点13378面・旧13変位配列完全一致、新8変位配列の非ゼロ頂点数が記録と一致。両候補の全辺2面・面向き整合・Euler2を独立再計算。独立Blender/BVH/vertex link再実行、元OBJ抽出再実行なし。
+- 外部参考資産の永続化：source-only workflow commit `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516`、run `47668003715` のartifact `15994694735` を再取得。803048 bytes、SHA256 `02127bfbb890090719620cfb40948ce6aa9637cda23e396474f68ad74ad245e6` 一致、全12メンバーCRC、SHA256SUMS 10/10、固定workflowのGit blob ID 10/10を実バイトから確認、10B記録のSHA256/blobと照合。期限2026-12-20 15:37:03 UTCのため同一ZIPを非公開管理下のLibraryへ保存・読み戻しバイト完全一致。検索目録の外部参照欄に登録。公開枝への人体資産追加・workflow起動なし。
+- S04に10A全身ベース（参照由来、眼球/歯/舌/顔rigなし）、10Bの胸部別個設計と親基準/元基準の区別、10Cの臀部・腿・腹筋・臍・方向別形状調整方針を追加。10Bは局所制限でも歪み残存、未採用。10Cの10参照変位場の計算と解剖学資料は独立再検証せず記録のみ保存。既存採用07N・10A/10B候補保持、人体精度・rig・Unity/VRChat未検証。
+- A26 Library取得目録・検索目録とローカル版のバイト一致、親digest確認。A27非公開目録・検索目録追加保存、253検索ラベル・260取得経路（10Cは記録のみの1経路、外部参考原本2経路は別欄）。編集可能BLEND2件のメンバーdigest登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
+
+### 横断観察（A26からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
