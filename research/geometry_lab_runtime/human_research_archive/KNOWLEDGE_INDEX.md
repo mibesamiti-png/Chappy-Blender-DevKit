@@ -1,4 +1,4 @@
-# Geometry Lab — 研究知識逆引き索引 A03
+# Geometry Lab — 研究知識逆引き索引 A04
 
 2026-12-06 JST。履歴の置換ではなく研究課題から根拠へ到達するための索引。20項目（造形10、リグ8、検証2）。元の研究ID・採否を変更しない。既存復旧記録6ページ、別系列README、最新研究記録を参照。過去の報告からの要約であり、人体実験の独立再実行なし。非公開データや固有座標なし。
 
@@ -25,7 +25,7 @@
 | R05 | 手首・指／ウェイトと接触 | 06V/W, 07F/H–L | [06](GL_RIG_06.md) / [07A–U](GL_RIG_07.md) | 離散的割当は極端な伸び。滑らかな割当と親指保護は限定改善。指先距離を減らしても指腹接触とは限らない。 | 指間漏れ、深い屈曲、局所体積、指腹接触を別検証。 |
 | R06 | FK/IK／初期姿勢と拒否 | 06N/O | [06](GL_RIG_06.md) | 中立から直接切替で膝面反転、曲げたFK初期値で限定成功。細すぎる膝面・逆向き・許容差外は拒否と復元。 | 到達性・ポール・姿勢連続性と状態復元を確認。静止試験をGUIや連続動作受入としない。 |
 | R07 | 接地・支持／幾何と物理 | 06P/Q, 07R–U | [06](GL_RIG_06.md) / [07A–U](GL_RIG_07.md) / [支持領域コード](code/contact.py) | 支持凸包と一様密度重心は幾何近似。足先拘束・骨盤連動で限定改善したが食い込みとずれが残る。 | 静止・整数フレーム・サブフレーム・動力学を区別。実荷重/摩擦/足圧を保証しない。 |
-| R08 | 肩のウェイト識別・支点感度 | 08G, 08H(2試行), 08I | [08G](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08G_GRAPH_CONTOUR.md) / [08H-1](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08H_WEIGHT_TRANSFORM.md) / [08H-2](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08H_FOLD_WEIGHT_FACTORIAL.md) / [08I](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08I_PIVOT_SENSITIVITY.md) | 腕のみの姿勢で対象2骨のskin matrixがほぼ同一。仮想支点下方移動はBVH候補を減らすが、鋭い折れは解消しない。 | 変換差・姿勢の識別力・辺のウェイト勾配の寄与を先に調査。相関を因果としない。候補未採用。 |
+| R08 | 肩のウェイト識別・支点感度 | 08G, 08H(2試行), 08I/J | [08G](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08G_GRAPH_CONTOUR.md) / [08H-1](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08H_WEIGHT_TRANSFORM.md) / [08H-2](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08H_FOLD_WEIGHT_FACTORIAL.md) / [08I](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08I_PIVOT_SENSITIVITY.md) / [08J](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8a226bbd76322b5d2cf953bc2ea701d752d76e58/research/geometry_lab/GL_RIG_08J_EDGE_DECOMPOSITION.md) | 腕のみの姿勢で対象2骨のskin matrixがほぼ同一。仮想支点下方移動はBVH候補を減らすが、鋭い折れは解消しない。08Jの正規化LBS辺分解では限定243 severe edge-pose instancesでウェイト差項の投影が変換項に逆向き。右側の有界最適化はraw down85最小辺比を改善したがnative最小比はわずかに悪化、BVH総数不変、視覚改善小。 | 変換差・姿勢の識別力・辺のウェイト勾配の寄与を先に調査。辺の変換項・ウェイト差項を分離する。ただし分解は代数的診断であり独立形状やトポロジー無関係の証明でない。raw改善をnative/外観改善と混同しない。候補未採用。 |
 | V01 | 実機・独自数値・ゲーム互換 | 05R/X–Z, 06A/B, 08D/E | [05R–Z](GL_RIG_05R_Z.md) / [06](GL_RIG_06.md) / [08E](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/GL_RIG_08E_EXPORT_SKINNING_AUDIT.md) | 独自Catmull–Clark、模擬API、実機Blender、Unity実機は異なる証拠。補正/体積維持を切ったraw LBSもUnity受入そのものではない。 | 評価モードと依存・実機版を固定。公式基準と実際のモデル慣行、影響数と外観を分ける。 |
 | V02 | 交差・再現性・採用判定 | 06C, 07E/G, 08I | [06](GL_RIG_06.md) / [07A–U](GL_RIG_07.md) / [限定SATコード](code/exact_tri.py) | 限定SAT/BVHの候補数、CRC、再読込一致は互いに別。候補0でも連続衝突、全領域、人体精度、外観の保証なし。 | 手法・除外条件・姿勢・評価領域・独立再実行を記録し、数値合格で採否を自動決定しない。 |
 
@@ -34,7 +34,7 @@
 - [汎用コード控え（公開側）](code/)：exact_tri.py、contact.py、test_recovered_geometry.py、connected_bone_refit.py。適用範囲・依存・実行手順は各ファイルとArchive READMEに従う。
 - [前腕人工実験](../forearm_twist_synthetic.mjs) / [寸法基準](../anatomical_reference.mjs)：人工対照・記述統計であり、実人体の関節軸や採否を直接決めない。
 - [現行研究のREADME](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/aa17f28612ff84dbcc9ce990f050c5c5cb45faa1/research/geometry_lab/README.md)：既存Blender runtime復元経路、研究進行と現行制約の入口。
-- 元の人体研究スクリプト群は非公開目録で研究IDを検索。元ZIPや私有コードを新規公開しない。
+- 元の人体研究スクリプト群は非公開側の研究ID別共通検索目録を検索。コード控え、実物照合済みZIP、後続由来証拠、未確認を区別し、記載された元ファイル名で保管先を探す。元ZIPや私有コードを新規公開しない。
 
 ## 更新条件
 
