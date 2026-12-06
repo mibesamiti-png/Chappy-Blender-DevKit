@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from cbdk.glb_render import GLBRenderError, EXPECTED_SCENE_VIEWS, render_glb_preview
+from test_glb_inspector import make_glb
 
 
 class GLBRenderTests(unittest.TestCase):
@@ -17,7 +18,7 @@ class GLBRenderTests(unittest.TestCase):
         self.blender = self.root / "blender"
         self.blender.write_text("placeholder", encoding="utf-8")
         self.source = self.root / "model.glb"
-        self.source.write_bytes(b"glTF-placeholder")
+        make_glb(self.source, {"asset": {"version": "2.0"}})
         self.output = self.root / "preview"
 
     def tearDown(self):
@@ -67,6 +68,43 @@ class GLBRenderTests(unittest.TestCase):
         with self.assertRaises(GLBRenderError):
             render_glb_preview(self.blender, self.source, self.output, resolution=64)
 
+    def test_rejects_external_uri_before_launch_or_output_creation(self):
+        for field, entry in (
+            ("buffers", {"byteLength": 4, "uri": "../external.bin"}),
+            ("images", {"uri": "https://example.invalid/texture.png"}),
+            ("images", {"uri": "file:///private/texture.png"}),
+        ):
+            with self.subTest(field=field, uri=entry["uri"]):
+                make_glb(self.source, {"asset": {"version": "2.0"}, field: [entry]})
+                before = self.source.read_bytes()
+                with patch("cbdk.glb_render.subprocess.run") as run:
+                    with self.assertRaisesRegex(GLBRenderError, "External GLB URI"):
+                        render_glb_preview(self.blender, self.source, self.output)
+                run.assert_not_called()
+                self.assertFalse(self.output.exists())
+                self.assertEqual(self.source.read_bytes(), before)
+
+    def test_rejects_invalid_container_before_launch(self):
+        self.source.write_bytes(b"glTF-placeholder")
+        with patch("cbdk.glb_render.subprocess.run") as run:
+            with self.assertRaisesRegex(GLBRenderError, "static preflight"):
+                render_glb_preview(self.blender, self.source, self.output)
+        run.assert_not_called()
+        self.assertFalse(self.output.exists())
+
+    def test_embedded_data_uri_is_not_treated_as_external(self):
+        make_glb(self.source, {"asset": {"version": "2.0"}, "buffers": [
+            {"byteLength": 3, "uri": "data:application/octet-stream;base64,AAAA"},
+        ]})
+        payload = self._valid_evidence()
+        fake = subprocess.CompletedProcess(
+            args=["blender"], returncode=0,
+            stdout="CBDK_GLB_RENDER_PASS " + json.dumps(payload) + "\n", stderr="",
+        )
+        with patch("cbdk.glb_render.subprocess.run", return_value=fake) as run:
+            self.assertEqual(render_glb_preview(self.blender, self.source, self.output), payload)
+        run.assert_called_once()
+
     def test_success_requires_seven_views_thumbnails_and_metadata_consistency(self):
         payload = self._valid_evidence()
         fake = subprocess.CompletedProcess(
@@ -84,6 +122,7 @@ class GLBRenderTests(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertIn("--background", command)
         self.assertIn("--factory-startup", command)
+        self.assertIn("--disable-autoexec", command)
         self.assertIn("--python-exit-code", command)
         self.assertEqual(command[-1], "512")
 
