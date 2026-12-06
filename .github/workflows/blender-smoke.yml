@@ -1370,6 +1370,75 @@ jobs:
           PY
           echo "Synthetic Blender render gallery: 13 real PNGs (reference, drift, parts) in screenshot_gallery/index.html." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Compare Quick and Blender bounds on the same authored GLB
+        if: matrix.blender-version == '4.4.3'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install -e ".[glb-quick]"
+          python - <<'PY'
+          import hashlib
+          import json
+          import math
+          from pathlib import Path
+          from PIL import Image
+          from cbdk.glb_quick_render import quick_render_glb
+
+          root = Path('reports/ci')
+          source = root / 'glb_fixture.glb'
+          before = hashlib.sha256(source.read_bytes()).hexdigest()
+          native_root = root / 'glb_preview'
+          quick_root = root / 'glb_quick_paired'
+          native = json.loads((native_root / 'scene_metadata.json').read_text(encoding='utf-8'))
+          result = quick_render_glb(source, quick_root, resolution=256)
+          quick = json.loads(Path(result['metadata']).read_text(encoding='utf-8'))
+          assert native['source_name'] == quick['source_name'] == source.name
+          assert quick['view_coordinate_system'] == 'blender_z_up'
+          assert quick['fidelity'] == 'fallback_not_blender'
+          assert native['object_count'] == quick['object_count'] == 2
+          tolerance = 1e-5
+          def error(a, b):
+              values = [abs(x-y) for key in ('min', 'max', 'center', 'size')
+                        for x, y in zip(a[key], b[key], strict=True)]
+              assert len(values) == 12 and all(math.isfinite(v) for v in values)
+              return max(values)
+          scene_error = error(native['bounds'], quick['view_bounds'])
+          assert scene_error <= tolerance, (native['bounds'], quick['view_bounds'])
+          pairs = []
+          for q in quick['objects']:
+              candidates = [(n, error(n['world_bounds'], q['view_bounds']))
+                            for n in native['objects']]
+              matches = [(n, e) for n, e in candidates if e <= tolerance]
+              assert len(matches) == 1, (q, candidates)
+              n, e = matches[0]
+              pairs.append({'quick_object': q['object'], 'blender_object': n['name'],
+                            'max_abs_bounds_error': e,
+                            'quick_bounds': q['view_bounds'], 'blender_bounds': n['world_bounds']})
+          assert len({p['blender_object'] for p in pairs}) == 2, pairs
+          expected = {'front.png', 'back.png', 'right.png', 'left.png',
+                      'top.png', 'bottom.png', 'iso.png'}
+          assert set(native['views']) == set(quick['views']) == expected
+          for folder in (native_root, quick_root):
+              for name in expected:
+                  with Image.open(folder / name) as im:
+                      assert im.format == 'PNG' and im.size == (256, 256)
+                      im.load()
+          assert hashlib.sha256(source.read_bytes()).hexdigest() == before
+          report = {'scope': 'fixed_authored_cube_sphere_bounds_only',
+                    'blender_version': native['blender_version'],
+                    'source_sha256': before, 'abs_tolerance': tolerance,
+                    'scene_max_abs_bounds_error': scene_error,
+                    'scene_blender_bounds': native['bounds'],
+                    'scene_quick_bounds': quick['view_bounds'],
+                    'unique_bounds_pairs': pairs, 'decoded_views_per_renderer': 7,
+                    'source_unchanged_during_quick': True,
+                    'pixel_equivalence_tested': False,
+                    'general_part_identity_tested': False}
+          (root / 'glb_quick_paired_evidence.json').write_text(
+              json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+          print('CBDK_QUICK_BLENDER_PAIRED_PASS ' + json.dumps(report, sort_keys=True))
+          PY
+
       - name: Bounded Team A joint preview native safety and UI
         shell: bash
         run: |

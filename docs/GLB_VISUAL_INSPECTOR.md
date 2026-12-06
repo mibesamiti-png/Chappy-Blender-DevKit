@@ -54,6 +54,8 @@ python -m cbdk glb-quick-preview model.glb \
 
 - GLB node transformは反映する。その後、描画用の座標だけをglTF Y-upからBlender式Z-upへ `(x, y, z) → (x, -z, y)` で変換する。
 - Quick metadata schema 2: 従来の `bounds` は互換性のためglTF座標値のまま（`bounds_coordinate_system: gltf_y_up`）。Blender式表示方向に対応する寸法は `view_bounds`（`view_coordinate_system: blender_z_up`）を使う。旧schema 1の画像はこの変換前の表示。新しい画像もカメラroll・陰影・フレーミングやBlenderのobject boundsと厳密一致する保証はない。
+- 各部品にも `view_bounds` を追加し、変換後の頂点から算出した外接寸法を確認できる。既存フィールドを維持する。Blenderの回転したlocal bounding boxとの一般的な一致は保証しない。
+- CIの4.4.3 Linuxジョブでは既存のCube/Sphere GLB・Blender previewを再利用し、同一GLBのQuick previewを1回追加する。全体と一意に対応する2部品のboundsを絶対許容差1e-5で比較し、両者の7画像をデコード確認する。固定fixtureの寸法比較であり、一般部品対応・画素/カメラroll一致・実ユーザーGLBを証明しない。
 - マテリアルは読み飛ばし、形状確認用の中立グレーで描画する。
 - 外部URI参照のあるGLBはtrimeshへ渡す前に拒否する。
 - 頂点50万 / 面25万を上限として、巨大モデルを安全側に拒否する。

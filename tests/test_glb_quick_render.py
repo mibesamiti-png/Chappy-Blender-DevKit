@@ -76,6 +76,7 @@ class GLBQuickRenderTests(unittest.TestCase):
             "min": [0, -8, 1], "max": [2, -2, 5],
             "center": [1, -5, 3], "size": [2, 6, 4],
         })
+        self.assertEqual(report["objects"][0]["view_bounds"], report["view_bounds"])
         self.assertEqual(report["fidelity"], "fallback_not_blender")
         self.assertEqual({Path(p).name for p in result["views"]}, EXPECTED_QUICK_VIEWS)
         for path in result["views"]:
