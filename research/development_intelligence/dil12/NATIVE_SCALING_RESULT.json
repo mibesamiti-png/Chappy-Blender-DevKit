@@ -1,0 +1,537 @@
+{
+  "source": {
+    "head": "131dfe7ba492283333e097bb58f5ac7b43a5c066",
+    "run_id": 46353208874,
+    "job_id": 141631211446,
+    "attempt": 1,
+    "artifacts": [
+      {
+        "id": 15347366788,
+        "name": "dil12-native-131dfe7ba492283333e097bb58f5ac7b43a5c066",
+        "size": 87128,
+        "expired": false
+      }
+    ]
+  },
+  "context": {
+    "affinity": 4,
+    "cgroup_v2": [
+      {
+        "cpu.max": "max 100000",
+        "depth": 2,
+        "memory.current": "2571452416",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "max"
+      },
+      {
+        "cpu.max": "max 100000",
+        "depth": 1,
+        "memory.current": "3396542464",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "max"
+      },
+      {
+        "cpu.max": null,
+        "depth": 0,
+        "memory.current": null,
+        "memory.events": null,
+        "memory.max": null
+      }
+    ],
+    "logical_cores": 4
+  },
+  "arms": [
+    {
+      "child_cpu_seconds": 9.293932999999999,
+      "memory": {
+        "min_host_available_kib": 14887152,
+        "peak_descendant_rss_sum_kib": 295580,
+        "peak_observed_descendants": 1,
+        "sample_count": 182,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 1,
+      "parent_cpu_seconds": 0.096862,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.9827698449999787,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.254146259000009,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4652213619999941,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.45592035600000713,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.15805782199999,
+      "wall_seconds": 9.160808943000006,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 9.215881,
+      "memory": {
+        "min_host_available_kib": 14903864,
+        "peak_descendant_rss_sum_kib": 564964,
+        "peak_observed_descendants": 2,
+        "sample_count": 93,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 1,
+      "parent_cpu_seconds": 0.07493899999999998,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.9782847199999765,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.214597067999989,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4704993160000015,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4601154009999959,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.123496504999963,
+      "wall_seconds": 4.676976242999984,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 9.860162000000003,
+      "memory": {
+        "min_host_available_kib": 14768984,
+        "peak_descendant_rss_sum_kib": 829488,
+        "peak_observed_descendants": 3,
+        "sample_count": 91,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 1,
+      "parent_cpu_seconds": 0.07785500000000001,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.313955235999998,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.586718011000016,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4709891260000063,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4572573199999965,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.828919693000017,
+      "wall_seconds": 4.588459549999982,
+      "workers": 3
+    },
+    {
+      "child_cpu_seconds": 9.992944999999999,
+      "memory": {
+        "min_host_available_kib": 14684360,
+        "peak_descendant_rss_sum_kib": 1080472,
+        "peak_observed_descendants": 4,
+        "sample_count": 89,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 1,
+      "parent_cpu_seconds": 0.07971100000000003,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.244879633000011,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.5079178609999815,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6620910999999978,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.6491632169999946,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 10.064051810999985,
+      "wall_seconds": 4.509599066999982,
+      "workers": 4
+    },
+    {
+      "child_cpu_seconds": 10.015473,
+      "memory": {
+        "min_host_available_kib": 14682556,
+        "peak_descendant_rss_sum_kib": 1083564,
+        "peak_observed_descendants": 4,
+        "sample_count": 88,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 2,
+      "parent_cpu_seconds": 0.08204199999999995,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.274872615999982,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.479868077999981,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6633206559999962,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.6529955479999785,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 10.071056897999938,
+      "wall_seconds": 4.481828393000001,
+      "workers": 4
+    },
+    {
+      "child_cpu_seconds": 9.968546999999994,
+      "memory": {
+        "min_host_available_kib": 14779524,
+        "peak_descendant_rss_sum_kib": 850024,
+        "peak_observed_descendants": 5,
+        "sample_count": 89,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 2,
+      "parent_cpu_seconds": 0.08113099999999995,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.1719165610000175,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.513419451999994,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6462172930000065,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.6063415599999757,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.937894865999993,
+      "wall_seconds": 4.515711734000007,
+      "workers": 3
+    },
+    {
+      "child_cpu_seconds": 9.394103000000015,
+      "memory": {
+        "min_host_available_kib": 14864456,
+        "peak_descendant_rss_sum_kib": 570588,
+        "peak_observed_descendants": 2,
+        "sample_count": 96,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 2,
+      "parent_cpu_seconds": 0.07707799999999998,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.9837030209999966,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.384850347000025,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.47567650999999955,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4623561940000229,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.306586072000044,
+      "wall_seconds": 4.849613739000006,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 9.226424999999978,
+      "memory": {
+        "min_host_available_kib": 14997724,
+        "peak_descendant_rss_sum_kib": 294516,
+        "peak_observed_descendants": 1,
+        "sample_count": 180,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 2,
+      "parent_cpu_seconds": 0.10071799999999997,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.9346429099999796,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.218872683000001,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.46746953599998164,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4618835059999924,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.082868634999954,
+      "wall_seconds": 9.08533471200002,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 9.283444000000017,
+      "memory": {
+        "min_host_available_kib": 14912412,
+        "peak_descendant_rss_sum_kib": 558920,
+        "peak_observed_descendants": 2,
+        "sample_count": 94,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 3,
+      "parent_cpu_seconds": 0.07770100000000002,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.969733316000003,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.303440961000007,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4699924700000224,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.45838039800000274,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.201547145000035,
+      "wall_seconds": 4.7636612709999895,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 10.126325999999992,
+      "memory": {
+        "min_host_available_kib": 14683376,
+        "peak_descendant_rss_sum_kib": 1079116,
+        "peak_observed_descendants": 4,
+        "sample_count": 91,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 3,
+      "parent_cpu_seconds": 0.08515399999999995,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.234589283999981,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.613727988999983,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6793523119999918,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.6576549160000127,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 10.185324500999968,
+      "wall_seconds": 4.615567003999985,
+      "workers": 4
+    },
+    {
+      "child_cpu_seconds": 9.246569999999991,
+      "memory": {
+        "min_host_available_kib": 14978048,
+        "peak_descendant_rss_sum_kib": 294956,
+        "peak_observed_descendants": 1,
+        "sample_count": 181,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 3,
+      "parent_cpu_seconds": 0.09302300000000008,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 3.9943216279999945,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.196492190000015,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.4650275350000186,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.4506454339999948,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.106486787000023,
+      "wall_seconds": 9.108932081999995,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 9.977092000000013,
+      "memory": {
+        "min_host_available_kib": 14759284,
+        "peak_descendant_rss_sum_kib": 849572,
+        "peak_observed_descendants": 3,
+        "sample_count": 87,
+        "sample_interval_seconds": 0.05
+      },
+      "pair": 3,
+      "parent_cpu_seconds": 0.07773600000000003,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 4.395250709999999,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 4.335303695999983,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.624831668999974,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5960587379999822,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 9.951444812999938,
+      "wall_seconds": 4.3969896959999915,
+      "workers": 3
+    }
+  ],
+  "summary": {
+    "advisory_worker_count": 3,
+    "decision_rule": "smallest within 5% of fastest eligible median, CPU <= 1.15x serial",
+    "expected_matches": 48,
+    "failure_control": {
+      "bad_input_rejected": true,
+      "bad_output_absent": true,
+      "batch_success": false,
+      "good_sibling_matched": true,
+      "scope": "static preflight only"
+    },
+    "medians": {
+      "1": {
+        "cpu_ratio_to_serial": 1,
+        "peak_descendant_rss_sum_kib": 294956,
+        "peak_observed_descendants": 1,
+        "total_measured_cpu_seconds": 9.339592999999992,
+        "wall_ratio_to_serial": 1,
+        "wall_seconds": 9.108932081999995
+      },
+      "2": {
+        "cpu_ratio_to_serial": 1.0023075952024916,
+        "peak_descendant_rss_sum_kib": 564964,
+        "peak_observed_descendants": 2,
+        "total_measured_cpu_seconds": 9.361145000000016,
+        "wall_ratio_to_serial": 0.5229659446482622,
+        "wall_seconds": 4.7636612709999895
+      },
+      "3": {
+        "cpu_ratio_to_serial": 1.0760295443281096,
+        "peak_descendant_rss_sum_kib": 849572,
+        "peak_observed_descendants": 5,
+        "total_measured_cpu_seconds": 10.049677999999993,
+        "wall_ratio_to_serial": 0.49574546097708067,
+        "wall_seconds": 4.515711734000007
+      },
+      "4": {
+        "cpu_ratio_to_serial": 1.0811515019980003,
+        "peak_descendant_rss_sum_kib": 1080472,
+        "peak_observed_descendants": 4,
+        "total_measured_cpu_seconds": 10.097515,
+        "wall_ratio_to_serial": 0.49507439800888664,
+        "wall_seconds": 4.509599066999982
+      }
+    },
+    "report_matches": 48,
+    "scope": "four untimed R20 cases only; no general resource policy or CI adoption"
+  }
+}
