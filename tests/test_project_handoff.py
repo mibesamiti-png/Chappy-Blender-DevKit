@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from scripts.project_handoff import (
-    ROOT, HANDOFF, STATE, render_handoff, validate_state,
+    ROOT, HANDOFF, STATE, STATE_MAX_BYTES, render_handoff, validate_state,
     write_ci_snapshot, main,
 )
 
@@ -77,6 +77,44 @@ class ProjectHandoffTests(unittest.TestCase):
         self.save()
         with self.assertRaisesRegex(ValueError, "Unknown requirement"):
             validate_state(self.root)
+
+    def test_state_size_budget_allows_growth_but_rejects_oversize(self):
+        self.assertEqual(STATE_MAX_BYTES, 1024 * 1024)
+        state_path = self.root / STATE
+        lf = state_path.read_bytes().replace(b"\r\n", b"\n")
+        # Both checkout forms must validate, including normal growth beyond
+        # the old 128 KiB limit. Preserve the actual ledger's semantic content.
+        for data in (lf, lf.replace(b"\n", b"\r\n")):
+            with self.subTest(size=len(data)):
+                self.assertLess(len(data), STATE_MAX_BYTES)
+                state_path.write_bytes(data)
+                self.assertEqual(validate_state(self.root)["state"], self.state)
+                grown = data + b" " * max(0, 256 * 1024 - len(data))
+                self.assertGreater(len(grown), 128 * 1024)
+                state_path.write_bytes(grown)
+                self.assertEqual(validate_state(self.root)["state"], self.state)
+        # Exact byte boundary: valid JSON at the limit, rejected one byte over.
+        boundary = lf + b" " * (STATE_MAX_BYTES - len(lf))
+        state_path.write_bytes(boundary)
+        self.assertEqual(validate_state(self.root)["state"], self.state)
+        state_path.write_bytes(boundary + b" ")
+        with self.assertRaisesRegex(ValueError, "oversized state file"):
+            validate_state(self.root)
+
+    def test_small_catalog_budget_remains_100000_bytes(self):
+        for relative in ("catalog/authored_parts.json", "catalog/addon_features.json"):
+            with self.subTest(catalog=relative):
+                path = self.root / relative
+                original = path.read_bytes()
+                try:
+                    boundary = original + b" " * (100_000 - len(original))
+                    path.write_bytes(boundary)
+                    self.assertEqual(validate_state(self.root)["state"], self.state)
+                    path.write_bytes(boundary + b" ")
+                    with self.assertRaisesRegex(ValueError, "oversized state file"):
+                        validate_state(self.root)
+                finally:
+                    path.write_bytes(original)
 
     def test_silent_approval_fails(self):
         path = self.root / "catalog/authored_parts.json"
