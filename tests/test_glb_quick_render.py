@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 import struct
 import tempfile
@@ -43,6 +44,44 @@ class GLBQuickRenderTests(unittest.TestCase):
         with patch("cbdk.glb_quick_render.importlib.import_module", side_effect=ImportError("x")):
             with self.assertRaisesRegex(GLBQuickRenderError, "optional dependencies"):
                 _load_optional_dependencies()
+
+    @unittest.skipUnless(
+        all(importlib.util.find_spec(name) is not None
+            for name in ("numpy", "trimesh", "matplotlib")),
+        "optional GLB preview dependencies not installed",
+    )
+    def test_real_glb_preview_converts_view_frame_and_preserves_raw_bounds(self):
+        import trimesh
+
+        # Unequal extents and nonzero offset expose both axis swap and sign.
+        source = self.root / "asymmetric.glb"
+        scene = trimesh.Scene()
+        scene.add_geometry(
+            trimesh.creation.box(extents=[2, 4, 6]),
+            node_name="asym",
+            transform=trimesh.transformations.translation_matrix([1, 3, 5]),
+        )
+        source.write_bytes(scene.export(file_type="glb"))
+        before = source.read_bytes()
+        result = quick_render_glb(source, self.root / "out", resolution=256)
+        report = json.loads(Path(result["metadata"]).read_text(encoding="utf-8"))
+        self.assertEqual(report["schema_version"], 2)
+        self.assertEqual(report["bounds_coordinate_system"], "gltf_y_up")
+        self.assertEqual(report["view_coordinate_system"], "blender_z_up")
+        self.assertEqual(report["bounds"], {
+            "min": [0, 1, 2], "max": [2, 5, 8],
+            "center": [1, 3, 5], "size": [2, 4, 6],
+        })
+        self.assertEqual(report["view_bounds"], {
+            "min": [0, -8, 1], "max": [2, -2, 5],
+            "center": [1, -5, 3], "size": [2, 6, 4],
+        })
+        self.assertEqual(report["fidelity"], "fallback_not_blender")
+        self.assertEqual({Path(p).name for p in result["views"]}, EXPECTED_QUICK_VIEWS)
+        for path in result["views"]:
+            self.assertGreater(Path(path).stat().st_size, 0)
+        self.assertEqual(len(result["object_thumbnails"]), 1)
+        self.assertEqual(source.read_bytes(), before)
 
     def test_external_uri_is_rejected_before_optional_loader(self):
         source = self.root / "external.glb"

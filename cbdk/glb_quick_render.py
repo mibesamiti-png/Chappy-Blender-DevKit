@@ -44,8 +44,8 @@ def _load_optional_dependencies():
 
 
 def _view_definitions() -> dict[str, tuple[float, float]]:
-    # Matplotlib elevation/azimuth. These are evidence views, not a promise of
-    # Blender viewport naming conventions.
+    # Matplotlib elevation/azimuth in the converted Blender-style Z-up frame.
+    # Camera roll, framing and pixel output are not Blender-exact.
     return {
         "front.png": (0.0, -90.0),
         "back.png": (0.0, 90.0),
@@ -104,6 +104,24 @@ def _apply_transforms(rows, trimesh, np):
             row["transform"],
         )
     return rows
+
+
+def _to_blender_world(rows, np):
+    # glTF Y-up -> Blender Z-up: (x, y, z) -> (x, -z, y).
+    # Apply once, after all scene-node world transforms, to derived arrays only.
+    for row in rows:
+        row["vertices"] = row["vertices"][:, [0, 2, 1]] * np.asarray([1, -1, 1])
+    return rows
+
+
+def _bounds_metadata(rows, np):
+    minimum, maximum, center, extent, _radius = _bounds(rows, np)
+    return {
+        "min": [float(v) for v in minimum],
+        "max": [float(v) for v in maximum],
+        "center": [float(v) for v in center],
+        "size": [float(v) for v in extent],
+    }
 
 
 def _bounds(rows, np):
@@ -178,6 +196,8 @@ def quick_render_glb(source: str | Path, output_dir: str | Path,
         raise GLBQuickRenderError("GLB contains no triangular mesh geometry")
     _validate_budget(rows)
     rows = _apply_transforms(rows, trimesh, np)
+    gltf_bounds = _bounds_metadata(rows, np)
+    rows = _to_blender_world(rows, np)
 
     target.mkdir(parents=True, exist_ok=True)
     views = _view_definitions()
@@ -200,9 +220,8 @@ def quick_render_glb(source: str | Path, output_dir: str | Path,
         )
         thumbnails.append({"object": row["object"], "mesh": row["mesh"], "file": filename})
 
-    minimum, maximum, center, extent, _radius = _bounds(rows, np)
     metadata = {
-        "schema_version": 1,
+        "schema_version": 2,
         "kind": "cbdk_glb_quick_scene_metadata",
         "source_name": source_path.name,
         "renderer": "trimesh+matplotlib",
@@ -210,12 +229,11 @@ def quick_render_glb(source: str | Path, output_dir: str | Path,
         "object_count": len(rows),
         "total_vertices": sum(row["vertex_count"] for row in rows),
         "total_faces": sum(row["face_count"] for row in rows),
-        "bounds": {
-            "min": [float(v) for v in minimum],
-            "max": [float(v) for v in maximum],
-            "center": [float(v) for v in center],
-            "size": [float(v) for v in extent],
-        },
+        # Keep the former schema-1 bounds values for existing readers.
+        "bounds": gltf_bounds,
+        "bounds_coordinate_system": "gltf_y_up",
+        "view_bounds": _bounds_metadata(rows, np),
+        "view_coordinate_system": "blender_z_up",
         "objects": [{
             "object": row["object"],
             "mesh": row["mesh"],
