@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A24更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A25更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -346,5 +346,18 @@
 - A23 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A24非公開目録・検索目録を追加保存。246検索ラベル・253取得経路。新規編集可能なBLEND3件を個別メンバーdigest付きで登録。原本・現行研究枝・実行環境枝・採用モデル変更なし。
 
 ### 横断観察（A23からの差分）
+- CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
+- 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A25 — 2026-12-06 JST
+
+- 現行研究HEAD `8b2d7227b908a48603bff4252e9c0e30b323b01a`。新規 [09W](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/0b73895123d81ccce1c0e336f8e0e1236aaf6e86/research/geometry_lab/GL_RIG_09W_WRIST_PARTIAL_PALM.md)・[09X](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8b2d7227b908a48603bff4252e9c0e30b323b01a/research/geometry_lab/GL_RIG_09X_FULL_HANDS.md) の成果ZIP2件（24/28 entries）、全52メンバーCRC合格、公開記録SHA256・サイズ2/2一致。形状評価記録3+3=6構成、新規skin評価0。研究記録累計247 ID（245+2、歴史的全件再集計なし）。今回の新規研究記録・ZIP欠落0。
+- 07N/09T/09V既存ZIPは目録digest一致、期待入力21/21一致（外部source ZIPと4ファイルを含む）。09V→09W→09Xの旧頂点・面・9形状変位配列を独立照合し完全一致。3共通設定の旧頂点合成座標も完全一致。新規頂点の9変位0、辺入射・面向き・Eulerと境界loopを再計算し一致。2140→2576→5384頂点、2074→2482→5338四角面。09Xは意図した首/腰2境界のみ（各46頂点）、指・手首に開境界なし。独立Blender/BVH/vertex link再実行、元OBJからの抽出再実行なし。
+- 外部参照の取得・永続化：runtime枝のsource-only workflowのrun `47662770100` は成功、head `13724e26856602f71004253e5fddce641e2da5e8`。artifact `15993242847` を独立再取得、785289 bytes、SHA256 `60037f48afa9ab725c9c0cdc7f28bbfe7798227109fd6bc77996e943225a912c` 一致。6メンバーCRC合格、SHA256SUMS 4/4、固定MakeHuman commit `a8bc2d54ff0ac92e78ff71431b1023eda42bf482` の4 Git blob IDを実バイトから再計算して一致、CC0表記確認。artifact期限2026-12-20 14:45:47 UTCのため、同じ原本ZIPを非公開管理下のLibraryへ追加保存し、再取得バイト完全一致確認。検索目録の外部参照欄に取得経路を登録。新たなworkflow起動・公開人体資産の追加なし。
+- 既存S04に手首/掌から両手への連続延長・9形状キー継承・source取得障害の解消と保存を反映。09W初回guardの全旧境界条件から手首44頂点への修正を記録。指動作・weight移植・人体精度・Unity/VRChat未検証、採用07N維持。
+- A24 Library取得目録・検索目録とローカル版のバイト一致、親digest一致確認。A25非公開目録・検索目録追加保存、248検索ラベル・255研究資産取得経路（外部参照原本1経路は別欄）。新規編集可能BLEND2件を個別digest付きで登録。原本・現行研究枝・実行環境枝・採用モデルを本監査で変更していない。
+ 
+### 横断観察（A24からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
