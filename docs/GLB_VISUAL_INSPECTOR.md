@@ -52,7 +52,8 @@ python -m cbdk glb-quick-preview model.glb \
 
 生成物は7方向PNG、最大32個の部品単独サムネイル、`quick_scene_metadata.json`。
 
-- GLB node transformは反映する。
+- GLB node transformは反映する。その後、描画用の座標だけをglTF Y-upからBlender式Z-upへ `(x, y, z) → (x, -z, y)` で変換する。
+- Quick metadata schema 2: 従来の `bounds` は互換性のためglTF座標値のまま（`bounds_coordinate_system: gltf_y_up`）。Blender式表示方向に対応する寸法は `view_bounds`（`view_coordinate_system: blender_z_up`）を使う。旧schema 1の画像はこの変換前の表示。新しい画像もカメラroll・陰影・フレーミングやBlenderのobject boundsと厳密一致する保証はない。
 - マテリアルは読み飛ばし、形状確認用の中立グレーで描画する。
 - 外部URI参照のあるGLBはtrimeshへ渡す前に拒否する。
 - 頂点50万 / 面25万を上限として、巨大モデルを安全側に拒否する。

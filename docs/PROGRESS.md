@@ -1598,3 +1598,7 @@ Quick Previewと表面比較は既存inspect_glbで外部buffer/image URIを拒�
 ## 2026-12-06 JST — #244 通常Blender GLB事前検査の限定受入
 
 候補89f74f41597c 5/5（Python47604775222 Windows47604775246 Blender47604775212 Chromium47604775197 Handoff47604775254）、統合dev dfef3461fb6492f2013cf8587513d687fe678e0d 独立7/7（Python47605828763 Windows47605828761 Blender47605828773 Chromium47605828781 Handoff47605828789 Kit47605828765 Skill47605828776）、追加prime47605828806成功。候補/dev tree一致。Python3.11 job145944076857で1445件（8 skip）、外部URI/不正GLB拒否・埋込data URI許容が成功。Blender jobs145944076804/145944076846/145944076864で統合surface CLI・FIX205実回帰・7方向fixture成功、Windows145944076608成功（明示GUI2工程skip）。追加起動・再試行なし。通常wrapperの既存inspect_glb再利用とdisable-autoexecに限定、任意拡張・競合書換え・importerの完全安全・直接script・実ユーザーGLB未保証。44要件/24 NEXT状態、正式v0.17.0/last_verified/main/#125 rev35 paused/R32維持。正本と生成文書に限定受入反映する候補、生成器手元実行なし、既存CIで検証する。
+
+## 2026-12-06 JST — NEXT-007 Quick Preview座標系の明示・描画補正候補
+
+実環境numpy2.3.5/trimesh4.11.1/matplotlib3.10.8で自作非対称box GLBのworld bounds [0,1,2]→[2,5,8] を読取確認。通常Blender importはglTF Y-up→Z-up、旧Quickはnode transformのみ適用後Z-up cameraで描画していた。描画派生配列を(x,-z,y)へ変換、旧bounds値保持、schema2でbounds座標系とview_bounds/座標系を明示。既存Python 3.11 CIだけoptional extraを導入し、実GLB・7PNG・変換符号/寸法・元バイト不変を1回検証。他版は依存なしskip。現時点は候補未検証、Blenderとの画素/部品bounds完全一致・実ユーザーGLB未保証。#125 rev35 paused、R32/main/release/STATE変更なし。
