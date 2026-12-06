@@ -2,6 +2,42 @@
 
 曲面接合・自己交差の検出/回避を人工データで比較する独立研究環境。CBDK本体へ自動登録しない。レビュー用、製品採用未承認。
 
+## 引き継ぎ時に最初に読む — Blender実行環境・復元経路
+
+人体・造形のnative研究を再開する前に、研究結果だけでなく最後に使用した実行環境も引き継ぐ。環境を新設する前に既存のCBDK資産とGeometry Lab専用環境を優先する。過去の成功は現チャットでの実行可能性を保証しない。
+
+### 固定された既存実行環境
+
+- 専用環境の実装枝: `research/organic-r47p-native-acceptance`。確認済み参照コミット `be1360bf06acc3bb5c67f738754036ad60e059ed`。本研究枝とは分離したまま利用する。
+- [専用runtime README](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/be1360bf06acc3bb5c67f738754036ad60e059ed/research/geometry_lab_runtime/README.md)、[bootstrap.sh](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/be1360bf06acc3bb5c67f738754036ad60e059ed/research/geometry_lab_runtime/bootstrap.sh)、[実機受入・復旧履歴](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/be1360bf06acc3bb5c67f738754036ad60e059ed/research/geometry_lab_runtime/ACCEPTANCE.md) を最初に読む。環境更新時は実装枝の新しいHEADも確認する。
+- Linux x64、公式 Blender 4.4.3、アーカイブ `blender-4.4.3-linux-x64.tar.xz`、SHA256 `8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946`。既存CBDKのpinを再利用する。設定/スクリプト/datafilesは専用セッションへ隔離。レンダリングが必要なら既存CBDKレンダラーを優先。
+- 実証済み経路: 専用CIの検証済み公式アーカイブをArtifactでprivate実行環境へ転送、SHA256確認・隔離展開後、native Blenderで実行。専用CI受入 [46876748679](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/actions/runs/46876748679)、offline復元 [46878345064](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/actions/runs/46878345064)、過去の転送 [46880055150](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/actions/runs/46880055150)。転送Artifactは保持1日で、2026-12-06の一覧では0件。過去のrunを現在のダウンロード先として扱わない。
+- 2026-12-06時点の直近研究記録 [GL-RIG-08E](GL_RIG_08E_EXPORT_SKINNING_AUDIT.md) はnative Blender 4.4.3を使用。08Eの正確な取得経路・現在のセッションへの実行ファイル継承は未確認。過去の復旧成功と区別する。
+
+### 新規チャット／実行環境変更時の復元順序
+
+1. 本節と上記runtime README/ACCEPTANCE、最新研究記録を読む。現環境のshell/Python、`BLENDER_PATH`、PATH、既存専用runtime・CBDKキャッシュ、private checkpointの利用可能性を確認する。見つからない場合だけ取得へ進む。
+2. 既存の公式アーカイブが利用可能なら固定SHA256を照合し、既存bootstrapへ渡す。信頼できる実装checkoutで `GL_RUNTIME_ROOT` を指定し、その `archives/` に検証済みアーカイブを用意する。offline復元例:
+   ```bash
+   export GL_RUNTIME_OFFLINE=1
+   env_file="$(bash research/geometry_lab_runtime/bootstrap.sh)" || exit 1
+   source "$env_file"
+   "$BLENDER_PATH" --version
+   "$BLENDER_PATH" --background --factory-startup --disable-autoexec --python-exit-code 7 --python-expr "import bpy; assert bpy.app.version == (4,4,3); print(bpy.app.version_string)"
+   ```
+   現環境で公式配布元へ到達できる場合は同bootstrapの通常取得経路を使用する。新規ダウンロード/展開コードを重複作成しない。
+3. 直接取得不可なら既存の[専用runtime workflow](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/be1360bf06acc3bb5c67f738754036ad60e059ed/.github/workflows/geometry-lab-dedicated-runtime.yml)と[転送workflow](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/be1360bf06acc3bb5c67f738754036ad60e059ed/.github/workflows/geometry-lab-runtime-transport.yml)を利用可能な権限・最新状態に応じて再利用する。転送workflowは当該枝のworkflow変更pushで起動する設計で、手動起動可能とは仮定しない。Artifactの存在/期限/取得可否を確認し、受領後に内側の公式アーカイブの固定SHA256を検証する。キャッシュやArtifactを永続ストレージと仮定しない。転送できない場合は理由を記録し、反復ダウンロードや無関係な代替実験を行わない。
+4. 現環境で実際にversionとbpy smokeを実行し、必要な場合だけ保存・再読込・レンダリングを最小限検証する。前回同一セッションの確認済み証拠を再利用し、毎研究段階で環境の全回帰を繰り返さない。実行失敗・環境消失時は再確認する。
+5. 人体研究のprivate入力/チェックポイントは別途復元し、正確な入力版を確認する。公開CI/キャッシュ/Artifact/GitHubへ人体メッシュ、画像、BLEND、非公開座標、秘密情報を送らない。公開CI成功、privateローカル実行成功、private入力復元を別状態として扱う。
+
+### 実行経路の変更時だけ更新する運用
+
+- 新規チャット開始・環境/実行経路変更時にこの節を読み直す。通常の「続けて」や定例研究報告ごとに環境説明を繰り返さない。
+- 実行経路を新設・変更・復旧したときは、その時点で本節の最新情報またはリンク先の環境記録を更新し、GitHubに保存・読み戻し確認する。変更がない場合は既存記録を再利用する。
+- 記録項目: 確認日時、OS/アーキテクチャ、Blender版・build、取得元/方式（既存実行ファイル・キャッシュ・公式取得・CI/Artifact等）、固定hash、bootstrap/レンダラーの参照コミット、設定隔離方法、再現コマンド、依存、実行証拠/run ID、再取得可否/期限、既知の制約。セッション固有のprivateパスや資産識別情報はprivate checkpoint側へ残す。
+- GitHub記録だけで実行環境やprivate資産の現物が永続化されたとは判断しない。環境未確認/復元不能ならその旨を示し、native実行済みと報告しない。ユーザーへの報告は経路変更・復元失敗など研究継続に影響する場合のみでよい。
+- CBDK本体・他チームの枝・共有CIは変更しない。実行環境の新規設計や本体への統合は必要性が確認された場合に限る。
+
 ## 起点と所有範囲
 
 - ユーザー依頼に基づく独立研究。Task `RESEARCH-GEOM-001`。
