@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A46更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A47更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -619,3 +619,16 @@
 ### 横断観察（A45からの差分）
 - 現行研究HEAD `f438bac7c6403ba305ed1659619bad2be54b9151`、[12X provisional offline pre-screen](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/f438bac7c6403ba305ed1659619bad2be54b9151/docs/geometry_lab/GL_RIG_12X_OFFLINE_PRE_SCREEN_20261208.md) を確認。200オフライン候補評価の記録、Blender実行環境未復旧（DNS・旧artifactなしとの研究報告）、native統合未実施。12Xは上記40件とは別の未監査記録、私有コード/metricsの実物未取得。新規BLENDなしを保存漏れと混同しない。runtime枝は不変だが実行可能性の保証ではない。
 - CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` を再取得し変更なし。新規CI・指示・統合なし。次回11J以降、12Dと12Xの資産対応を確認。
+
+
+## Archive 差分監査 A47 — 2026-12-08 JST
+
+- 固定差分の [11J](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11J_AXILLARY_CONTINUITY.md) / [11K](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11K_UPPERARM_SECTION_CONTINUITY.md) / [11L](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11L_SHOULDER_QUAD_RECONNECTION.md) / [11M](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11M_SHOULDER_GRID_PATCH.md) / [11N](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11N_VARIABLE_RESOLUTION_PATCH.md) / [11O](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11O_BRANCHING_PROTOTYPES.md) / [11P](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11P_BRANCHING_ORIENTATION.md) / [11Q](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11Q_POSTERIOR_SHOULDER_ENVELOPES.md) の8件を監査。研究記録確認累計292 ID（284+8、歴史的全件再集計なし）。当初52件中20件監査済み、11R〜12Wの32件は未監査。12D ZIP未特定継続。
+- 8 ZIPの公開記録SHA256・サイズ・全169メンバーCRC・内部161/161 SHA256SUMS一致。編集可能BLEND6件、11L/Nは新規native・BLENDなしが仕様。旧10O/P・11E/Iの4 ZIPを取得し目録digest・CRC一致。6 inputs.json計28 digestが取得済みZIPまたはメンバーdigest集合と一致（パス対応や依存実行の保証ではない）。A46目録digestを親検索目録と照合。
+- 11J/K/M/Q全身176姿勢および11O/P人工34姿勢の保存座標から各variant・同体型rest基準辺/面比・警告数を独立NumPy再計算し、210/210警告数および保存最大/最小辺比一致。11Jと11K/M/Qの共通baseline各16・計48姿勢の座標完全一致。11M候補は変更後facesを使用。13380頂点・13378quad・26756辺・Euler2、全辺2面・逆向き対応。11N代表2案の全体接続を再構成し13348/13346/26692および13420/13418/26836、Euler2・全辺2面・逆向き対応。11O/Pの6人工構造は各711頂点・668quad・1380辺・意図的境界88・非多様体辺（3面以上）0・Euler-1。開曲面の全辺逆向き対応を要求しない。
+- 11L保存候補1310件を再集計、正品質273、motion gain>=1.12は42、静的tradeoffゲート合格0。11N保存80候補中正品質16・静的合格0、追加ring不合格。候補探索・全静的品質計算そのものは再実行なし。11M最大辺比4.672→2.961でも静的品質.275→.0174と悪化した研究記録。R03/R08索引へ狭い腋窩隆起、固定境界retopology、独立人工分岐の適用範囲と失敗条件を追記。全8件の採否変更なし。BVH・Blender・BLEND再読込・描画・人体精度・エンジンは独立再検証なし。
+- A47非公開目録・検索目録を追加保存、再取得2/2バイト一致。初回再取得の目録1件が可視性エラー、Library一覧確認後の再取得成功。293検索ラベル・300取得経路。原本・現行研究枝・実行環境枝・採用モデル無変更。
+
+### 横断観察（A46からの差分）
+- 現行研究HEAD `da4b65be20932c2ff15f9ec5b934afed3c256aee`、[12X native combination](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/da4b65be20932c2ff15f9ec5b934afed3c256aee/docs/geometry_lab/GL_RIG_12X_NATIVE_COMBINATION_20261208.md)。研究記録上、既存runtime transportでBlender 4.4.3 build 802179c51ccc 復旧、12W replay72/72、native統合200状態、8保存候補、追加警告・BVHペア差分0。前回の実行環境blockerは研究報告上解消。artifact期限2026-12-20 03:50 UTC。Archiveでは実行や私有12X ZIP実物を未検証。12Xは当初52件外の追加監査対象、正式採用/人体精度/エンジン受入ではない。
+- CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。次回11R以降、12Dと12X資産対応を確認。
