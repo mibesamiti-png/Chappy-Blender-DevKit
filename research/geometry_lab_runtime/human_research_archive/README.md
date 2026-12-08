@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A53更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A54更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -710,3 +710,17 @@
 ### 横断観察（A52からの差分）
 - 現行研究HEAD `965b6f5d8886389f3bbb4e99ca71e3fc614b79e5`、[13D shoulder morphology](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/965b6f5d8886389f3bbb4e99ca71e3fc614b79e5/docs/geometry_lab/GL_RIG_13D_SHOULDER_MORPHOLOGY_20261208.md)。研究報告では既存ゼロ既定値の形状キー再利用、60 native姿勢、追加警告identityなし、候補4保存。Library一覧で13D ZIP候補確認、実物未監査。固定差分外の追加監査対象12X/Y/Z/13A/B/C/Dの7 ID（12Xはoffline/native 2記録）。次回12Xから追加差分を依存順に監査し、12Dは新規手掛かりが得られた場合のみ再調査。
 - CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。
+
+
+## Archive 差分監査 A54 — 2026-12-08 JST
+
+- 追加差分 [12X offline](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/292be7b3979f9ac8d8258abc91863b11402451f8/docs/geometry_lab/GL_RIG_12X_OFFLINE_PRE_SCREEN_20261208.md) / [12X native](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/292be7b3979f9ac8d8258abc91863b11402451f8/docs/geometry_lab/GL_RIG_12X_NATIVE_COMBINATION_20261208.md) / [12Y](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/292be7b3979f9ac8d8258abc91863b11402451f8/docs/geometry_lab/GL_RIG_12Y_HIP_ARTICULATION_20261208.md) / [12Z](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/292be7b3979f9ac8d8258abc91863b11402451f8/docs/geometry_lab/GL_RIG_12Z_HIP_POSE_CORRECTIVES_20261208.md) の3研究ID、4 ZIPを実物監査。研究記録確認累計326 ID（323+3、歴史的全件再集計なし）。当初固定差分52件は51実物監査・12D未解決のまま。追加差分は最新観察13Eまで8 ID中3監査済み、13A〜13Eの5 ID未監査。
+- 新規4 ZIPの取得実物サイズ・SHA256を非公開目録に登録。全125メンバーCRC、native 3 ZIP内部119/119 SHA256SUMS一致。offline ZIPは3メンバー・内部manifestなし。公開記録には新規ZIP外側digestが記載されていないため、公開digest一致と称しない。12Y/Z公開エントリ数44/43一致。編集候補BLEND12ファイル。12V/W原本の公開digest・CRC・87内部hash一致。12W→12X native→12Y/Zの同名入力/共通helper各10メンバー計30/30 hash一致。参照接続13380頂点・13378quad・26756辺、全辺2面。
+- 12X offline 200条件を元12V/W保存座標から独立再計算し保存数値差0、共通20 baseline座標一致、端点中点最大差4.76837158203125e-7。native保存200姿勢から静的辺/面警告・新規警告identity・体積・加算予測差を独立再計算、数値差最大2.220446049250313e-14、警告不一致0。加算予測差最大9.5367431640625e-7、ゼロ強度40姿勢完全一致、体積差最大.8552620513033737%。保存BVH総出現80、各姿勢の件数を12Vの保存集合と照合、追加/削除0の記録、native側全pair集合は保存されておらず同一identityの独立再計算なし。12W72 replay完全一致は保存報告のみ。
+- 12Yのsweep320・weight/control144、12Zの3段階468、計932報告行を再集計。12Yで重み対照48行、12Zで12Y対応baseline90行のtriplet一致。12Y新規pair保存リスト66条件/1528出現の件数・index範囲・共有頂点除外を確認。90度屈曲25度外転の非ゼロ32条件で新規面警告80/BVH854。no-trim候補BVH851→806、新規147/削除192。12Z mixed 1964→1944、新規161/削除181、辺1364→1161・面502→325。いずれも採用変更なし。
+- 12Y保存preview54配列、12Z保存preview60配列（段階間重複あり）から辺/面警告を再計算し不一致0。12Yのsweep18配列は同条件保存rest使用、他36配列は変更候補rest未保存のため12Y元rest代理（研究報告のrest差最大2.384185791015625e-7）。12Zは12Xゼロ強度rest使用、12Y元rest6条件は対応12X座標完全一致。12Z段階間の重複baseline12配列完全一致。全native姿勢座標が保存されているわけではなく932報告行すべての独立座標再計算とはしない。12Yの8モデル影響数histを再集計し各2748/13380頂点が4超、最大12、BLEND再抽出なし。12Z保存16補正配列の有限性・形状・非零supportを確認、solverやJacobian再計算なし。
+- S02/R04/R08へ限定姿勢での加算予測成立、深屈曲での回帰、集計改善と新規identity、旧ウェイト予算実験と現行モデルの区別を追記。Blender・BVH再生成・BLEND再読込・人体外観・連続運動・engine受入なし。A53目録digestを親検索目録と照合。A54非公開目録・検索目録追加保存、再取得2/2バイト一致。327検索ラベル・339取得経路。原本・現行研究枝・実行環境枝・採用モデル無変更。
+
+### 横断観察（A53からの差分）
+- 現行研究HEAD `292be7b3979f9ac8d8258abc91863b11402451f8`、[13E deltoid partition](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/292be7b3979f9ac8d8258abc91863b11402451f8/docs/geometry_lab/GL_RIG_13E_DELTOID_PARTITION_20261208.md)。研究報告では128 native姿勢、既存三角筋変位の3分割、同強度再構成差最大3.5762786865234375e-7、静的/新規BVH警告0でも新規辺警告2〜5、元キーと分割キーの同時有効化防止未実装。Library一覧で13E ZIP候補確認、実物未監査。次回13A以降を依存順に監査。
+- CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。12Dは新しい手掛かりなし、再検索せず保留。
