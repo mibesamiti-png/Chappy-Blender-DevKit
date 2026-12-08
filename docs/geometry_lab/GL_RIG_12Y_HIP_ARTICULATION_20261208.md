@@ -1,0 +1,14 @@
+# GL-RIG-12Y — hip articulation and weighting candidate
+2026-12-08 JST. Continues native 12X. Existing Blender 4.4.3 build 802179c51ccc started and original 12X SHA256 manifest verified before and after. Runtime transport run 47605261753 / artifact 15969165855, official archive hash 8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946; see 12X recovery record.
+
+## Hip articulation
+8 private 12X models x 5 signed lateral shape strengths x 8 left hip rotation command combinations (flex 0,30,60,90; abduct 0,25; knee flexion linked at 85% of flex) = 320 native evaluations. Commands are inputs, not anatomical measured angles. Compared each nonzero slider to matching zero slider pose, and edge/area ratios to own rest. No additional threshold or BVH identities at 0/30 degrees; at 60/90 new candidates emerge, including existing baseline defects. At 90 flex / 25 abduct, across 32 nonzero cases, 80 new area threshold occurrences and 854 new BVH pair occurrences. BVH candidate pairs exclude triangles sharing vertices, not exact intersection proof. Counts aggregate occurrences across cases, not unique physical intersections.
+
+## Weight research
+Two representative models, 24 cases per method, restricted to bilateral hip neighborhoods. Baseline edge/area/BVH counts 601/225/851. Local top4 only 580/183/988; 1 diffusion + top4 546/181/964; 3 diffusion + top4 523/204/924; 3 diffusion without truncation 511/222/806. Last candidate has new edge/area/BVH identities 18/12/147 and removed 108/15/192, so not accepted. Existing keys, bone bind and driver expressions preserved, rest max deviation 2.384185791015625e-7. Two private candidate blends saved/reopened, 6 selected pose readbacks exactly match prior evaluated coordinates. No original overwritten. Candidate visual review not completed; 9 diagnostic renders cover original 12X sweep only. No engine or continuous motion acceptance.
+
+## Actual influence counts
+In every original 12X model 2748/13380 vertices have >4 positive deform-bone influences (20.54%), max12, 124 deform groups, zero nondeform nonzero groups. This is actual saved model evidence, not a claim about engine limits. No-trim candidate increases >4 counts to 3000 / 2943, reinforcing separation of research and export optimization. Investigate pose-aware weights or correctives before global truncation; preserve pose-quality baseline and explicitly validate export profile. Do not assert earlier top4 experiments imply current model compliance.
+
+## Reproducibility
+Private package Geometry_Lab_GL_RIG12Y_hip_pose_private.zip contains 2 candidate .blend files, scripts, pose and weight metrics, previews, logs, arrays and SHA256SUMS (44 files including manifest, CRC/internal SHA verified). Requires private 12X sibling for regeneration. No private geometry, screenshots, arrays or library identifiers published. No formal adoption.
