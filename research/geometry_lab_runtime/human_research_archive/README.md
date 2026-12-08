@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A44更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A45更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -594,3 +594,15 @@
 ### 横断観察（A43からの差分）
 - CBDK-A: dev `b478d2e2494b49d003bddd57637b0891ccbbc492` 変更なし。B/C/D: #125 revision35 paused/R31 変更なし。DIL: HEAD `4e76906257d1fb7ad91611e44835476ec302b622` とPR #115の01–12表示変更なし。runtime枝HEAD `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 変更なし。既存注意事項維持、再検証なし。
 - 新規指示・CI実行・正式採用変更なし。
+
+
+## Archive 差分監査 A45 — 2026-12-08 JST
+
+- 現行研究HEAD `03124f0584849257784b5c999e12dbeede57ff1d`（12W）。A44の10Wから52新規研究記録を固定差分で確認。今回の**実物監査済み範囲は10X〜11Bの5件のみ**。残る11C〜12Wの47件は未監査であり、HEADを全件監査済みカーソルとして扱わない。研究記録確認累計277 ID（272+5、歴史的全件再集計なし）。
+- 対象 [10X](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_10X_KNEE_HIP_CANDIDATES.md) / [10Y](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_10Y_KNEE_SURFACE_FORMS.md) / [10Z](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_10Z_KNEE_TRANSLATION.md) / [11A](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11A_KNEE_CONTACT_PLANE.md) / [11B](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11B_KNEE_VERTEX_REDISTRIBUTION.md)。5 ZIPの公開記録SHA256/サイズ・全115メンバーCRC・内部110/110 SHA256SUMS一致。編集可能BLEND3件、10Z/11Aは実験仕様上新規BLENDなし。10O/P/R/V原本4 ZIPの既存digest・CRC、入力5メンバーdigest一致。5 ZIP間renderer helper一致。13380頂点・13378quad・26756辺、全辺2面。保存279姿勢の同variant・同体型rest基準辺長/面積比を独立NumPy再計算、最大差2.420282259052442e-7、警告数不一致0。連続研究の共通LBS保存66姿勢は座標完全一致、共通評価フィールド不一致0。BVH候補・横断交差・端点・ネイティブ再読込は保存研究記録のみ、独立実行なし。
+- R04索引へ5件の失敗条件を追記。90度での限定改善と110度悪化、ひずみと交差候補のtradeoff、非連結移動、接続不変の接線再配置を区別。5件いずれも当時正式不採用。採用基準の変更は行わない。
+- Library直近2ページの名称照合で52件中51件の対応ZIP候補を確認（このうち5件の実物監査完了）。12Dは公開記録にZIP作成記載あり、今回の一覧と検索では未特定。欠落確定ではない。次回は11C以降を進め、12Dは追加検索で確認する。残り47件のZIP同一性未検証。
+- A44目録digestを既存検索目録の親参照と照合。A45非公開目録・検索目録を追加保存し再取得2/2バイト一致。278検索ラベル・285取得経路。原本・現行研究枝・実行環境枝・採用モデル無変更。人体資産・私有座標・画像・非公開保存先のリンクは公開しない。
+
+### 横断観察（A44からの差分）
+- CBDK-A: 正式開発枝 feature/v0.18-shape-diagnostics `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D: #125 revision35 paused/R31、DIL: `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` を引き継ぎ時取得、変更なし。今回新規CI・指示・統合なし。
