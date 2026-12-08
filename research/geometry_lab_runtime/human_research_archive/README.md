@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A47更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A48更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -632,3 +632,16 @@
 ### 横断観察（A46からの差分）
 - 現行研究HEAD `da4b65be20932c2ff15f9ec5b934afed3c256aee`、[12X native combination](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/da4b65be20932c2ff15f9ec5b934afed3c256aee/docs/geometry_lab/GL_RIG_12X_NATIVE_COMBINATION_20261208.md)。研究記録上、既存runtime transportでBlender 4.4.3 build 802179c51ccc 復旧、12W replay72/72、native統合200状態、8保存候補、追加警告・BVHペア差分0。前回の実行環境blockerは研究報告上解消。artifact期限2026-12-20 03:50 UTC。Archiveでは実行や私有12X ZIP実物を未検証。12Xは当初52件外の追加監査対象、正式採用/人体精度/エンジン受入ではない。
 - CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。次回11R以降、12Dと12X資産対応を確認。
+
+
+## Archive 差分監査 A48 — 2026-12-08 JST
+
+- 固定差分の [11R](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11R_TORSO_CONTOURS.md) / [11S](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11S_TORSO_DISTRIBUTION.md) / [11T](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11T_SIGNED_TORSO_CONTROLS.md) / [11U](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11U_VERTICAL_FULLNESS.md) / [11V](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11V_SOFT_CONTOUR.md) / [11W](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_11W_ANCHORED_DROP.md) の6件を実物監査。研究記録確認累計298 ID（292+6、歴史的全件再集計なし）。当初52件中26件監査済み、11X〜12Wの26件は未監査。12D ZIP未特定継続。
+- 6/6 ZIPの公開記録SHA256・サイズ・全169メンバーCRC・内部163/163 SHA256SUMS一致。編集可能BLEND6件。既存10O/P・11E/Qの4 ZIP実物を再利用し目録digest・CRC一致。6 inputs.json計36 digestが取得済みZIPまたはメンバーdigest集合に一致（パス完全照合・実行保証ではない）。A47目録digestを親検索目録と照合。
+- 518保存姿勢（178 rest）の同variant・同体型rest基準辺/面比・警告数および同体型base rest基準静的警告を独立NumPy再計算し不一致0、保存伸縮比の最大差0。13380頂点・13378quad・26756辺・全辺2面。11U/V/W符号付き閉メッシュ体積の最大絶対再計算差1.7763568394002505e-15、相対変化差3.431567638552402e-16。最大絶対体積変化は.0193152044%/.0036604501%/.0052752340%。連続研究の対応94姿勢座標完全一致（16+40+8+15+15）。11S→11T継承4フィールド完全一致、11T保存104状態の対向キー値が符号付き制御則と一致。11R/S/T保存断面968件を再集計（176+220+572）、11T最大相対断面積差.2400418%。断面交線の再構成やfield solverの再実行なし。
+- 11U保存局所化記録は混合体型の大腿下側分布による左膝近傍2候補×4状態、保存ペア集合が全状態で一致。新規交差判定なし。11V/Wは11Uを積層せず11Tから独立分岐する入力digestを確認。S02/S04索引に形状制御の独立性・局所関節回帰・断面積と体積の違い・物理的硬さや重力を意味しないことを追記。外観受入・連続動作・BVH・Blender・BLEND再読込・engineは独立再検証なし。採用変更なし。
+- A48非公開目録・検索目録追加保存、再取得2/2バイト一致。299検索ラベル・306取得経路。原本・現行研究枝・実行環境枝・採用モデル無変更。
+
+### 横断観察（A47からの差分）
+- 現行研究HEAD `c45f673ddfd3201ca4bdfe532bae18fe3d1ea7d4`、[12Y hip articulation](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/c45f673ddfd3201ca4bdfe532bae18fe3d1ea7d4/docs/geometry_lab/GL_RIG_12Y_HIP_ARTICULATION_20261208.md)。研究報告では320 native姿勢、深い屈曲・外転で新規候補増加、局所ウェイト候補は正式不採用。元12Xモデルの4影響超は2748/13380頂点、最大12との記録であり過去の4影響候補から現モデル適合を推論しない。Library一覧で12X offline/nativeおよび12Y ZIP候補3件を確認、実物digest監査未実施。当初52件外の追加対象（12Xは2実験1 ID、12Yは1 ID）。
+- CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。次回11X以降、12Dと12X/Y資産対応を確認。
