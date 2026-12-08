@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A55更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A56更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -736,4 +736,16 @@
 
 ### 横断観察（A54からの差分）
 - 現行研究HEAD `9d1a04cb7ed233469bfd1e4d13141e6d38f2d09d`、[13F back contours](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/9d1a04cb7ed233469bfd1e4d13141e6d38f2d09d/docs/geometry_lab/GL_RIG_13F_BACK_CONTOURS_20261208.md)。研究報告では既存12T relief再利用、3追加キー、120 native評価、combined/adaptive各新規辺1出現、外観改善限定。Library一覧で13F ZIP候補確認、実物未監査。次回13D/E/Fの肩・背面研究を依存順に監査。12Dは新規手掛かりなし、保留維持。
+- CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。
+
+
+## Archive 差分監査 A56 — 2026-12-08 JST
+
+- 追加差分 [13D](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ccb33af625c856f96f222e3569f22f9a0f86a993/docs/geometry_lab/GL_RIG_13D_SHOULDER_MORPHOLOGY_20261208.md) / [13E](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ccb33af625c856f96f222e3569f22f9a0f86a993/docs/geometry_lab/GL_RIG_13E_DELTOID_PARTITION_20261208.md) / [13F](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ccb33af625c856f96f222e3569f22f9a0f86a993/docs/geometry_lab/GL_RIG_13F_BACK_CONTOURS_20261208.md) の3研究ID/3 ZIPを実物監査。研究記録確認累計332 ID（329+3、歴史的全件再集計なし）。当初固定52件は51監査済み・12D未解決。追加差分13Gまで10 ID中9監査済み、13Gの1 ID未監査。
+- 3 ZIPの公開サイズ・件数一致、全129メンバーCRC、内部126/126 SHA256SUMS一致。公開外側SHA256未記載のため取得digestを非公開目録に登録。編集候補BLEND12件。12X native・12T原本2 ZIPの既存目録digest・CRC・内部74/74 hash一致。13D/E←12X、13F←13Eの共通入力/コード各10メンバー計30/30 hash一致。参照接続13380頂点・13378quad・26756辺、全辺2面。BLEND内のキー継承・12T relief移植の署名は保存報告/コード読取であり再抽出なし。
+- 13D60、13E128、13F120の計308保存報告行再集計。研究間基準24行、13D fairing→13E old_half 8行のtriplet一致。70保存座標（30+16+24）の各variant固有rest基準辺/面警告および新規辺/面identityを独立NumPy再計算し不一致0。30静的比較の体積百分率差最大2.220446049250313e-14、最大変位差0。研究間対応6座標完全一致。13E等強度分割32対照のtriplet一致、保存再構成差最大1.1920928955078125e-7、姿勢差最大3.5762786865234375e-7。等強度の全配列や分割キー座標は保存されていないため差そのものの独立再計算なし。元キーと分割の同時使用防止未実装。13F地域gain4件の式再計算差0、combined/adaptive各新規辺1。全308行の保存BVH件数0だが独立BVH再生成なし。S02/S04へ再利用・分割・制約の知見追記。Blender・BLEND再読込・人体外観・連続運動・engine受入なし、採用変更なし。
+- A55目録digestを親検索目録と照合。A56非公開目録・検索目録保存、再取得2/2バイト一致。333検索ラベル・345取得経路。原本・現行研究枝・実行環境枝・採用モデル無変更。
+
+### 横断観察（A55からの差分）
+- 現行研究HEAD `ccb33af625c856f96f222e3569f22f9a0f86a993`、[13G torso transition](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/ccb33af625c856f96f222e3569f22f9a0f86a993/docs/geometry_lab/GL_RIG_13G_TORSO_TRANSITION_20261208.md)。研究報告では既存driver管理の体型制御2項目を再利用、固定設定の残差1キーを生成、60 native評価、追加警告なしだが視覚改善極小。Library一覧で13G ZIP候補確認、実物未監査。次回13G以降の新規差分を監査。12Dは新規手掛かりなし、保留維持。
 - CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。
