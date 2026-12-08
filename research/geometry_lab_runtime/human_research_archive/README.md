@@ -1,6 +1,6 @@
 # Geometry Lab 人体研究アーカイブ・引き継ぎ
 
-**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A50更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
+**研究課題・失敗原因から探す：[研究知識逆引き索引](KNOWLEDGE_INDEX.md)**（20項目、A51更新）。最新地点は末尾の差分監査を確認。研究ID別の元記録は以下を使用。
 
 2026-12-06 JST 初回復旧。研究中のブランチを変更しないよう、既存の実行研究系列から復旧専用に分離。対象は、成果を確認できた R40B–R46 の人体関連と GL-RIG の結果。初回カットオフは GL-RIG-07U。衣服のみ・一般形状のみの回は件数外。
 
@@ -671,3 +671,16 @@
 ### 横断観察（A49からの差分）
 - 現行研究HEAD `3e3daa5d5e4db752cc20cf4d96d899e68b6c947c`、[13A knee localization](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/3e3daa5d5e4db752cc20cf4d96d899e68b6c947c/docs/geometry_lab/GL_RIG_13A_KNEE_LOCALIZATION_20261208.md)。研究報告では局所化90+膝補正162 native評価、股関節補正後も膝候補498件不変、膝補正で辺・面警告減少してもBVH候補増加、正式不採用。Library一覧で13A ZIP候補確認、実物未監査。追加対象12X/Y/Z/13A。数値は研究報告の読取であり独立検証なし。
 - CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。次回12H以降の生成アドオンおよび品質・可視化研究を監査。12Dは新たな手掛かりが得られた場合に再調査。
+
+
+## Archive 差分監査 A51 — 2026-12-08 JST
+
+- 対象 [12H](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_12H_BLENDER_ADDON.md) / [12I](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_12I_SAMPLED_QUALITY.md) / [12J](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_12J_INSPECTION_VISUALIZATION.md) / [12K](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/03124f0584849257784b5c999e12dbeede57ff1d/research/geometry_lab/GL_RIG_12K_REST_PREVIEW.md) の4件を実物監査。研究記録確認累計311 ID（307+4、歴史的全件再集計なし）。当初52件中39件実物監査、未監査13件（12Dおよび12L〜12W）。12Dは新規手掛かりなし、再検索せず未解決維持。
+- 研究ZIP4件・install ZIP4件すべて公開記録SHA256・サイズ一致。研究ZIP全142メンバーCRC・内部138/138 SHA256SUMS、install ZIP全46メンバーCRC合格。外部install ZIPと研究内同梱ZIPの4/4バイト完全一致。生成body.blend12件、inspection.blend5件。12G原本ZIPの既存digest・CRC一致、各install ZIPの元BLEND・骨・配列・ウェイト・common/proportions/presets計7メンバー×4=28/28が12G原本とバイト一致。Pythonソース40件AST構文解析合格。12J→Kの共通12メンバー中11一致、差分はUI __init__.py、追加2件はpreview実装。生成・品質・可視化コードは継承。
+- 12I/J/Kのquality.json 9件、6姿勢×9=54行（baseline/generated計108 triplet）を12Gの保存metrics・matched記録に照合し全一致。品質集計9/9独立再計算一致、出力body/settings/inspectionおよびpreview settings/imagesのhash参照35/35一致。12I/J4preset全一致、12K mixedと12J mixed一致。base WARNINGS、long/compact/mixed REGRESSION、全presetの5非rest姿勢に警告。12J保存readback24行のcount/new pairとcoords_exact記録を照合（座標実物再評価ではない）。12Kプレビュー8 PNGは320×480・hash一致、4座標digestは保存test結果と一致、比較結果4 trueの記録を確認。生成座標・画像の再生成なし。
+- 12I/J/K同梱の純Python品質契約を隔離した一時コピーで実行、正常入力3件・正常inspection2件合格、欠損・hash不一致・complete false・summary矛盾・欠損姿勢・負数・boolean count・新規ペア矛盾の8異常×3とinspection欠損/改変2×2の28件拒否。これは契約関数テストでありBlenderのUI側状態表示・インストール・native評価・BLEND再読込・BVH再計算の実行ではない。生成成功と品質受入、レポート整合と真正性、静止previewと動作保証を区別。S04索引に反映。正式採用変更なし。
+- A50目録digestを親検索目録と照合。A51非公開目録・検索目録追加保存、再取得2/2バイト一致。312検索ラベル・323取得経路（4研究に各2 ZIP）。同梱元モデルを含むinstall ZIPは非公開扱い維持。原本・現行研究枝・実行環境枝・採用モデル無変更。
+
+### 横断観察（A50からの差分）
+- 現行研究HEAD `2e4872dde79d3aefb477c0caa1ea31e54ff408f9`、[13B knee weight design](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/2e4872dde79d3aefb477c0caa1ea31e54ff408f9/docs/geometry_lab/GL_RIG_13B_KNEE_WEIGHT_DESIGN_20261208.md)。研究報告では210 native状態、局所ウェイト4候補はいずれも新規警告を生じ不採用、接続変更なし。Library一覧で13B ZIP候補確認、実物未監査。追加対象12X/Y/Z/13A/B。研究報告を独立検証済みと扱わない。
+- CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 再取得し変更なし。新規CI・指示・統合なし。次回12L以降の手指造形・握り研究を監査。
