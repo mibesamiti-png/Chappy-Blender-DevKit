@@ -1,0 +1,20 @@
+# GL-RIG-11F — pose-aware four-influence shoulder weight pilot
+2026-12-07 JST. Restarted after interrupted turn; branch HEAD was 11E. Recovered prior private ZIP and verified SHA256 42df747acf8deee928f3dce5ddef59945aa6c33aa2b5f1923d316482bff0da36; earlier 10O/10P/10R/10V/11D archives match records. Restored Blender 4.4.3 build 802179c51ccc from existing official runtime artifact. Input 11E BLEND SHA256 9d1dfcbfe3a6729a6a6f56e96136f7e653206383e84f290e7ff797a3f27d08d9; weight NPZ 35d003b562eacfb209482e006025746f713c9eda443a8eba1b6e830cdb789c86; pose NPZ 8cfc72ea3644dc70b18065ae3af6974c0aef6ed1edbad70024820b0e13e23aaa. No private geometry published.
+
+## Method
+Baseline full 11E weights. Simple top4 stable-sort selection and normalization for entire mesh versus pose-aware selection only in 778-vertex shoulder gate (724 eligible >4 influences); outside gate both use identical simple top4. No new bone groups. Six actual neutral training poses (30 arm-only, 60 clavicle, 95 coordinated on each side). Obtain native weighted deformation matrices, validate independent LBS reconstruction max error 1.087016e-6. Greedy backward elimination of originally nonzero groups with regularized nonnegative least squares (sum penalty 10, prior regularizer .001), normalize each fit, retain simple top4 if training coordinate residual worsens. No global optimality guarantee. 724 vertices differ from naive; 722 training improvements >1e-9, no fallbacks. Maximum influences 12 to 4, sum error <1e-12. Training shoulder RMS naive .008138110921 vs fit .00002790884109 model units. No anatomy optimization, bind or shape change.
+
+## Native results
+36 left-sided 11D/11E shoulder states per budget variant =72 actual native evaluations. Compare stored full 11E native baseline (not rerun). Three neutral left training states excluded from 33-case holdout; remaining states include alternative body shapes and allocations, not independent people or new motion families. Same-body rest-relative strain and full-body nonshared-vertex BVH candidate counts.
+| Metric | Full 11E | Naive top4 | Pose fit4 |
+|---|---|---|---|
+| Edge warnings |585|704|585|
+| Area warnings |0|4|0|
+| BVH candidates |0|0|0|
+| Max edge ratio |4.671734018|4.737168262|4.671715064|
+| Holdout shoulder RMS |0|.008378038806|.000035486476|
+| Holdout shoulder max error |0|.08912334294|.0008920944294|
+| Holdout whole-mesh RMS |0|.002122931562|.0006523193123|
+RMS across corresponding vertices and held-out poses. Shoulder RMS reduction 99.5764%; this is reproduction of prior deformation, not anatomy error or actual motion quality. At 95 coordinated edge warning counts 137/176/137. Shoulder deformation still strained. Independent native reopen of candidate: exact topology (13380 vertices/13378 quads), all 53 key block coordinates exactly equal original, 152 bones, 21 valid drivers, all neutral keys zero, max actual weight discrepancy 2.977549e-8, max 4 influences, athletic95 coordinated replay error zero. Six actual Workbench shoulder crops (neutral and athletic95 coordinated x full/naive/fit), visually inspected: fitted resembles full, naive visible contour disturbance near axilla; intentionally open crop ends. EGL_BAD_MATCH warning, render exit 0. Initial evaluation failed due to stale group collection references; fixed by capturing integer indices first. Fit subprocess emitted unrelated spreadsheet warmup traceback, exited 0. No full-body regression, right-side holdout, exact collision certification, continuous motion or Unity/VRChat validation. Do not adopt global budget rig yet; validate other motion families or extend pose-aware selection to other joints only as needed. No geometry or bone edits. 
+
+Private archive Geometry_Lab_GL_RIG11F_pose_aware_four_weights_private.zip: 30 entries, CRC passed, 16990307 bytes, SHA256 3589e748799e5e90580a3a3d0543af3faf98e49da4c71c64f76e15968e78fd93. Editable candidate BLEND, training matrices, weights, 72 pose arrays, scripts, metrics/logs, six renders and montage, README and internal hashes. Sibling inputs required; dependency digests in inputs.json. Public aggregate record only. Library registration not independently confirmed.
