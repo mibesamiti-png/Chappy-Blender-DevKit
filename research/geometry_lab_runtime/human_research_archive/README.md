@@ -795,3 +795,20 @@
 
 ### 横断観察（A59からの差分）
 - 観察時の現行研究HEAD `e6e64626cf184ae4ac12630f57300a45e3ad3ce4`（13J）。CBDK-A `b478d2e2494b49d003bddd57637b0891ccbbc492`、B/C/D #125 revision35 paused/R31、DIL `4e76906257d1fb7ad91611e44835476ec302b622`、runtime枝 `8d076bde2d4d8a9cf0cb374a4dd478903ffcd516` 変更なし。新規CI・指示・統合なし。12Dは新規手掛かりなし、反復探索せず保留。次回もHEAD差分から開始し新規証拠のみ監査する。
+
+
+## 外部ストレージ実運用受入 — A60補足（2026-12-09 JST）
+
+通常の人体研究・採用判断とは別の受入。ドットによる移行台帳の報告は元508件、完全一致4件除外、504資産・4,109,749,161 bytes、65 Drive保存単位の照合、5サンプル再取得。全504件の再ハッシュは行わない。現行研究側の[既存受入記録](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/c65bf4b2d11a9782da88b41da44b92678c99dc12/docs/geometry_lab/GL_STORAGE_DRIVE_ACCEPTANCE_20261209.md)とは独立した追加実証。
+
+- Drive上のprivate research_lookup CSV・migration manifest JSON・READMEを取得。研究ID GL-RIG-13K、13F（再生成入力）、13J（参照）から保存単位を解決。13F/Jは異なる独立volumeから目録指定memberを抽出、13Kはdirect ZIP。2 volumeのSHA256は移行台帳一致、元ZIP3/3のSHA256は研究別目録一致、合計142,573,861 bytes、内部123メンバーCRC合格・展開完了。ChatGPT既存添付は復元入力に使っていない。13K direct行のmember欄には元ファイル名も入っているため、空欄だけで判定せずvolume種別・実体・元digestで直接/入れ子を識別する。13F/J/Kの公開研究記録、依存、ZIP件数・サイズを照合。13Kは[公開記録](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/5883e4b372ce03e60bde98fb547e39441896329e/docs/geometry_lab/GL_RIG_13K_ANCHORED_PROPORTIONS_20261209.md)。
+- このセッションにはBlender常設なし、公式サイト直接取得はDNS失敗。既存Actions run 47605261753 artifact 15969165855から公式配布archiveを取得し、SHA256 8d3be07d2bc412b502c6bfe3cfe3e22195a4164076867da987ce148d73c27946、Blender 4.4.3 build 802179c51ccc一致・実起動。取得後一時的な実行環境アクセスエラーを別の実行経路で解消。新規隔離作業ディレクトリでDrive復元物のみをモデル/コード入力とし、runtimeはActionsから取得。--factory-startup --disable-autoexec、隔離config/scripts/datafiles、ライブラリ/Python環境変数除去。公開runtime取得経路は有効期限2026-12-20 03:50 UTCで長期永続化未確認。
+- 13F元4モデル・13K保存6モデルの合計10 BLENDをnative読込、13,380頂点・13,378quadの接続、64キー、152骨を確認、各neutral保存座標最大差0。13JはZIPと内容まで復元した参照資料でnative読込対象外。元13Fから13Kのbase_lower_muscle/small_longを既存変換・native変更手法で1条件新規生成、静止座標差0、4姿勢の辺/面/BVH件数はrest 0/0/0、neck_turn 0/0/0、reach 11/4/0、step 6/5/0で保存報告と完全一致。新規モデルを別名保存・再読込し座標、重み、キー、骨bind、driver path/expression署名の一致を確認。足裏最下端Z約-1.3177893443128141e-8。128条件の全面再現、人体/engine/連続接地の受入ではない。
+- 新規成果として再生成BLEND・受入probe・native log・JSON証跡・SHA256SUMSを含む6メンバーのprivate acceptance ZIP（6,808,619 bytes）をDriveの既存Index and verificationフォルダへ新規保存。Drive metadataでサイズ・SHA256・parent・shared=false・所有者のみを確認、別ディレクトリへDriveから再取得、外側SHA256・内部5 hash・CRC一致。既存の軽量受入証跡とは別物。研究IDの追加・新候補採用・既存目録の上書きは行わない。
+
+### 今後の保存・復元契約
+
+1. 研究ID→private research_lookup/asset catalog→GitHub固定commit/README→依存閉包（生成入力と来歴参照を区別）→Drive保存単位とmember→元SHA256。directと独立volumeを区別し、連結・同名のみの置換はしない。
+2. 新規作業ディレクトリへ復元し、ZIP path安全性・展開・必要入力を確認。固定Blender配布物のhashを確認、autoexec無効で読み込み、必要最小限のnative probeで再開可否を判定。hardcoded path調整は作業コピーのみ。既存保存結果の無意味な全面再検証はしない。
+3. 新規研究ZIPは元ファイルを改変せずprivate Research packagesへ新規保存、研究ID/名前/bytes/SHA256/Drive ID/保存単位/member/依存ID/GitHub commitをprivate indexの追記版または差分台帳へ保存。Drive metadataのsize/hash/parent/privacyを確認、重要な節目は新規ダウンロード・展開でreadbackを検証。受入証跡はIndex and verificationへ区別して保存。公開GitHubにprivate URL/ID/geometry/画像/個別private hashを掲載しない。
+4. 実証した代表依存鎖では6項目合格。全歴史資産の依存閉包・旧版別のruntime互換・大容量新規アップロード・runtimeの期限後復元は未検証。12D未発見、R42N/R45X間接証拠等の旧保留は維持。元ChatGPTデータの削除・共有変更・正式採用・現行研究枝の編集なし。容量削減済みとは扱わない。将来の削除判断は依存・復元・runtime永続化の確認済み範囲を別途区切る。
