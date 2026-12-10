@@ -48,23 +48,24 @@ def draw_overlay():
     if not lines: return
     shader=gpu.shader.from_builtin('UNIFORM_COLOR')
     batch=batch_for_shader(shader,'LINES',{"pos":lines})
+    previous=gpu.state.depth_test_get()
     gpu.state.depth_test_set('NONE')
     try:
         shader.bind()
         shader.uniform_float("color",(1.0,0.12,0.04,1.0))
         batch.draw(shader)
     finally:
-        gpu.state.depth_test_set('NONE')
+        gpu.state.depth_test_set(previous)
 
 class CIC_Target(bpy.types.PropertyGroup):
-    obj: PointerProperty(type=bpy.types.Object)
+    obj: PointerProperty(type=bpy.types.Object,update=clear_overlay)
 
 class CIC_Rule(bpy.types.PropertyGroup):
-    a: PointerProperty(type=bpy.types.Object)
-    b: PointerProperty(type=bpy.types.Object)
-    ga: StringProperty(name="Group A")
-    gb: StringProperty(name="Group B")
-    enabled: BoolProperty(default=True)
+    a: PointerProperty(type=bpy.types.Object,update=clear_overlay)
+    b: PointerProperty(type=bpy.types.Object,update=clear_overlay)
+    ga: StringProperty(name="Group A",update=clear_overlay)
+    gb: StringProperty(name="Group B",update=clear_overlay)
+    enabled: BoolProperty(default=True,update=clear_overlay)
 
 class CIC_Result(bpy.types.PropertyGroup):
     frame: IntProperty()
@@ -83,8 +84,8 @@ class CIC_Settings(bpy.types.PropertyGroup):
     targets: CollectionProperty(type=CIC_Target)
     rules: CollectionProperty(type=CIC_Rule)
     results: CollectionProperty(type=CIC_Result)
-    self_check: BoolProperty(name="自己交差",default=True)
-    cross_check: BoolProperty(name="オブジェクト間",default=True)
+    self_check: BoolProperty(name="自己交差",default=True,update=clear_overlay)
+    cross_check: BoolProperty(name="オブジェクト間",default=True,update=clear_overlay)
     show_overlay: BoolProperty(name="赤い交差面を表示",default=True)
     first: IntProperty(name="開始",default=1)
     last: IntProperty(name="終了",default=30)
@@ -92,6 +93,7 @@ class CIC_Settings(bpy.types.PropertyGroup):
     seconds: FloatProperty(name="全体の制限秒",default=30,min=1,max=300)
     budget: IntProperty(name="候補走査上限/フレーム",default=10000000,min=1000,max=100000000)
     summary: StringProperty(default="未検査")
+    result_index: IntProperty(default=0)
 
 def targets(settings, context):
     objs=[]
@@ -301,8 +303,6 @@ class CIC_UL_results(bpy.types.UIList):
                   icon='ERROR' if item.status!="complete" else ('ERROR' if item.hits else 'CHECKMARK'))
         row.operator("cic.jump",text="",icon='FRAME_NEXT').index=index
 
-# Active index only for displaying historical result detail.
-CIC_Settings.__annotations__["result_index"]=IntProperty(default=0)
 
 class CIC_PT_panel(bpy.types.Panel):
     bl_label="Intersection Checker"; bl_idname="CIC_PT_panel"
@@ -350,6 +350,8 @@ def register():
     bpy.types.Scene.cic=PointerProperty(type=CIC_Settings)
     bpy.app.handlers.depsgraph_update_post.append(invalidate)
     bpy.app.handlers.load_post.append(clear_on_load)
+    bpy.app.handlers.undo_post.append(clear_on_load)
+    bpy.app.handlers.redo_post.append(clear_on_load)
     if not bpy.app.background:
         _handle=bpy.types.SpaceView3D.draw_handler_add(draw_overlay,(),'WINDOW','POST_VIEW')
 
@@ -359,6 +361,8 @@ def unregister():
         bpy.types.SpaceView3D.draw_handler_remove(_handle,'WINDOW'); _handle=None
     if invalidate in bpy.app.handlers.depsgraph_update_post: bpy.app.handlers.depsgraph_update_post.remove(invalidate)
     if clear_on_load in bpy.app.handlers.load_post: bpy.app.handlers.load_post.remove(clear_on_load)
+    for handlers in (bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
+        if clear_on_load in handlers: handlers.remove(clear_on_load)
     clear_overlay()
     del bpy.types.Scene.cic
     for cls in reversed(_classes): bpy.utils.unregister_class(cls)
