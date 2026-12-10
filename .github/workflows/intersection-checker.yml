@@ -1,0 +1,95 @@
+name: Chappy Intersection Checker acceptance
+on:
+  pull_request:
+    paths:
+      - 'addons/chappy_intersection_checker/**'
+      - '.github/workflows/intersection-checker.yml'
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 cgal==6.0.1.post202410241521
+      - name: Accuracy and timing
+        run: |
+          set -o pipefail
+          python -m compileall -q addons/chappy_intersection_checker
+          python addons/chappy_intersection_checker/test_kernel.py | tee intersection-kernel.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intersection-kernel
+          path: intersection-kernel.json
+          if-no-files-found: warn
+  blender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: '4.4.3'
+            series: '4.4'
+          - version: '4.5.15'
+            series: '4.5'
+          - version: '5.2.1'
+            series: '5.2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verified official Blender
+        env:
+          VERSION: ${{ matrix.version }}
+          SERIES: ${{ matrix.series }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://download.blender.org/release/Blender$SERIES"
+          archive="blender-$VERSION-linux-x64.tar.xz"
+          curl --fail --location --retry 3 --max-time 300 "$base/blender-$VERSION.sha256" -o blender.sha256
+          curl --fail --location --retry 3 --max-time 400 "$base/$archive" -o "$archive"
+          grep -F "$archive" blender.sha256 > expected.sha256
+          test "$(wc -l < expected.sha256)" -eq 1
+          sha256sum --check expected.sha256
+          tar -xJf "$archive"
+      - name: Run background acceptance
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/blender-$VERSION-linux-x64/blender" --background --factory-startup --disable-autoexec --python-exit-code 1 --python addons/chappy_intersection_checker/test_blender.py | tee intersection-blender.log
+          grep -F 'CIC_BLENDER_ACCEPTANCE' intersection-blender.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intersection-blender-${{ matrix.version }}
+          path: intersection-blender.log
+          if-no-files-found: warn
+  package:
+    needs: [kernel, blender]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd addons
+          zip Chappy_Intersection_Checker_v0.1.0.zip chappy_intersection_checker/__init__.py chappy_intersection_checker/kernel.py
+          unzip -t Chappy_Intersection_Checker_v0.1.0.zip
+          sha256sum Chappy_Intersection_Checker_v0.1.0.zip > Chappy_Intersection_Checker_v0.1.0.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Chappy-Intersection-Checker-preview
+          path: |
+            addons/Chappy_Intersection_Checker_v0.1.0.zip
+            addons/Chappy_Intersection_Checker_v0.1.0.zip.sha256
+          if-no-files-found: error
