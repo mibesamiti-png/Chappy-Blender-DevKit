@@ -19,6 +19,9 @@ _running = False
 def clear_overlay(*args):
     _overlay.clear()
 
+def setting_changed(self, context):
+    clear_overlay()
+
 @persistent
 def invalidate(scene, depsgraph):
     if not _running and _overlay:
@@ -58,14 +61,14 @@ def draw_overlay():
         gpu.state.depth_test_set(previous)
 
 class CIC_Target(bpy.types.PropertyGroup):
-    obj: PointerProperty(type=bpy.types.Object,update=clear_overlay)
+    obj: PointerProperty(type=bpy.types.Object,update=setting_changed)
 
 class CIC_Rule(bpy.types.PropertyGroup):
-    a: PointerProperty(type=bpy.types.Object,update=clear_overlay)
-    b: PointerProperty(type=bpy.types.Object,update=clear_overlay)
-    ga: StringProperty(name="Group A",update=clear_overlay)
-    gb: StringProperty(name="Group B",update=clear_overlay)
-    enabled: BoolProperty(default=True,update=clear_overlay)
+    a: PointerProperty(type=bpy.types.Object,update=setting_changed)
+    b: PointerProperty(type=bpy.types.Object,update=setting_changed)
+    ga: StringProperty(name="Group A",update=setting_changed)
+    gb: StringProperty(name="Group B",update=setting_changed)
+    enabled: BoolProperty(default=True,update=setting_changed)
 
 class CIC_Result(bpy.types.PropertyGroup):
     frame: IntProperty()
@@ -84,8 +87,8 @@ class CIC_Settings(bpy.types.PropertyGroup):
     targets: CollectionProperty(type=CIC_Target)
     rules: CollectionProperty(type=CIC_Rule)
     results: CollectionProperty(type=CIC_Result)
-    self_check: BoolProperty(name="自己交差",default=True,update=clear_overlay)
-    cross_check: BoolProperty(name="オブジェクト間",default=True,update=clear_overlay)
+    self_check: BoolProperty(name="自己交差",default=True,update=setting_changed)
+    cross_check: BoolProperty(name="オブジェクト間",default=True,update=setting_changed)
     show_overlay: BoolProperty(name="赤い交差面を表示",default=True)
     first: IntProperty(name="開始",default=1)
     last: IntProperty(name="終了",default=30)
