@@ -54,6 +54,24 @@ assert not cic._overlay,"stale overlay"
 # Original topology is unmodified; no destructive highlight geometry.
 assert len(a.data.polygons)==1 and len(b.data.polygons)==1
 assert len(ctx.scene.objects)==3
-print("CIC_BLENDER_ACCEPTANCE "+json.dumps({"version":bpy.app.version_string,"frames":rows,"passed":True}))
+# Shared job state used by GUI modal: cancel between frames, preserve partial
+# history, restore exact frame/subframe, release lock and allow a new job.
+ctx.scene.frame_set(3,subframe=.125)
+before=(ctx.scene.frame_current,ctx.scene.frame_subframe)
+job=cic.RangeJob(ctx,True)
+assert not job.advance(ctx)
+assert cic._running and len(s.results)==1 and s.progress>0
+assert not bpy.ops.cic.check.poll()
+summary=job.finish(cancelled=True)
+assert "未完了" in summary and "ユーザー中断" in summary,summary
+assert len(s.results)==1 and not cic._running
+assert (ctx.scene.frame_current,ctx.scene.frame_subframe)==before
+job=cic.RangeJob(ctx,True)
+s.step=2
+assert job.advance(ctx)
+assert "未完了" in job.finish() and not cic._running
+s.step=1
+assert (ctx.scene.frame_current,ctx.scene.frame_subframe)==before
+print("CIC_BLENDER_ACCEPTANCE "+json.dumps({"version":bpy.app.version_string,"frames":rows,"passed":True,"job_cancel":True}))
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic")
