@@ -1,6 +1,6 @@
 bl_info = {
     "name": "Chappy Intersection Checker", "author": "Chappy / CBDK",
-    "version": (0, 3, 0), "blender": (4, 4, 0),
+    "version": (0, 4, 0), "blender": (4, 4, 0),
     "location": "View3D > Sidebar > Chappy", "category": "Mesh",
     "description": "Evaluated mesh intersection diagnostics for poses and animation",
 }
@@ -11,6 +11,7 @@ from bpy.props import (BoolProperty, CollectionProperty, FloatProperty, IntPrope
                        PointerProperty, StringProperty)
 from bpy.app.handlers import persistent
 from .kernel import scan
+from . import mold_blender
 
 _overlay = {}
 _handle = None
@@ -472,6 +473,7 @@ def register():
     global _handle
     for cls in _classes: bpy.utils.register_class(cls)
     bpy.types.Scene.cic=PointerProperty(type=CIC_Settings)
+    mold_blender.register()
     bpy.app.handlers.depsgraph_update_post.append(invalidate)
     bpy.app.handlers.load_pre.append(stop_on_load)
     bpy.app.handlers.load_post.append(clear_on_load)
@@ -491,5 +493,6 @@ def unregister():
     for handlers in (bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
         if clear_on_load in handlers: handlers.remove(clear_on_load)
     clear_overlay()
+    mold_blender.unregister()
     del bpy.types.Scene.cic
     for cls in reversed(_classes): bpy.utils.unregister_class(cls)
