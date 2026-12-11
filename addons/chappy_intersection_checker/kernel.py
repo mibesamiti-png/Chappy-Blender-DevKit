@@ -181,7 +181,7 @@ def _classify(a,b,ia,ib,na,nb,shortcuts):
 # New conservative bounding-box sweep; no native BVH triangle-overlap filter.
 import numpy as np
 
-def scan(vertices, faces, objects, *, self_check=True, cross_check=True,
+def scan_v01(vertices, faces, objects, *, self_check=True, cross_check=True,
          excluded=None, seconds=30, pair_budget=2000000, hit_limit=20000):
     """Return complete or explicitly incomplete result; indices address triangles.
     objects: one integer owner per triangle; global vertex IDs are never welded.
@@ -252,6 +252,162 @@ def scan(vertices, faces, objects, *, self_check=True, cross_check=True,
                 except ValueError:
                     bad.add(j); invalid.append(j); continue
                 hit,_=_classify(a,b,ia,ib,na,nb,True)
+                if hit:
+                    hits.append((min(i,j),max(i,j)))
+                    if len(hits)>=hit_limit: return result("hit_limit")
+        active.append(i)
+    return result()
+
+
+# v0.2: integer predicates on a common exact dyadic grid. No coordinate
+# rounding, tolerance, or topology welding. The frozen v0.1 scan above is
+# retained as a regression reference, not used by the production path.
+def _isub(a,b):
+    return (a[0]-b[0],a[1]-b[1],a[2]-b[2])
+
+def _idot(a,b):
+    return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+
+def _icross(a,b):
+    return (a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+
+def _strict_side(ds):
+    return min(ds)>0 or max(ds)<0
+
+def _integer_filter(a,b,ia,ib,na,nb):
+    """True/False only for proven outcomes, None for rational fallback.
+
+    Common scaling of binary64 values preserves all incidences and signs.
+    For one common vertex, an axis that separates closed projection
+    intervals at that vertex, with unique support on either triangle,
+    proves their intersection is just that vertex.
+    """
+    common=[(i,ib.index(x)) for i,x in enumerate(ia) if x in ib]
+    if len(common)==3:
+        return True
+    if len(common)==2:
+        if any(_icross(na,nb)):
+            return False
+        p,q=(a[i] for i,j in common)
+        oa=next(a[i] for i,x in enumerate(ia) if x not in ib)
+        ob=next(b[j] for j,x in enumerate(ib) if x not in ia)
+        e=_isub(q,p)
+        return _idot(_icross(e,_isub(oa,p)),_icross(e,_isub(ob,p)))>0
+    if len(common)==1:
+        i,j=common[0]
+        p=a[i]
+        ea=tuple(_isub(a[k],p) for k in range(3) if k!=i)
+        eb=tuple(_isub(b[k],p) for k in range(3) if k!=j)
+        if _strict_side(tuple(_idot(nb,e) for e in ea)) or _strict_side(tuple(_idot(na,e) for e in eb)):
+            return False
+        # Especially useful for planar triangulations. Test support at p
+        # along incident-edge in-plane axes; never reject ambiguous contact.
+        axes=(_icross(na,ea[0]),_icross(na,ea[1]),
+              _icross(nb,eb[0]),_icross(nb,eb[1]))
+        for axis in axes:
+            da=tuple(_idot(axis,e) for e in ea)
+            db=tuple(_idot(axis,e) for e in eb)
+            if ((min(da)>=0 and max(db)<=0 and (min(da)>0 or max(db)<0)) or
+                (min(db)>=0 and max(da)<=0 and (min(db)>0 or max(da)<0))):
+                return False
+        # Edge-on-edge rays can have non-unique supports on both sides.
+        # If their support segments only meet at p, that too is safe;
+        # leave this case to the proven original classifier for now.
+        return None
+    # Distinct topological vertices: strict plane separation is sufficient.
+    if _strict_side(tuple(_idot(na,_isub(p,a[0])) for p in b)):
+        return False
+    if _strict_side(tuple(_idot(nb,_isub(p,b[0])) for p in a)):
+        return False
+    # Strict separation along in-plane edge axes / edge cross axes is safe
+    # even in the coplanar case; equality is never treated as separation.
+    ea=tuple(_isub(a[(i+1)%3],a[i]) for i in range(3))
+    eb=tuple(_isub(b[(i+1)%3],b[i]) for i in range(3))
+    axes=tuple(_icross(na,e) for e in ea)+tuple(_icross(nb,e) for e in eb)+tuple(_icross(e,f) for e in ea for f in eb)
+    for axis in axes:
+        if not any(axis): continue
+        aa=tuple(_idot(axis,p) for p in a)
+        bb=tuple(_idot(axis,p) for p in b)
+        if max(aa)<min(bb) or max(bb)<min(aa):
+            return False
+    return None
+
+def scan(vertices, faces, objects, *, self_check=True, cross_check=True,
+         excluded=None, seconds=30, pair_budget=2000000, hit_limit=20000):
+    """Exact integer fast paths + original rational fallback, bounded sweep."""
+    start=monotonic()
+    deadline=start+seconds
+    v=np.asarray(vertices,dtype=np.float64).reshape(-1,3)
+    raw=np.asarray(faces)
+    if raw.dtype.kind not in "iu" and raw.size: raise ValueError("integer face indices required")
+    f=np.asarray(raw,dtype=np.int64).reshape(-1,3)
+    owners=np.asarray(objects)
+    if owners.ndim!=1 or len(f)!=len(owners) or (len(f) and (f.min()<0 or f.max()>=len(v))):
+        raise ValueError("invalid triangle indices or owners")
+    if not np.isfinite(v).all() or np.any(np.abs(v)>1e100):
+        raise ValueError("invalid coordinates")
+    hits=[]; invalid=[]; scanned=candidates=skipped=fast=fallback=0
+    def result(reason=None):
+        return dict(status="complete" if reason is None and not invalid else "incomplete",
+                    reason=reason or ("degenerate_triangles" if invalid else None),
+                    hits=hits,invalid=invalid,scanned=scanned,candidates=candidates,
+                    excluded=skipped,seconds=monotonic()-start,triangles=len(f),
+                    integer_decisions=fast,rational_fallbacks=fallback)
+    if not len(f): return result("empty_mesh")
+    # Every represented binary64 value is an integer times a power of 2.
+    # Convert each vertex once, then lift exactly to a common exponent.
+    ratios=[]; max_exp=0
+    for i,p in enumerate(v):
+        if i%256==0 and monotonic()>=deadline: return result("time_limit")
+        row=tuple(float(x).as_integer_ratio() for x in p)
+        row=tuple((n,d.bit_length()-1) for n,d in row)
+        ratios.append(row); max_exp=max(max_exp,*(e for n,e in row))
+    iv=[]
+    for i,row in enumerate(ratios):
+        if i%256==0 and monotonic()>=deadline: return result("time_limit")
+        iv.append(tuple(n<<(max_exp-e) for n,e in row))
+    del ratios
+    # Validate every triangle exactly, including isolated or excluded faces.
+    ids=[]; normals=[]; it=[]; bad=set()
+    for i,raw_face in enumerate(f):
+        if i%256==0 and monotonic()>=deadline: return result("time_limit")
+        face=tuple(map(int,raw_face)); a=tuple(iv[j] for j in face)
+        n=_icross(_isub(a[1],a[0]),_isub(a[2],a[0]))
+        ids.append(face); it.append(a); normals.append(n)
+        if not any(n): bad.add(i); invalid.append(i)
+    t=v[f]; lo=t.min(1); hi=t.max(1)
+    axis=int(np.argmax(np.ptp(v,axis=0)/(np.mean(hi-lo,axis=0)+1e-300)))
+    order=np.argsort(lo[:,axis],kind="stable")
+    active=[]; cache={}
+    def cached(i):
+        if i not in cache:
+            a=rational_triangle(t[i])
+            cache[i]=(a,cross(sub(a[1],a[0]),sub(a[2],a[0])))
+        return cache[i]
+    for raw_i in order:
+        i=int(raw_i)
+        if monotonic()>=deadline: return result("time_limit")
+        if i in bad: continue
+        scanned+=len(active)
+        if scanned>pair_budget: return result("pair_limit")
+        if active:
+            js=np.asarray(active,dtype=np.int64)
+            js=js[hi[js,axis]>=lo[i,axis]]
+            active=js.tolist()
+            mask=np.all(hi[js]>=lo[i],axis=1)&np.all(lo[js]<=hi[i],axis=1)
+            mask &= np.where(owners[js]==owners[i],self_check,cross_check)
+            for raw_j in js[mask]:
+                j=int(raw_j)
+                if monotonic()>=deadline: return result("time_limit")
+                if excluded and excluded(i,j): skipped+=1; continue
+                candidates+=1
+                hit=_integer_filter(it[i],it[j],ids[i],ids[j],normals[i],normals[j])
+                if hit is None:
+                    fallback+=1
+                    a,na=cached(i); b,nb=cached(j)
+                    hit,_=_classify(a,b,ids[i],ids[j],na,nb,True)
+                else:
+                    fast+=1
                 if hit:
                     hits.append((min(i,j),max(i,j)))
                     if len(hits)>=hit_limit: return result("hit_limit")
