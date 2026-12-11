@@ -73,5 +73,73 @@ assert "未完了" in job.finish() and not cic._running
 s.step=1
 assert (ctx.scene.frame_current,ctx.scene.frame_subframe)==before
 print("CIC_BLENDER_ACCEPTANCE "+json.dumps({"version":bpy.app.version_string,"frames":rows,"passed":True,"job_cancel":True}))
+# Multi-part synthetic rig: torso, outer garment, moving arm, accessory.
+# Independent expected geometry: first and last arm AABB separated, middle
+# arm crosses both nested ellipsoid surfaces. This is not a real artist asset.
+import math,time
+for o in list(ctx.scene.objects): bpy.data.objects.remove(o,do_unlink=True)
+s.targets.clear(); s.rules.clear()
+def ellipsoid(name,center,radii,n,m):
+    cx,cy,cz=center; rx,ry,rz=radii
+    v=[(cx,cy,cz+rz)]
+    for i in range(1,m):
+        t=math.pi*i/m
+        for j in range(n):
+            a=2*math.pi*j/n
+            v.append((cx+rx*math.sin(t)*math.cos(a),cy+ry*math.sin(t)*math.sin(a),cz+rz*math.cos(t)))
+    v.append((cx,cy,cz-rz)); bottom=len(v)-1
+    f=[]
+    for j in range(n):
+        k=(j+1)%n
+        f.append((0,1+j,1+k))
+    for i in range(m-2):
+        for j in range(n):
+            a=1+i*n+j; b=1+i*n+(j+1)%n; c=a+n; d=b+n
+            f.extend(((a,c,d),(a,d,b)))
+    for j in range(n):
+        a=1+(m-2)*n+j; b=1+(m-2)*n+(j+1)%n
+        f.append((a,b,bottom))
+    data=bpy.data.meshes.new(name);data.from_pydata(v,[],f);data.update()
+    o=bpy.data.objects.new(name,data);ctx.scene.collection.objects.link(o);return o
+body=ellipsoid("Torso",(0,0,0),(.9,.5,1.2),48,48)
+cloth=ellipsoid("Shirt",(0,0,0),(1,.57,1.3),48,48)
+arm=ellipsoid("Arm",(1.7,0,.25),(.38,.24,.65),32,32)
+acc=ellipsoid("Accessory",(0,0,1.65),(.13,.13,.13),16,16)
+ad=bpy.data.armatures.new("PoseRig"); rig=bpy.data.objects.new("PoseRig",ad)
+ctx.scene.collection.objects.link(rig);ctx.view_layer.objects.active=rig;rig.select_set(True)
+bpy.ops.object.mode_set(mode='EDIT')
+bone=ad.edit_bones.new("ArmBone");bone.head=(0,0,0);bone.tail=(0,1,0)
+bpy.ops.object.mode_set(mode='OBJECT')
+g=arm.vertex_groups.new(name="ArmBone");g.add(list(range(len(arm.data.vertices))),1.0,'REPLACE')
+mod=arm.modifiers.new("ArmDeform","ARMATURE");mod.object=rig
+p=rig.pose.bones["ArmBone"]
+for frame,x in ((1,0),(2,-.75),(3,0)):
+    p.location=(x,0,0);p.keyframe_insert(data_path="location",frame=frame)
+objs=[body,cloth,arm,acc]
+for o in objs:s.targets.add().obj=o
+s.self_check=True;s.cross_check=True;s.budget=10000000;s.seconds=30
+s.first=1;s.last=3;s.step=1
+ctx.scene.frame_set(1,subframe=.25);before=(ctx.scene.frame_current,ctx.scene.frame_subframe)
+start=time.monotonic()
+assert bpy.ops.cic.check(range_mode=True)=={'FINISHED'}
+elapsed=time.monotonic()-start
+assert (ctx.scene.frame_current,ctx.scene.frame_subframe)==before
+dense=[dict(frame=x.frame,hits=x.hits,status=x.status,reason=x.reason,triangles=x.triangles,
+            scanned=x.scanned,candidates=x.candidates,seconds=x.elapsed) for x in s.results]
+# All cases must complete with the normal default limits; if not, retain the
+# evidence and fail explicitly rather than raising the limits.
+print("CIC_DENSE_EVIDENCE "+json.dumps({"version":bpy.app.version_string,"rows":dense,"total_seconds":elapsed}),flush=True)
+assert len(dense)==3 and all(x["status"]=="complete" for x in dense),dense
+assert dense[0]["hits"]==dense[2]["hits"]==0 and dense[1]["hits"]>0,dense
+ctx.scene.frame_set(2)
+res,v,f,labels=cic.evaluate(ctx,objs,s,30)
+pairs={tuple(sorted((labels[i][0],labels[j][0]))) for i,j in res["hits"]}
+assert res["status"]=="complete" and pairs=={("Arm","Shirt"),("Arm","Torso")},(res["status"],pairs)
+# Excluding only arm/shirt must leave arm/torso intersection intact.
+rule=s.rules.add();rule.a=arm;rule.b=cloth;rule.enabled=True
+res2,v,f,labels=cic.evaluate(ctx,objs,s,30)
+pairs2={tuple(sorted((labels[i][0],labels[j][0]))) for i,j in res2["hits"]}
+assert res2["status"]=="complete" and pairs2=={("Arm","Torso")} and res2["excluded"]>0,(res2["status"],pairs2)
+print("CIC_DENSE_ACCEPTANCE "+json.dumps({"pairs":sorted(pairs),"remaining":sorted(pairs2),"remaining_hits":len(res2["hits"]),"excluded_candidates":res2["excluded"]}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic")
