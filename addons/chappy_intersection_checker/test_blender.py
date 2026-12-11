@@ -170,5 +170,31 @@ assert before_mesh==[tuple(v.co) for v in master.data.vertices]
 assert master.matrix_world==before_matrix
 assert not any(o.name.startswith("CIC_temp_") for o in bpy.data.objects)
 print("CIC_MOLD_NATIVE "+json.dumps({"version":bpy.app.version_string,"ideal":q["status"],"volumes":volumes,"master_unchanged":True}),flush=True)
+assert ms.master==master and ms.lower in outputs and ms.upper in outputs
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
+cube_result=ms.path_summary
+# Native Boolean of a bulged master: one-piece mold obstructs,
+# split at widest section clears. Coordinates are exactly representable.
+verts=[(x*scale+8,y*scale,z) for z,scale in ((0,.5),(1,1),(2,.5))
+       for x,y in ((-1,-1),(1,-1),(1,1),(-1,1))]
+faces=[(0,2,1),(0,3,2)]
+for i in range(2):
+    for j in range(4):
+        a=4*i+j;b=4*i+(j+1)%4;c=b+4;d=a+4
+        faces.extend(((a,b,c),(a,c,d)))
+faces.extend(((8,9,10),(8,10,11)))
+bulge=mb.create_mesh(ctx,"BulgedMaster",verts,faces,[])
+ctx.view_layer.objects.active=bulge;bulge.select_set(True)
+ms.mode="LOWER";ms.auto_plane=True
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert ms.path_summary.startswith("経路に干渉あり"),ms.path_summary
+blocked_result=ms.path_summary
+ms.mode="TWO"
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
+print("CIC_PATH_NATIVE "+json.dumps({"version":bpy.app.version_string,"cube":cube_result,"bulge_one_piece":blocked_result,"bulge_two_piece":ms.path_summary},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
