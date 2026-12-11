@@ -48,6 +48,17 @@ def main():
     assert q["status"]=="blocked" and abs(q["axial_overlap_bound"]-.125)<1e-12,q
     # Projection overlap of AABBs alone is insufficient: two wedge
     # projections sharing only the diagonal are safe.
+    def prism(points,z):
+        vv=np.array([(x,y,z+k) for k in (0,1) for x,y in points],float)
+        ff=[(0,2,1),(3,4,5)]
+        for i in range(3):
+            j=(i+1)%3;ff.extend(((i,j,j+3),(i,j+3,i+3)))
+        return vv,np.array(ff)
+    v,f=prism([(0,0),(1,0),(0,1)],0)
+    w,g=prism([(1,1),(0,1),(1,0)],2)
+    assert inspect_path(v,f,w,g)["status"]=="clear_path"
+    w[:,:2]-=.125
+    assert inspect_path(v,f,w,g)["status"]=="blocked"
     v,f=box((0,0,0),(1,1,1));w,g=box((0,0,2),(1,1,3))
     q=inspect_path(v,f,w,g[:-1])
     assert q["status"]=="unknown" and q["reason"].startswith("mold_"),q
@@ -55,5 +66,5 @@ def main():
     assert q["status"]=="unknown",q
     q=inspect_path(v,f,w,g,pair_budget=0)
     assert q["status"]=="unknown",q
-    print("CIC_PATH_ACCEPTANCE "+json.dumps({"analytic":count,"sloped":2,"guards":3}))
+    print("CIC_PATH_ACCEPTANCE "+json.dumps({"analytic":count,"sloped":2,"projected_wedges":2,"guards":3}))
 if __name__=="__main__":main()
