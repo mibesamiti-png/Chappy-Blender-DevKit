@@ -3,6 +3,8 @@ import bpy
 import numpy as np
 from bpy.props import EnumProperty, BoolProperty, FloatProperty, StringProperty, PointerProperty
 from .mold import inspect_master, AXES
+from .mold_path import inspect_path
+from time import monotonic
 
 def snapshot(context, obj):
     if obj is None or obj.type!="MESH" or obj.mode!="OBJECT":
@@ -89,6 +91,7 @@ def changed(self,context):
     from . import clear_overlay
     clear_overlay()
     self.summary="未検査"
+    self.path_summary="未検査"
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
@@ -97,6 +100,10 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     plane: FloatProperty(name="分割位置（世界座標）",default=0,update=changed)
     margin: FloatProperty(name="外周余白（Blender単位）",default=.1,min=.000001,update=changed)
     summary: StringProperty(default="未検査")
+    master: PointerProperty(type=bpy.types.Object,update=changed)
+    lower: PointerProperty(type=bpy.types.Object,update=changed)
+    upper: PointerProperty(type=bpy.types.Object,update=changed)
+    path_summary: StringProperty(default="未検査")
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -118,7 +125,11 @@ class CIC_OT_mold(bpy.types.Operator):
             s.summary=("引っかかりあり" if ids else "理想形状では干渉なし")+f" | 下側 {len(result['lower'])} / 上側 {len(result['upper'])} 面"
             if self.make:
                 outputs=generate(context,v,f,result,s.margin)
-                s.summary+=f" | 未検証の型 {len(outputs)} 個生成"
+                summary=s.summary
+                s.master=context.active_object
+                s.lower=next((o for o in outputs if o.name.startswith("Mold_LOWER")),None)
+                s.upper=next((o for o in outputs if o.name.startswith("Mold_UPPER")),None)
+                s.summary=summary+f" | 未検証の型 {len(outputs)} 個生成"
             set_overlay(context.scene,{"hits":[(i,i) for i in ids]},v,f)
             redraw(context)
             self.report({"INFO"},s.summary)
@@ -126,6 +137,47 @@ class CIC_OT_mold(bpy.types.Operator):
         except Exception as e:
             s.summary="失敗: "+str(e)
             self.report({"WARNING"},s.summary);return {"CANCELLED"}
+
+class CIC_OT_mold_path(bpy.types.Operator):
+    bl_idname="cic.mold_path";bl_label="実際の型の抜き経路を検査"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        return not _running and context.scene is not None
+    def execute(self,context):
+        from . import clear_overlay,set_overlay,redraw
+        scene=context.scene;s=scene.cic_mold
+        clear_overlay();start=monotonic()
+        try:
+            if s.master is None:raise ValueError("原型を指定してください")
+            mv,mf=snapshot(context,s.master)
+            sides=[(side,obj) for side,obj in (("LOWER",s.lower),("UPPER",s.upper)) if s.mode in ("TWO",side)]
+            if any(o is None or o==s.master for _,o in sides) or len({o for _,o in sides})!=len(sides):
+                raise ValueError("異なる型オブジェクトを指定してください")
+            shapes=[(side,*snapshot(context,o)) for side,o in sides]
+            a=AXES[s.axis]
+            # For a split mold, separation along axis guarantees that its
+            # independently outward-moving parts cannot hit each other.
+            if len(shapes)==2 and max(v[a] for v in shapes[0][1])>min(v[a] for v in shapes[1][1]):
+                raise ValueError("型同士の軸方向分離を確認できません")
+            results=[];ids=[]
+            for side,v,f in shapes:
+                q=inspect_path(mv,mf,v,f,s.axis,side,
+                               seconds=scene.cic.seconds-(monotonic()-start),pair_budget=scene.cic.budget)
+                results.append((side,q))
+                if q["status"]=="blocked":ids.append(q["master_face"])
+            status="blocked" if ids else ("unknown" if any(q["status"]=="unknown" for _,q in results) else "clear_path")
+            s.path_summary={"blocked":"経路に干渉あり","unknown":"判定不能","clear_path":"直線経路に内部干渉なし"}[status]
+            for side,q in results:
+                s.path_summary+=" | "+side+": "+q["status"]
+                if q["status"]=="unknown":s.path_summary+=" ("+q["reason"]+")"
+            if ids:set_overlay(scene,{"hits":[(i,i) for i in ids]},mv,mf)
+            redraw(context)
+            self.report({"INFO"} if status=="clear_path" else {"WARNING"},s.path_summary)
+            return {"FINISHED"}
+        except Exception as e:
+            s.path_summary="判定不能: "+str(e)
+            self.report({"WARNING"},s.path_summary);return {"CANCELLED"}
 
 class CIC_PT_mold(bpy.types.Panel):
     bl_label="Mold Checker (Preview)";bl_idname="CIC_PT_mold"
@@ -140,9 +192,15 @@ class CIC_PT_mold(bpy.types.Panel):
         l.operator("cic.mold",text="石膏型プレビューを生成",icon="MOD_BOOLEAN").make=True
         l.label(text=s.summary)
         l.label(text="理想直線型抜きのみ・実物保証なし",icon="INFO")
-        l.label(text="生成した型の連続干渉検査は未対応",icon="INFO")
+        b=l.box();b.label(text="生成済みの型の経路検査")
+        b.prop(s,"master",text="原型")
+        if s.mode in ("TWO","LOWER"):b.prop(s,"lower",text="下側型")
+        if s.mode in ("TWO","UPPER"):b.prop(s,"upper",text="上側型")
+        b.operator("cic.mold_path",icon="VIEWZOOM")
+        b.label(text=s.path_summary)
+        b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_path,CIC_PT_mold)
 def register():
     for cls in classes:bpy.utils.register_class(cls)
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
