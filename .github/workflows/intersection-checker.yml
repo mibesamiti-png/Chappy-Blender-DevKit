@@ -29,6 +29,27 @@ jobs:
           name: intersection-kernel
           path: intersection-kernel.json
           if-no-files-found: warn
+  scale-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - name: Measure actual default limits
+        run: |
+          set -o pipefail
+          python addons/chappy_intersection_checker/test_scale.py | tee intersection-scale.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: intersection-scale
+          path: intersection-scale.json
+          if-no-files-found: error
   blender:
     runs-on: ubuntu-latest
     timeout-minutes: 15
