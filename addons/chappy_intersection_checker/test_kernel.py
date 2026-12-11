@@ -159,6 +159,14 @@ def regression_v02():
         for i,face in enumerate(poly.facets()): face.set_id(i)
         out=[]; self_intersections(poly,out)
         return sorted(tuple(sorted((int(p.first.id()),int(p.second.id())))) for p in out)
+    # Positive whole-mesh oracle: fold an open grid back through itself.
+    vv,ff=grid(6)
+    vv[:,0]=np.abs(vv[:,0]-3)
+    oracle=mesh_oracle(vv,ff)
+    assert oracle, "folded fixture must have intersections"
+    old,new=compare(vv,ff,[0]*len(ff))
+    assert sorted(old["hits"])==sorted(new["hits"])==oracle
+    oracle_folded=oracle
     rows=[]
     for name,(v,f) in [("grid_512",grid(16)),("grid_1800",grid(30)),
                        ("torus_768",tube(24,16,0.35)),("torus_2048",tube(32,32,0.7))]:
@@ -187,7 +195,7 @@ def regression_v02():
         assert new["status"]=="complete" and sorted(new["hits"])==oracle,new
         rows.append(dict(name=name,triangles=len(f),v02=new["seconds"],hits=len(oracle),
                          integer_decisions=new["integer_decisions"],rational_fallbacks=new["rational_fallbacks"]))
-    print(json.dumps(dict(v02_differential=trials,v02_extreme=8,v02_benchmarks=rows),indent=2))
+    print(json.dumps(dict(v02_differential=trials,v02_extreme=8,v02_folded_hits=len(oracle_folded),v02_benchmarks=rows),indent=2))
 
 if __name__=="__main__":
     main()
