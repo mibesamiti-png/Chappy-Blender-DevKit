@@ -1,4 +1,4 @@
-# Chappy Intersection Checker v0.3.0 — development preview
+# Chappy Intersection Checker v0.4.0 — development preview
 対象: Blender 4.4.3 / 4.5.15 / 5.2.1 (実機合格の意味ではない)。日本語UI。CBDK本体やGeometry Lab研究ブランチとは独立したアドオン。正式配布・採用は未承認。
 
 ## 操作
@@ -28,7 +28,7 @@ Geometry Lab PR #114 の research/geometry-lab-20261110:
 ## テスト
 Python 3.12 + numpy + CGAL（Geometry Labの固定依存）で test_kernel.py。
 Blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python addons/chappy_intersection_checker/test_blender.py。
-ZIP作成時は chappy_intersection_checker/__init__.py と kernel.py のみ同梱。GitHub Actionsの実測と配布物を確認してから試用すること。
+ZIP作成時は __init__.py、kernel.py、mold.py、mold_blender.py を同梱。GitHub Actionsの実測と配布物を確認してから試用すること。
 
 ## v0.2 高速化設計・検証契約 (2026-12-11)
 - v0.1 の scan_v01 と R2/R3 判定を同一ファイル内に凍結。新しい scan は同じ AABB 候補範囲と予算に対して整数の早期判定を追加。近接許容差や隣接面一律除外は導入しない。
@@ -41,3 +41,11 @@ ZIP作成時は chappy_intersection_checker/__init__.py と kernel.py のみ同�
 - 実機背景テストで RangeJob の中断・設定変更・フレーム復元を確認する。GUIイベント配送・描画そのものは背景テストでは証明しない。
 - 合成の胴体・衣服・腕・アクセサリーにアーマチュアを適用し、通常予算10,000,000走査/フレーム・30秒全体で3フレームを検査。腕と衣服の除外後にも腕と胴体の交差が残ることを確認する。実キャラクターモデルやスキニング品質の検証ではない。
 - v0.2の整数/有理数の厳密判定は変更しない。最終CIと計測結果を確認するまで正式配布未承認。
+
+## v0.4 型抜きプレビュー（初期機能）
+- Nパネル > Chappy > Mold Checker (Preview)。Object Modeで原型をアクティブ選択し、一体型（下側/上側）または二分割型、世界座標のX/Y/Z軸、分割位置を設定。自動位置は二分割ならバウンディングボックス中央、一体型なら抜き方向側の極値。
+- 原型の閉じた単一の外向き多様体・退化・自己交差を検証し、不明なら判定不能。理想的な直線引抜きで障害になる原型の三角形を赤表示。分割面上の面と垂直面は接触許容として扱う。ゼロ勾配は実物の離型性を保証しない。
+- 理想判定の根拠: 軸方向の各直線と正則閉立体の断面について、下側型内では原型区間が開口へ向かって途切れない必要がある。下側型内に正方向外向き法線の面があると原型を正方向に動かした直後にその面から固体内部が型側へ進む。上側は逆。任意方向・回転・非平面分割・多分割・柔軟な材料は対象外。
+- 外周余白（Blender単位）を指定し、評価済み原型を世界座標で複製した一時カッターと直方体を用いてEXACT Boolean DIFFERENCE。型のプレビューを別オブジェクトとして生成し、原型は変更しない。失敗時は一時物・生成物を削除する。再実行は新規生成。生成結果は未検証プレビューと明記し、理想原型の判定をBoolean結果そのものの連続干渉保証に置き換えない。
+- v0.3高密度診断: 24,576面は通常予算で完了、51,200/100,352面および50,176面2物体は走査上限に到達。型抜き判定の原型健全性検証も同じ上限に従い不明を返す。今後は保守的な広域候補絞り込みの改善を検討する。
+- test_mold.py: 11形状×3軸×3スケールと9異常条件。test_blender.py: 原型の非破壊性・二分割Boolean出力の体積と多様体辺を実測する。実GUI、実際の石膏や成形品、生成した型の連続衝突・収縮・抜き勾配の物理的保証は未検証/未対応。
