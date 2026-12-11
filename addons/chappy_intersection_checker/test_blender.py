@@ -141,5 +141,34 @@ res2,v,f,labels=cic.evaluate(ctx,objs,s,30)
 pairs2={tuple(sorted((labels[i][0],labels[j][0]))) for i,j in res2["hits"]}
 assert res2["status"]=="complete" and pairs2=={("Arm","Torso")} and res2["excluded"]>0,(res2["status"],pairs2)
 print("CIC_DENSE_ACCEPTANCE "+json.dumps({"pairs":sorted(pairs),"remaining":sorted(pairs2),"remaining_hits":len(res2["hits"]),"excluded_candidates":res2["excluded"]}),flush=True)
+# Actual native Boolean mold generation: a 2x2x2 master and 0.5
+# exterior padding yields two 3x3x1.5 blocks minus half the master.
+from chappy_intersection_checker import mold_blender as mb
+import bmesh
+bpy.ops.object.select_all(action="DESELECT")
+bpy.ops.mesh.primitive_cube_add(size=2,location=(4,3,2))
+master=bpy.context.active_object
+before_mesh=[tuple(v.co) for v in master.data.vertices]
+before_matrix=master.matrix_world.copy()
+ms=ctx.scene.cic_mold;ms.mode="TWO";ms.axis="Z";ms.auto_plane=True;ms.margin=.5
+q,v,f=mb.diagnose(ctx,master,ms)
+assert q["status"]=="clear_ideal" and q["plane"]==2.,q
+assert bpy.ops.cic.mold(make=False)=={"FINISHED"}
+before=set(bpy.data.objects)
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+outputs=[o for o in bpy.data.objects if o not in before]
+assert len(outputs)==2 and all(o.get("cic_mold_preview") for o in outputs),outputs
+volumes=[]
+for o in outputs:
+    bm=bmesh.new();bm.from_mesh(o.data)
+    assert all(e.is_manifold for e in bm.edges),o.name
+    volume=bm.calc_volume(signed=True);bm.free()
+    assert abs(volume-9.5)<1e-5,(o.name,volume)
+    assert o.get("cic_actual_solid_verified")==False
+    volumes.append(volume)
+assert before_mesh==[tuple(v.co) for v in master.data.vertices]
+assert master.matrix_world==before_matrix
+assert not any(o.name.startswith("CIC_temp_") for o in bpy.data.objects)
+print("CIC_MOLD_NATIVE "+json.dumps({"version":bpy.app.version_string,"ideal":q["status"],"volumes":volumes,"master_unchanged":True}),flush=True)
 cic.unregister()
-assert not hasattr(bpy.types.Scene,"cic")
+assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
