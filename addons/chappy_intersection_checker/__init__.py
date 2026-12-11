@@ -385,6 +385,7 @@ class CIC_OT_jump(bpy.types.Operator):
     bl_idname="cic.jump"; bl_label="移動して再検査"
     index: IntProperty()
     def execute(self,context):
+        global _running
         if _running: return {"CANCELLED"}
         s=context.scene.cic
         if not 0<=self.index<len(s.results): return {'CANCELLED'}
@@ -392,7 +393,6 @@ class CIC_OT_jump(bpy.types.Operator):
         frame,sub=row.frame,row.subframe
         context.scene.frame_set(frame,subframe=sub)
         # Keep range history visible; only refresh overlay.
-        global _running
         clear_overlay()
         _running=True
         try:
