@@ -90,7 +90,7 @@ def main():
             a=y*(side+1)+x; b=a+1; c=a+side+1; d=c+1
             f.extend(((a,b,d),(a,d,c)))
     r=check(v,f,[0]*len(f),[],seconds=120,pair_budget=10000000)
-    print(json.dumps(dict(analytic=count,cgal=oracle_count,benchmark=benchmarks,large_grid=r),indent=2))
+    return dict(analytic=count,cgal=oracle_count,benchmark=benchmarks,large_grid=r)
 
 def compare(v,f,owners,**kwargs):
     old=k.scan_v01(v,f,owners,seconds=120,pair_budget=100000000,**kwargs)
@@ -187,17 +187,16 @@ def regression_v02():
             oldtimes.append(old["seconds"]);newtimes.append(new["seconds"])
         rows.append(dict(name=name,triangles=len(f),v01=statistics.median(oldtimes),
                          v02=statistics.median(newtimes),hits=len(oracle),
-                         integer_decisions=new["integer_decisions"],rational_fallbacks=new["rational_fallbacks"]))
+                         integer_decisions=new["integer_decisions"],rational_fallbacks=new["rational_fallbacks"],scanned=new["scanned"]))
     # Larger workloads: synthetic, one scan; exact oracle on closed torus.
     for name,(v,f) in [("grid_20000",grid(100)),("torus_24576",tube(128,96,0.4))]:
         oracle=mesh_oracle(v,f) if name.startswith("torus") else []
         new=k.scan(v,f,[0]*len(f),seconds=90,pair_budget=100000000)
         assert new["status"]=="complete" and sorted(new["hits"])==oracle,new
         rows.append(dict(name=name,triangles=len(f),v02=new["seconds"],hits=len(oracle),
-                         integer_decisions=new["integer_decisions"],rational_fallbacks=new["rational_fallbacks"]))
-    print(json.dumps(dict(v02_differential=trials,v02_extreme=8,v02_folded_hits=len(oracle_folded),v02_benchmarks=rows),indent=2))
+                         integer_decisions=new["integer_decisions"],rational_fallbacks=new["rational_fallbacks"],scanned=new["scanned"]))
+    return dict(v02_differential=trials,v02_extreme=8,v02_folded_hits=len(oracle_folded),v02_benchmarks=rows)
 
 if __name__=="__main__":
-    main()
-    regression_v02()
+    print(json.dumps({**main(),**regression_v02()},indent=2))
 
