@@ -24,6 +24,7 @@ jobs:
           python -m compileall -q addons/chappy_intersection_checker
           python addons/chappy_intersection_checker/test_kernel.py | tee intersection-kernel.json
           python addons/chappy_intersection_checker/test_mold.py
+          python addons/chappy_intersection_checker/test_mold_path.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,13 +106,13 @@ jobs:
           persist-credentials: false
       - run: |
           cd addons
-          zip Chappy_Intersection_Checker_v0.4.0.zip chappy_intersection_checker/__init__.py chappy_intersection_checker/kernel.py chappy_intersection_checker/mold.py chappy_intersection_checker/mold_blender.py
-          unzip -t Chappy_Intersection_Checker_v0.4.0.zip
-          sha256sum Chappy_Intersection_Checker_v0.4.0.zip > Chappy_Intersection_Checker_v0.4.0.zip.sha256
+          zip Chappy_Intersection_Checker_v0.5.0.zip chappy_intersection_checker/__init__.py chappy_intersection_checker/kernel.py chappy_intersection_checker/mold.py chappy_intersection_checker/mold_blender.py chappy_intersection_checker/mold_path.py
+          unzip -t Chappy_Intersection_Checker_v0.5.0.zip
+          sha256sum Chappy_Intersection_Checker_v0.5.0.zip > Chappy_Intersection_Checker_v0.5.0.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: Chappy-Intersection-Checker-preview
           path: |
-            addons/Chappy_Intersection_Checker_v0.4.0.zip
-            addons/Chappy_Intersection_Checker_v0.4.0.zip.sha256
+            addons/Chappy_Intersection_Checker_v0.5.0.zip
+            addons/Chappy_Intersection_Checker_v0.5.0.zip.sha256
           if-no-files-found: error
