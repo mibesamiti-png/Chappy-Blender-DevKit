@@ -307,12 +307,19 @@ def _integer_filter(a,b,ia,ib,na,nb):
         for axis in axes:
             da=tuple(_idot(axis,e) for e in ea)
             db=tuple(_idot(axis,e) for e in eb)
-            if ((min(da)>=0 and max(db)<=0 and (min(da)>0 or max(db)<0)) or
-                (min(db)>=0 and max(da)<=0 and (min(db)>0 or max(da)<0))):
-                return False
-        # Edge-on-edge rays can have non-unique supports on both sides.
-        # If their support segments only meet at p, that too is safe;
-        # leave this case to the proven original classifier for now.
+            if not any(axis): continue
+            if (min(da)>=0 and max(db)<=0) or (min(db)>=0 and max(da)<=0):
+                if all(da) or all(db):
+                    return False
+                # Both supports can be segments through p. If their
+                # nonzero rays are collinear and opposite, or noncollinear,
+                # they meet only at p. Two zero projections on either
+                # triangle imply an entire face support: leave unresolved.
+                za=[e for e,d in zip(ea,da) if d==0]
+                zb=[e for e,d in zip(eb,db) if d==0]
+                if len(za)==len(zb)==1:
+                    if any(_icross(za[0],zb[0])) or _idot(za[0],zb[0])<0:
+                        return False
         return None
     # Distinct topological vertices: strict plane separation is sufficient.
     if _strict_side(tuple(_idot(na,_isub(p,a[0])) for p in b)):
