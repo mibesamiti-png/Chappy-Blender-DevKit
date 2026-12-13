@@ -4,7 +4,7 @@ import numpy as np
 pkg=types.ModuleType("chappy_intersection_checker")
 pkg.__path__=[str(pathlib.Path(__file__).resolve().parent)]
 sys.modules[pkg.__name__]=pkg
-from chappy_intersection_checker.mold import inspect_master
+from chappy_intersection_checker.mold import inspect_master,recommend_split
 
 def rings(levels):
     # Closed square frusta, outward consistent winding.
@@ -55,4 +55,73 @@ def main():
         assert q["status"]=="unknown",(name,q)
         rows.append(dict(name=name,status=q["status"],reason=q["reason"]))
     print("CIC_MOLD_ACCEPTANCE "+json.dumps({"analytic":len(cases)*9,"guards":9,"cases":rows}))
-if __name__=="__main__":main()
+
+def cavity_voxels():
+    # Hollow chamber with an opening to +Z, single connected exterior shell.
+    # Lines through the cavity but outside the opening are obstructed on all axes.
+    solid={(x,y,z) for x in range(7) for y in range(7) for z in range(7)
+           if not (2<=x<=4 and 2<=y<=4 and 2<=z<=4)
+           and not (x==3 and y==3 and z>=5)}
+    # Outward CCW cube faces. Reuse exact shared topology.
+    corners=((0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1))
+    sides=(((0,0,-1),(0,3,2,1)),((0,0,1),(4,5,6,7)),
+           ((0,-1,0),(0,1,5,4)),((1,0,0),(1,2,6,5)),
+           ((0,1,0),(2,3,7,6)),((-1,0,0),(3,0,4,7)))
+    v=[];index={};f=[]
+    for cell in sorted(solid):
+        for d,quad in sides:
+            if tuple(a+b for a,b in zip(cell,d)) in solid:continue
+            ids=[]
+            for j in quad:
+                p=tuple(a+b for a,b in zip(cell,corners[j]))
+                if p not in index:index[p]=len(v);v.append(p)
+                ids.append(index[p])
+            a,b,c,d=ids;f.extend(((a,b,c),(a,c,d)))
+    return np.asarray(v,dtype=float),np.asarray(f,dtype=int)
+
+def recommendation_tests():
+    # Independent grid sampling of inspect_master at each axis and each
+    # vertex height/midpoint, plus explicit known limits and no-axis case.
+    count=0
+    for levels in ([(0,1),(2,1)],[(0,.5),(2,1)],
+                   [(0,.5),(1,1),(2,.5)],[(0,1),(1,.5),(2,1)],
+                   [(0,.25),(.5,1),(1.5,1),(2,.25)]):
+        v,f=rings(levels)
+        for scale in (1e-6,1.,1e6):
+            vv=v*scale
+            for mode in ("TWO","LOWER","UPPER"):
+                q=recommend_split(vv,f,mode,"Z")
+                assert q["status"] in ("recommended","no_axis"),q
+                for axis,k in zip("XYZ",range(3)):
+                    r=next(x for x in q["candidates"] if x["axis"]==axis)
+                    heights=sorted(set(vv[:,k]))
+                    if mode=="TWO":
+                        samples=heights[1:-1]+[(a+b)/2 for a,b in zip(heights,heights[1:])]
+                    else:samples=[heights[-1] if mode=="LOWER" else heights[0]]
+                    expected=any(inspect_master(vv,f,axis=axis,plane=p,mode=mode)["status"]=="clear_ideal" for p in samples)
+                    assert r["feasible"]==expected,(levels,scale,mode,r,expected)
+                    if r["feasible"]:
+                        assert inspect_master(vv,f,axis=axis,plane=r["plane"],mode=mode)["status"]=="clear_ideal",r
+                    count+=1
+    v,f=rings([(0,.5),(1,1),(2,.5)])
+    q=recommend_split(v,f,"TWO")
+    z=next(r for r in q["candidates"] if r["axis"]=="Z")
+    assert z["interval"]==(1.,1.) and z["plane"]==1.,z
+    v,f=rings([(0,.25),(.5,1),(1.5,1),(2,.25)])
+    q=recommend_split(v,f,"TWO")
+    z=next(r for r in q["candidates"] if r["axis"]=="Z")
+    assert z["interval"]==(.5,1.5),z
+    v,f=cavity_voxels()
+    q=recommend_split(v,f)
+    assert q["status"]=="no_axis" and all(not r["feasible"] for r in q["candidates"]),q
+    for mode in ("LOWER","UPPER"):
+        assert recommend_split(v,f,mode)["status"]=="no_axis"
+    assert recommend_split(v,f[:-1])["status"]=="unknown"
+    assert recommend_split(v,f,seconds=0)["status"]=="unknown"
+    print("CIC_RECOMMEND_ACCEPTANCE "+json.dumps({"axis_mode_scale_comparisons":count,
+          "known_intervals":2,"no_axis_modes":3,"guards":2,"cavity_triangles":len(f)}))
+
+if __name__=="__main__":
+    main()
+    recommendation_tests()
+
