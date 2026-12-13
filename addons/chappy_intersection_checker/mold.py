@@ -47,6 +47,10 @@ def inspect_master(vertices,faces,axis="Z",plane=None,mode="TWO",
     iv=[tuple(n<<(exp-e) for n,e in row) for row in ratios]
     edges={}; links=[{} for _ in iv]; adj=[set() for _ in iv]
     lower=[]; upper=[]; vertical=[]; volume=0
+    # All-axis exact constraints from the same validated mesh, no repeated scans.
+    # An upper-facing face requires split <= min(face height); a lower-facing
+    # face requires split >= max(face height). Store original binary64 extrema.
+    limits=[[float(v[:,k].min()),float(v[:,k].max())] for k in range(3)]
     for i,rf in enumerate(f):
         if i%256==0 and monotonic()-start>=seconds:return result("unknown","time_limit")
         ids=tuple(map(int,rf)); x,y,z=(iv[j] for j in ids)
@@ -59,6 +63,9 @@ def inspect_master(vertices,faces,axis="Z",plane=None,mode="TWO",
             edges.setdefault(key,[]).append(1 if u<w else -1)
             adj[u].add(w);adj[w].add(u)
             link=links[u];link.setdefault(w,set()).add(t);link.setdefault(t,set()).add(w)
+        for k in range(3):
+            if n[k]>0:limits[k][1]=min(limits[k][1],*(float(v[j,k]) for j in ids))
+            elif n[k]<0:limits[k][0]=max(limits[k][0],*(float(v[j,k]) for j in ids))
         heights=(x[a],y[a],z[a])
         # Lower mold moves -axis relative to the fixed master; equivalently
         # the master moves +axis. A positive outward normal below the split
@@ -95,4 +102,48 @@ def inspect_master(vertices,faces,axis="Z",plane=None,mode="TWO",
                 reason="undercut" if lower or upper else "no_directional_undercut",
                 lower=lower,upper=upper,vertical=vertical,axis=axis,plane=plane,mode=mode,
                 bounds=(low,high),triangles=len(f),seconds=monotonic()-start,
-                master_scan="complete")
+                master_scan="complete",split_limits=limits)
+
+
+def recommend_split(vertices,faces,mode="TWO",preferred_axis="Z",
+                    seconds=30,pair_budget=10000000):
+    """Find ALL feasible axis-aligned planar splits analytically.
+    Rank feasible axes by relative interval width, then preferred axis.
+    This is an ideal geometry recommendation, not a Boolean-path certificate.
+    For one-piece modes the entire master is inside the mold's axial span.
+    """
+    start=monotonic()
+    q=inspect_master(vertices,faces,axis=preferred_axis,mode="LOWER",
+                     seconds=seconds,pair_budget=pair_budget)
+    if q["status"]=="unknown":
+        return dict(status="unknown",reason=q["reason"],candidates=[],best=None,seconds=monotonic()-start)
+    v=np.asarray(vertices,dtype=np.float64)
+    if mode not in ("TWO","LOWER","UPPER"):raise ValueError("invalid mold mode")
+    rows=[]
+    for axis,k in AXES.items():
+        low=float(v[:,k].min());high=float(v[:,k].max())
+        lower,upper=q["split_limits"][k]
+        p=None
+        if mode=="TWO":
+            if lower<=upper:
+                mid=lower+(upper-lower)/2
+                # An interval may touch an extreme or have no representable
+                # interior midpoint. Do not recommend an empty mold half.
+                for candidate in (mid,lower,upper,float(np.nextafter(low,high))):
+                    if low<candidate<high and lower<=candidate<=upper:
+                        p=candidate;break
+            width=max(0.,upper-lower)/(high-low) if high>low else 0.
+        elif mode=="LOWER":
+            if upper==high:p=high
+            width=0.
+        else:
+            if lower==low:p=low
+            width=0.
+        rows.append(dict(axis=axis,plane=p,feasible=p is not None,
+                         interval=(lower,upper),bounds=(low,high),
+                         relative_width=width))
+    feasible=[r for r in rows if r["feasible"]]
+    feasible.sort(key=lambda r:(-r["relative_width"],r["axis"]!=preferred_axis,r["axis"]))
+    return dict(status="recommended" if feasible else "no_axis",
+                reason="ideal_feasible" if feasible else "no_feasible_world_axis",
+                candidates=rows,best=feasible[0] if feasible else None,seconds=monotonic()-start)
