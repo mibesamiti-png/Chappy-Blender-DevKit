@@ -196,5 +196,17 @@ assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
 assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
 assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
 print("CIC_PATH_NATIVE "+json.dumps({"version":bpy.app.version_string,"cube":cube_result,"bulge_one_piece":blocked_result,"bulge_two_piece":ms.path_summary},ensure_ascii=False),flush=True)
+# Auto-proposal: same bulge, the transverse X/Y interval is wider
+# than the single exact Z split. Apply it and verify actual Boolean outputs.
+ms.axis="Z";ms.mode="TWO";ms.auto_plane=False;ms.plane=.25
+assert bpy.ops.cic.mold_recommend()=={"FINISHED"},ms.recommend_summary
+assert ms.axis in ("X","Y") and not ms.auto_plane and ms.recommend_summary.startswith("提案適用"),ms.recommend_summary
+chosen=(ms.axis,ms.plane)
+q,v,f=mb.diagnose(ctx,bulge,ms)
+assert q["status"]=="clear_ideal",q
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
+print("CIC_RECOMMEND_NATIVE "+json.dumps({"version":bpy.app.version_string,"axis":chosen[0],"plane":chosen[1],"path":ms.path_summary},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
