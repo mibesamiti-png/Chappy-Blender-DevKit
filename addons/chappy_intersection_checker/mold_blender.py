@@ -2,7 +2,7 @@
 import bpy
 import numpy as np
 from bpy.props import EnumProperty, BoolProperty, FloatProperty, StringProperty, PointerProperty
-from .mold import inspect_master, AXES
+from .mold import inspect_master, AXES, recommend_split
 from .mold_path import inspect_path
 from time import monotonic
 
@@ -92,6 +92,7 @@ def changed(self,context):
     clear_overlay()
     self.summary="未検査"
     self.path_summary="未検査"
+    self.recommend_summary=""
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
@@ -104,6 +105,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     lower: PointerProperty(type=bpy.types.Object,update=changed)
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
+    recommend_summary: StringProperty(default="")
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -137,6 +139,57 @@ class CIC_OT_mold(bpy.types.Operator):
         except Exception as e:
             s.summary="失敗: "+str(e)
             self.report({"WARNING"},s.summary);return {"CANCELLED"}
+
+class CIC_OT_mold_recommend(bpy.types.Operator):
+    bl_idname="cic.mold_recommend";bl_label="抜き軸・分割位置を自動提案"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        return not _running and context.active_object is not None and context.active_object.type=="MESH"
+    def execute(self,context):
+        from . import clear_overlay,redraw
+        s=context.scene.cic_mold;clear_overlay()
+        try:
+            v,f=snapshot(context,context.active_object)
+            q=recommend_split(v,f,s.mode,s.axis,context.scene.cic.seconds,context.scene.cic.budget)
+            if q["status"]=="unknown":
+                s.recommend_summary="判定不能: "+q["reason"]
+                return {"FINISHED"}
+            labels=" / ".join(r["axis"]+(":可" if r["feasible"] else ":不可") for r in q["candidates"])
+            if not q["best"]:
+                s.recommend_summary="XYZ軸では適切な分割なし | "+labels
+                return {"FINISHED"}
+            # Blender FloatProperty may round to binary32. Select a
+            # representable split within the exact interval, never silently
+            # apply a position outside the recommended bounds.
+            best=q["best"]
+            if s.mode=="TWO":
+                chosen=None
+                for row in sorted((r for r in q["candidates"] if r["feasible"]),
+                                  key=lambda r:(-r["relative_width"],r["axis"]!=s.axis,r["axis"])):
+                    lo,hi=row["interval"];mn,mx=row["bounds"]
+                    for raw in (row["plane"],lo,hi):
+                        p=float(np.float32(raw))
+                        if mn<p<mx and lo<=p<=hi:
+                            chosen=(row,p);break
+                    if chosen:break
+                if chosen is None:
+                    s.recommend_summary="理論上の候補あり・UI座標精度で設定不可 | "+labels
+                    return {"FINISHED"}
+                best,p=chosen
+                s.axis=best["axis"];s.auto_plane=False;s.plane=p
+                if not (best["bounds"][0]<s.plane<best["bounds"][1] and
+                        best["interval"][0]<=s.plane<=best["interval"][1]):
+                    s.recommend_summary="設定位置の丸め誤差・再検査が必要"
+                    return {"FINISHED"}
+            else:
+                s.axis=best["axis"];s.auto_plane=True;p=best["plane"]
+            s.recommend_summary=f"提案適用: {best['axis']} / {p:.8g} | "+labels
+            redraw(context)
+            return {"FINISHED"}
+        except Exception as e:
+            s.recommend_summary="判定不能: "+str(e)
+            return {"CANCELLED"}
 
 class CIC_OT_mold_path(bpy.types.Operator):
     bl_idname="cic.mold_path";bl_label="実際の型の抜き経路を検査"
@@ -187,6 +240,8 @@ class CIC_PT_mold(bpy.types.Panel):
         l.label(text="原型: "+(context.active_object.name if context.active_object else "未選択"))
         l.prop(s,"mode");l.prop(s,"axis",expand=True);l.prop(s,"auto_plane")
         if not s.auto_plane:l.prop(s,"plane")
+        l.operator("cic.mold_recommend",icon="VIEWZOOM")
+        if s.recommend_summary:l.label(text=s.recommend_summary)
         l.operator("cic.mold",text="型抜き方向を検査",icon="VIEWZOOM").make=False
         l.prop(s,"margin")
         l.operator("cic.mold",text="石膏型プレビューを生成",icon="MOD_BOOLEAN").make=True
@@ -200,7 +255,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text=s.path_summary)
         b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_path,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_PT_mold)
 def register():
     for cls in classes:bpy.utils.register_class(cls)
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
