@@ -91,6 +91,7 @@ def draw_preview():
             shader.uniform_float('color',color)
             batch_for_shader(shader,'LINES',{'pos':lines.astype(np.float32)}).draw(shader)
     finally:gpu.state.depth_test_set(previous)
+    return len(rows)
 
 
 def snapshot(context, obj):
@@ -378,7 +379,7 @@ def register():
     for cls in classes:bpy.utils.register_class(cls)
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
     bpy.app.handlers.depsgraph_update_post.append(preview_invalidate)
-    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
+    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
         handlers.append(preview_reset)
     if not bpy.app.background:
         _preview_handle=bpy.types.SpaceView3D.draw_handler_add(draw_preview,(),"WINDOW","POST_VIEW")
@@ -388,7 +389,7 @@ def unregister():
     if _preview_handle is not None:
         bpy.types.SpaceView3D.draw_handler_remove(_preview_handle,"WINDOW");_preview_handle=None
     if preview_invalidate in bpy.app.handlers.depsgraph_update_post:bpy.app.handlers.depsgraph_update_post.remove(preview_invalidate)
-    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
+    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
         if preview_reset in handlers:handlers.remove(preview_reset)
     del bpy.types.Scene.cic_mold
     for cls in reversed(classes):bpy.utils.unregister_class(cls)
