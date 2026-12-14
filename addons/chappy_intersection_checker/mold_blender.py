@@ -5,6 +5,93 @@ from bpy.props import EnumProperty, BoolProperty, FloatProperty, StringProperty,
 from .mold import inspect_master, AXES, recommend_split
 from .mold_path import inspect_path
 from time import monotonic
+from bpy.app.handlers import persistent
+
+_preview={}
+_preview_handle=None
+PREVIEW_EDGE_LIMIT=16000
+
+def clear_preview(*args):
+    _preview.clear()
+
+@persistent
+def preview_invalidate(scene,depsgraph):
+    if _preview and any(u.is_updated_geometry or u.is_updated_transform for u in depsgraph.updates):
+        clear_preview()
+
+@persistent
+def preview_reset(*args):
+    clear_preview()
+
+def preview_valid(context):
+    s=context.scene
+    return bool(s and _preview and _preview.get('scene')==s.as_pointer() and
+                _preview.get('layer')==context.view_layer.as_pointer() and
+                _preview.get('frame')==(s.frame_current,s.frame_subframe))
+
+def preview_update(self,context):
+    from . import redraw
+    redraw(context)
+
+def capture_preview(context,settings):
+    """World-space snapshots only: never transform, hide or duplicate live objects."""
+    clear_preview()
+    master=settings.master
+    if master is None:raise ValueError('原型を指定してください')
+    mv,mf=snapshot(context,master)
+    if not mf:raise ValueError('原型に面がありません')
+    m=np.asarray(mv,dtype=np.float64)
+    if not np.isfinite(m).all():raise ValueError('原型座標が無効')
+    a=AXES[settings.axis];extent=float(np.ptp(m[:,a]))
+    if extent<=0:raise ValueError('原型の軸方向寸法がありません')
+    shapes=[]
+    sides=[(side,obj) for side,obj in (('LOWER',settings.lower),('UPPER',settings.upper)) if settings.mode in ('TWO',side)]
+    if any(o is None or o==master for _,o in sides) or len({o for _,o in sides})!=len(sides):
+        raise ValueError('異なる型オブジェクトを指定してください')
+    for side,o in sides:
+        v,f=snapshot(context,o)
+        b=np.asarray(v,dtype=np.float64)
+        if not f or not np.isfinite(b).all():raise ValueError('型の座標または面が無効')
+        # End position has a visible gap along the extraction axis.
+        if side=='LOWER':distance=-(max(0.,float(b[:,a].max()-m[:,a].min()))+extent*.1)
+        else:distance=max(0.,float(m[:,a].max()-b[:,a].min()))+extent*.1
+        edges=sorted({tuple(sorted((int(i),int(j)))) for face in f for i,j in zip(face,face[1:]+face[:1])})
+        count=len(edges)
+        if count>PREVIEW_EDGE_LIMIT:
+            edges=[edges[int(i)] for i in np.linspace(0,count-1,PREVIEW_EDGE_LIMIT,dtype=int)]
+        lines=np.asarray([b[i] for edge in edges for i in edge],dtype=np.float64)
+        shapes.append(dict(side=side,lines=lines,distance=distance,total_edges=count,shown_edges=len(edges)))
+    scene=context.scene
+    _preview.update(scene=scene.as_pointer(),layer=context.view_layer.as_pointer(),
+                    frame=(scene.frame_current,scene.frame_subframe),axis=a,shapes=shapes)
+    return shapes
+
+def preview_lines(context):
+    if not preview_valid(context):return []
+    s=context.scene.cic_mold
+    rows=[]
+    for row in _preview['shapes']:
+        lines=row['lines'].copy()
+        lines[:,_preview['axis']]+=row['distance']*s.preview_factor
+        rows.append((row['side'],lines))
+    return rows
+
+def draw_preview():
+    import gpu
+    from gpu_extras.batch import batch_for_shader
+    rows=preview_lines(bpy.context)
+    if not rows:return
+    shader=gpu.shader.from_builtin('UNIFORM_COLOR')
+    previous=gpu.state.depth_test_get()
+    gpu.state.depth_test_set('NONE')
+    try:
+        shader.bind()
+        for side,lines in rows:
+            color=(0.15,0.8,1.,1.) if side=='LOWER' else (1.,0.65,0.15,1.)
+            shader.uniform_float('color',color)
+            batch_for_shader(shader,'LINES',{'pos':lines.astype(np.float32)}).draw(shader)
+    finally:gpu.state.depth_test_set(previous)
+
 
 def snapshot(context, obj):
     if obj is None or obj.type!="MESH" or obj.mode!="OBJECT":
@@ -93,6 +180,7 @@ def changed(self,context):
     self.summary="未検査"
     self.path_summary="未検査"
     self.recommend_summary=""
+    clear_preview()
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
@@ -106,6 +194,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
     recommend_summary: StringProperty(default="")
+    preview_factor: FloatProperty(name="取り外し位置",default=.5,min=0,max=1,subtype="FACTOR",options={"SKIP_SAVE"},update=preview_update)
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -232,6 +321,25 @@ class CIC_OT_mold_path(bpy.types.Operator):
             s.path_summary="判定不能: "+str(e)
             self.report({"WARNING"},s.path_summary);return {"CANCELLED"}
 
+class CIC_OT_mold_preview(bpy.types.Operator):
+    bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
+    stop: BoolProperty(default=False)
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        return not _running and context.scene is not None
+    def execute(self,context):
+        from . import redraw
+        if self.stop:
+            clear_preview();redraw(context);return {"FINISHED"}
+        try:
+            capture_preview(context,context.scene.cic_mold)
+            redraw(context)
+            return {"FINISHED"}
+        except Exception as e:
+            clear_preview()
+            self.report({"WARNING"},str(e));return {"CANCELLED"}
+
 class CIC_PT_mold(bpy.types.Panel):
     bl_label="Mold Checker (Preview)";bl_idname="CIC_PT_mold"
     bl_space_type="VIEW_3D";bl_region_type="UI";bl_category="Chappy"
@@ -254,11 +362,33 @@ class CIC_PT_mold(bpy.types.Panel):
         b.operator("cic.mold_path",icon="VIEWZOOM")
         b.label(text=s.path_summary)
         b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
+        b=l.box();b.label(text="取り外しプレビュー")
+        if preview_valid(context):
+            b.prop(s,"preview_factor",slider=True)
+            b.label(text="水色: 下側 / オレンジ: 上側")
+            if any(r["total_edges"]>r["shown_edges"] for r in _preview["shapes"]):b.label(text="高密度のため線を間引き表示")
+            b.operator("cic.mold_preview",text="プレビューを終了",icon="X").stop=True
+        else:b.operator("cic.mold_preview",icon="PLAY")
+        b.label(text="表示専用。原型・型は移動しません",icon="INFO")
+        b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
+    global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
+    bpy.app.handlers.depsgraph_update_post.append(preview_invalidate)
+    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
+        handlers.append(preview_reset)
+    if not bpy.app.background:
+        _preview_handle=bpy.types.SpaceView3D.draw_handler_add(draw_preview,(),"WINDOW","POST_VIEW")
 def unregister():
+    global _preview_handle
+    clear_preview()
+    if _preview_handle is not None:
+        bpy.types.SpaceView3D.draw_handler_remove(_preview_handle,"WINDOW");_preview_handle=None
+    if preview_invalidate in bpy.app.handlers.depsgraph_update_post:bpy.app.handlers.depsgraph_update_post.remove(preview_invalidate)
+    for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post):
+        if preview_reset in handlers:handlers.remove(preview_reset)
     del bpy.types.Scene.cic_mold
     for cls in reversed(classes):bpy.utils.unregister_class(cls)
