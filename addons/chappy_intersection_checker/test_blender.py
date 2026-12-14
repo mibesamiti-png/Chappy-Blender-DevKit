@@ -208,5 +208,84 @@ assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
 assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
 assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
 print("CIC_RECOMMEND_NATIVE "+json.dumps({"version":bpy.app.version_string,"axis":chosen[0],"plane":chosen[1],"path":ms.path_summary},ensure_ascii=False),flush=True)
+# Synthetic haniwa-like solid: neck, wide head, raised side arms,
+# flared base, protruding nose. Single manifold voxel union, not artist data.
+# Each transverse (x,z) column is contiguous in Y and contains Y=0.
+profile={0:range(-3,4),1:range(-3,4),2:range(-2,3),3:range(-2,3),
+         4:range(-4,5),5:range(-4,5),6:range(-1,2),7:range(-2,3),
+         8:range(-2,3),9:range(-2,3)}
+cells=set()
+for z,xs in profile.items():
+    for x in xs:
+        for y in (-1,0):cells.add((x,y,z))
+# Rounded forms aren't required for a precise, repeatable Boolean fixture.
+# Raised arms attach by shared faces, not edges.
+for x in (-4,4):
+    for z in (6,7):
+        for y in (-1,0):cells.add((x,y,z))
+cells.add((0,-2,8))  # nose facing -Y
+corners=((0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1))
+sides=(((0,0,-1),(0,3,2,1)),((0,0,1),(4,5,6,7)),
+       ((0,-1,0),(0,1,5,4)),((1,0,0),(1,2,6,5)),
+       ((0,1,0),(2,3,7,6)),((-1,0,0),(3,0,4,7)))
+hv=[];hf=[];indices={}
+for cell in sorted(cells):
+    for d,quad in sides:
+        if tuple(a+b for a,b in zip(cell,d)) in cells:continue
+        ids=[]
+        for j in quad:
+            pt=tuple(a+b for a,b in zip(cell,corners[j]))
+            if pt not in indices:
+                indices[pt]=len(hv);hv.append((pt[0]+24,pt[1],pt[2]))
+            ids.append(indices[pt])
+        hf.append(tuple(ids))
+haniwa=mb.create_mesh(ctx,"Haniwa_Synthetic",hv,hf,[])
+ctx.view_layer.objects.active=haniwa;haniwa.select_set(True)
+ctx.view_layer.update()
+ms.axis="Z";ms.mode="TWO";ms.auto_plane=True;ms.margin=.5
+q,v,f=mb.diagnose(ctx,haniwa,ms)
+assert q["status"]=="blocked",q
+assert bpy.ops.cic.mold_recommend()=={"FINISHED"}
+assert ms.axis=="Y" and ms.recommend_summary.startswith("提案適用"),ms.recommend_summary
+q,v,f=mb.diagnose(ctx,haniwa,ms)
+assert q["status"]=="clear_ideal",q
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert ms.path_summary.startswith("直線経路に内部干渉なし"),ms.path_summary
+haniwa_path=ms.path_summary
+# Preview moves only sampled line coordinates, never actual objects.
+parts=[haniwa,ms.lower,ms.upper]
+original=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in parts]
+count=len(bpy.data.objects);before=(ctx.scene.frame_current,ctx.scene.frame_subframe)
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview()=={"FINISHED"}
+assert mb.preview_valid(ctx)
+ms.preview_factor=0.
+zero=mb.preview_lines(ctx)
+ms.preview_factor=.5
+half=mb.preview_lines(ctx)
+ms.preview_factor=1.
+end=mb.preview_lines(ctx)
+import numpy as np
+assert len(zero)==len(half)==len(end)==2
+for (side,a),(_,b),(_,c) in zip(zero,half,end):
+    assert np.allclose(b,(a+c)/2)
+    assert np.array_equal(a[:,[0,2]],c[:,[0,2]])
+    assert np.all(c[:,1]<a[:,1]) if side=="LOWER" else np.all(c[:,1]>a[:,1])
+    assert c[:,1].max()<min(p[1] for p in v) if side=="LOWER" else c[:,1].min()>max(p[1] for p in v)
+assert len(bpy.data.objects)==count and (ctx.scene.frame_current,ctx.scene.frame_subframe)==before
+for o,(matrix,vertices) in zip(parts,original):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==vertices
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"} and not mb.preview_valid(ctx)
+assert bpy.ops.cic.mold_preview()=={"FINISHED"}
+ms.axis="X"
+assert not mb.preview_valid(ctx)
+ms.axis="Y"
+assert bpy.ops.cic.mold_preview()=={"FINISHED"}
+ms.lower.location.x+=.125
+ctx.view_layer.update()
+assert not mb.preview_valid(ctx),"geometry update left a stale preview"
+print("CIC_HANIWA_PREVIEW "+json.dumps({"version":bpy.app.version_string,"triangles":len(f),"axis":"Y","path":haniwa_path,"slider_samples":3,"non_destructive":True,"invalidation":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
+assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
