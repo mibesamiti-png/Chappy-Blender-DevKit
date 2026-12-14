@@ -5,11 +5,15 @@ import bpy,os,sys,pathlib,time,traceback,json
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]))
 import chappy_intersection_checker as cic
 from chappy_intersection_checker import mold_blender as mb
-state={"draws":0,"error":None,"stage":0,"start":time.monotonic()}
+state={"draws":0,"callbacks":0,"error":None,"stage":0,"start":time.monotonic()}
+bpy.context.preferences.view.show_splash=False
 handle=None
 
 def draw():
     try:
+        state["callbacks"]+=1
+        if state["callbacks"]<=2:
+            print("CIC_DRAW_CONTEXT",str(bpy.context.scene),str(bpy.context.view_layer),mb.preview_valid(bpy.context),list(mb._preview),flush=True)
         if mb.draw_preview()==2:state["draws"]+=1
     except Exception:
         state["error"]=traceback.format_exc()
@@ -22,7 +26,7 @@ def tick():
     global handle
     try:
         if state["error"]:return fail(state["error"])
-        if time.monotonic()-state["start"]>45:return fail("GUI draw timeout")
+        if time.monotonic()-state["start"]>45:return fail("GUI draw timeout: "+str(state)+" cache="+str(list(mb._preview)))
         wm=bpy.context.window_manager
         if not wm.windows:return .2
         win=wm.windows[0]
@@ -38,6 +42,13 @@ def tick():
                 ctx.view_layer.objects.active=cube
                 s=ctx.scene.cic_mold;s.mode="TWO";s.axis="Z";s.margin=.5
                 assert bpy.ops.cic.mold(make=True)=={"FINISHED"},s.summary
+                s.preview_factor=.5
+                area.spaces.active.shading.type="SOLID"
+                ctx.view_layer.update()
+                state["stage"]=-1
+                print("CIC_GUI_FIXTURE_READY",flush=True)
+            elif state["stage"]==-1:
+                # Let creation/depsgraph/UI updates settle before capturing.
                 ctx.view_layer.update()
                 assert bpy.ops.cic.mold_preview()=={"FINISHED"}
                 assert mb.preview_valid(ctx)
@@ -46,12 +57,16 @@ def tick():
                 bpy.types.SpaceView3D.draw_handler_remove(mb._preview_handle,"WINDOW")
                 mb._preview_handle=None
                 handle=bpy.types.SpaceView3D.draw_handler_add(draw,(),"WINDOW","POST_VIEW")
-                s.preview_factor=.5
                 state["stage"]=1
+                print("CIC_GUI_CAPTURE_READY",flush=True)
+            elif state["stage"]==1 and not mb.preview_valid(ctx):
+                return fail("preview invalidated before first draw: "+str(state))
             elif state["stage"]==1 and state["draws"]>0:
                 state["half_draws"]=state["draws"]
                 ctx.scene.cic_mold.preview_factor=1.
                 state["stage"]=2
+            elif state["stage"]==2 and not mb.preview_valid(ctx):
+                return fail("slider invalidated preview: "+str(state))
             elif state["stage"]==2 and state["draws"]>state["half_draws"]:
                 assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
                 assert not mb.preview_valid(ctx)
