@@ -260,11 +260,11 @@ count=len(bpy.data.objects);before=(ctx.scene.frame_current,ctx.scene.frame_subf
 ctx.view_layer.update()
 assert bpy.ops.cic.mold_preview()=={"FINISHED"}
 assert mb.preview_valid(ctx)
-ms.preview_factor=0.
+ctx.window_manager.cic_mold_preview_factor=0.
 zero=mb.preview_lines(ctx)
-ms.preview_factor=.5
+ctx.window_manager.cic_mold_preview_factor=.5
 half=mb.preview_lines(ctx)
-ms.preview_factor=1.
+ctx.window_manager.cic_mold_preview_factor=1.
 end=mb.preview_lines(ctx)
 import numpy as np
 assert len(zero)==len(half)==len(end)==2
@@ -289,3 +289,4 @@ print("CIC_HANIWA_PREVIEW "+json.dumps({"version":bpy.app.version_string,"triang
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
+assert not hasattr(bpy.types.WindowManager,'cic_mold_preview_factor')
