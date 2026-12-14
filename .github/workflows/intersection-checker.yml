@@ -91,11 +91,22 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/blender-$VERSION-linux-x64/blender" --background --factory-startup --disable-autoexec --python-exit-code 1 --python addons/chappy_intersection_checker/test_blender.py | tee intersection-blender.log
           grep -F 'CIC_BLENDER_ACCEPTANCE' intersection-blender.log
+      - name: Real UI preview smoke (4.4.3)
+        if: matrix.version == '4.4.3'
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get update && sudo apt-get install -y xvfb xauth; fi
+          timeout 90s xvfb-run -a -s '-screen 0 1280x900x24' env LIBGL_ALWAYS_SOFTWARE=1 "$RUNNER_TEMP/blender-$VERSION-linux-x64/blender" --factory-startup --disable-autoexec --python-exit-code 1 --python addons/chappy_intersection_checker/test_preview_gui.py | tee intersection-preview-gui.log
+          grep -F 'CIC_PREVIEW_GUI_ACCEPTANCE' intersection-preview-gui.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: intersection-blender-${{ matrix.version }}
-          path: intersection-blender.log
+          path: |
+            intersection-blender.log
+            intersection-preview-gui.log
           if-no-files-found: warn
   package:
     needs: [kernel, blender]
