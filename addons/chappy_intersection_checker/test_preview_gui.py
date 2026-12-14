@@ -42,7 +42,7 @@ def tick():
                 ctx.view_layer.objects.active=cube
                 s=ctx.scene.cic_mold;s.mode="TWO";s.axis="Z";s.margin=.5
                 assert bpy.ops.cic.mold(make=True)=={"FINISHED"},s.summary
-                s.preview_factor=.5
+                ctx.window_manager.cic_mold_preview_factor=.5
                 area.spaces.active.shading.type="SOLID"
                 ctx.view_layer.update()
                 state["stage"]=-1
@@ -63,7 +63,7 @@ def tick():
                 return fail("preview invalidated before first draw: "+str(state))
             elif state["stage"]==1 and state["draws"]>0:
                 state["half_draws"]=state["draws"]
-                ctx.scene.cic_mold.preview_factor=1.
+                ctx.window_manager.cic_mold_preview_factor=1.
                 state["stage"]=2
             elif state["stage"]==2 and not mb.preview_valid(ctx):
                 return fail("slider invalidated preview: "+str(state))
