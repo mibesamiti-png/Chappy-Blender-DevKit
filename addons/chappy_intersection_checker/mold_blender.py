@@ -68,11 +68,11 @@ def capture_preview(context,settings):
 
 def preview_lines(context):
     if not preview_valid(context):return []
-    s=context.scene.cic_mold
+    factor=context.window_manager.cic_mold_preview_factor
     rows=[]
     for row in _preview['shapes']:
         lines=row['lines'].copy()
-        lines[:,_preview['axis']]+=row['distance']*s.preview_factor
+        lines[:,_preview['axis']]+=row['distance']*factor
         rows.append((row['side'],lines))
     return rows
 
@@ -195,7 +195,6 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
     recommend_summary: StringProperty(default="")
-    preview_factor: FloatProperty(name="取り外し位置",default=.5,min=0,max=1,subtype="FACTOR",options={"SKIP_SAVE"},update=preview_update)
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -365,7 +364,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
         b=l.box();b.label(text="取り外しプレビュー")
         if preview_valid(context):
-            b.prop(s,"preview_factor",slider=True)
+            b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
             b.label(text="水色: 下側 / オレンジ: 上側")
             if any(r["total_edges"]>r["shown_edges"] for r in _preview["shapes"]):b.label(text="高密度のため線を間引き表示")
             b.operator("cic.mold_preview",text="プレビューを終了",icon="X").stop=True
@@ -378,6 +377,9 @@ def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
+    # UI-only property on WindowManager: Scene RNA changes can invalidate
+    # the depsgraph and discard otherwise valid preview snapshots.
+    bpy.types.WindowManager.cic_mold_preview_factor=FloatProperty(name="取り外し位置",default=.5,min=0,max=1,subtype="FACTOR",options={"SKIP_SAVE"},update=preview_update)
     bpy.app.handlers.depsgraph_update_post.append(preview_invalidate)
     for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
         handlers.append(preview_reset)
@@ -391,5 +393,6 @@ def unregister():
     if preview_invalidate in bpy.app.handlers.depsgraph_update_post:bpy.app.handlers.depsgraph_update_post.remove(preview_invalidate)
     for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
         if preview_reset in handlers:handlers.remove(preview_reset)
+    del bpy.types.WindowManager.cic_mold_preview_factor
     del bpy.types.Scene.cic_mold
     for cls in reversed(classes):bpy.utils.unregister_class(cls)
