@@ -304,7 +304,7 @@ for cell in sorted(cells):
 stepped=mb.create_mesh(ctx,"Stepped_Insert_Master",vv,ff,[])
 ctx.view_layer.objects.active=stepped;stepped.select_set(True)
 ctx.view_layer.update()
-ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=1.5;ms.margin=.5
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=1.5;ms.margin=.5;ms.insert_localize=False
 assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
 assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
 assert "LOWER: blocked" in ms.path_summary and "UPPER: clear_path" in ms.path_summary,ms.path_summary
@@ -471,6 +471,48 @@ for o in (ms.key_female,ms.key_body,ms.key_insert):
     key_rows.append(dict(name=o.name,checked=qk["checked"],ambiguous=qk["ambiguous"],thin=len(qk["hits"])))
 print("CIC_THICKNESS_NATIVE "+json.dumps({"version":bpy.app.version_string,"thin_mold_minimum":q["minimum_sample"],
     "thin_faces":len(q["hits"]),"checked":q["checked"],"ambiguous":q["ambiguous"],"keyed":key_rows},ensure_ascii=False),flush=True)
+# Localized shoulder on a long column: the full side slab is needlessly
+# large along Y. Refine it while retaining the full continuous path checks.
+cells={(0,y,z) for y in range(5) for z in (0,1)}
+cells.add((1,2,0))
+vv=[];ff=[];ii={}
+for cell in sorted(cells):
+    for d,quad in sides:
+        if tuple(a+b for a,b in zip(cell,d)) in cells:continue
+        ids=[]
+        for j in quad:
+            p=tuple(a+b for a,b in zip(cell,corners[j]))
+            if p not in ii:ii[p]=len(vv);vv.append((p[0]+64,p[1],p[2]))
+            ids.append(ii[p])
+        ff.append(tuple(ids))
+localized=mb.create_mesh(ctx,"Localized_Shoulder_Master",vv,ff,[])
+ctx.view_layer.objects.active=localized;localized.select_set(True)
+ctx.view_layer.update()
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=1.5;ms.margin=.5
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert "LOWER: blocked" in ms.path_summary and "UPPER: clear_path" in ms.path_summary,ms.path_summary
+orig=[localized,ms.lower,ms.upper];original=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in orig]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+q=mi.search_insert(ctx,*orig,"Z",.125,seconds=60,localize=True)
+assert q["status"]=="clear_path",q
+assert q["localized"] and q["insert_volume"]<q["baseline_volume"]*.8,q
+assert len(bpy.data.objects)==n+2 and len(bpy.data.meshes)==nm+2
+assert not any(o.name.startswith("CIC_insert_") for o in bpy.data.objects)
+assert any(step.get("obstacle")=="insert" and step["status"]=="clear_path" for step in q["steps"]),q
+assert abs(mi.volume(q["body"])+mi.volume(q["insert"])-mi.volume(orig[1]))<1e-5
+for o,(matrix,verts) in zip(orig,original):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts
+# Verify an artificial overlap is not accepted via the old transverse AABB shortcut.
+q["insert"].location.z-=.125
+ctx.view_layer.update()
+r=mi.verify_order(*(mb.snapshot(ctx,o) for o in (localized,q["other"],q["body"],q["insert"])),
+                  q["axis"],q["side"],q["insert_axis"],q["insert_side"])
+assert r["status"]!="clear_path",r
+print("CIC_LOCAL_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
+    "baseline_volume":q["baseline_volume"],"local_volume":q["insert_volume"],
+    "ratio":q["insert_volume"]/q["baseline_volume"],"trials":q["trials"],
+    "interpart_path":True,"misalignment_detected":True,"cleanup":True,"original_unchanged":True}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
