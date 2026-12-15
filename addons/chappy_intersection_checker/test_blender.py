@@ -651,6 +651,63 @@ assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
 print("CIC_MULTI_NATIVE "+json.dumps({"version":bpy.app.version_string,"parts":4,
     "order":mb.multi_order_text(ms),"path_checks":res["path_checks"],"reversed_input":True,"forced_order":True,"fixed_direction_cycle":True,
     "reverse_preview":True,"original_unchanged":True,"cleanup":True,"timeout_unknown":True},ensure_ascii=False),flush=True)
+# Unified thickness selection: independent direct results must match the
+# operator aggregation for each registered assembly.
+assembly_checks=[]
+for target,objs in (
+    ("BASE",[ms.lower,ms.upper]),
+    ("INSERT",[ms.insert_other,ms.insert_body,ms.insert_piece]),
+    ("MULTI",mb.multi_objects(ms)),
+    ("KEYS",[ms.key_female,ms.key_body,ms.key_insert])):
+    expected=[inspect_thickness(*mb.snapshot(ctx,o),.25) for o in objs]
+    assert all(q["status"]=="sampled" for q in expected),expected
+    ms.thickness_target=target
+    assert not ms.thickness_detail and not cic._overlay
+    assert bpy.ops.cic.mold_thickness(target=target)=={"FINISHED"},ms.thickness_summary
+    thin=sum(len(q["hits"]) for q in expected)
+    checked=sum(q["checked"] for q in expected)
+    total=sum(q["faces"] for q in expected)
+    assert f"{len(objs)} 部品" in ms.thickness_summary and f"薄い面 {thin}" in ms.thickness_summary
+    assert f"{checked}/{total} 面" in ms.thickness_summary and "未完了 0" in ms.thickness_summary
+    assert len(ms.thickness_detail.splitlines())==len(objs)
+    assert all(o.name in ms.thickness_detail for o in objs)
+    assert (cic._overlay.get("total",0)==thin),cic._overlay.get("total")
+    assembly_checks.append(dict(target=target,parts=len(objs),thin=thin,checked=checked,total=total))
+# Call the real panel's draw methods using an instrumented layout. This
+# tests navigation and RNA/operator property usage, not visual readability.
+class LayoutProbe:
+    def __init__(self):self.ops=[];self.props=[]
+    def label(self,**kwargs):pass
+    def box(self):return self
+    def row(self,**kwargs):return self
+    def prop(self,obj,prop,**kwargs):
+        assert hasattr(obj,prop),prop
+        self.props.append(prop)
+    def operator(self,name,**kwargs):
+        namespace,op=name.split(".")
+        rna=getattr(getattr(bpy.ops,namespace),op).get_rna_type()
+        self.ops.append(name)
+        class Proxy:
+            def __setattr__(self,key,value):
+                assert key in rna.properties,key
+        return Proxy()
+class PanelProbe:
+    draw_design=mb.CIC_PT_mold.draw_design
+    draw_parts=mb.CIC_PT_mold.draw_parts
+    draw_check=mb.CIC_PT_mold.draw_check
+stage_ops={}
+for stage in ("DESIGN","PARTS","CHECK"):
+    ms.ui_stage=stage
+    panel=PanelProbe();panel.layout=LayoutProbe()
+    mb.CIC_PT_mold.draw(panel,ctx)
+    stage_ops[stage]=panel.layout.ops
+    assert "ui_stage" in panel.layout.props
+assert "cic.mold" in stage_ops["DESIGN"] and "cic.mold_multi" not in stage_ops["DESIGN"]
+assert "cic.mold_multi" in stage_ops["PARTS"] and "cic.mold_keys" in stage_ops["PARTS"]
+assert "cic.mold_thickness" in stage_ops["CHECK"] and "cic.mold_preview" in stage_ops["CHECK"]
+assert "cic.mold_keys" not in stage_ops["CHECK"]
+print("CIC_WORKFLOW_NATIVE "+json.dumps({"version":bpy.app.version_string,
+    "assemblies":assembly_checks,"stage_ops":stage_ops,"target_invalidation":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
