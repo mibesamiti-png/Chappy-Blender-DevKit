@@ -362,6 +362,52 @@ print("CIC_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "original_lower":"blocked","original_upper":"clear_path","order":mb.format_insert_order(ms),
     "partition_volume_error":abs(mi.volume(ms.insert_body)+mi.volume(ms.insert_piece)-mi.volume(orig[1])),
     "original_unchanged":True,"rollback":True,"visibility":True,"recheck":True,"staged_preview":True},ensure_ascii=False),flush=True)
+# Registration of both main body and insert to the first-removed half.
+from chappy_intersection_checker import mold_keys as mk
+ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125
+old=[ms.insert_other,ms.insert_body,ms.insert_piece]
+saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices],mi.volume(o)) for o in old]
+count=len(bpy.data.objects);mesh_count=len(bpy.data.meshes)
+assert bpy.ops.cic.mold_keys(insert_mode=True)=={"FINISHED"},ms.key_summary
+assert ms.key_summary.startswith("キー 2 個生成"),ms.key_summary
+assert len(bpy.data.objects)==count+3 and len(bpy.data.meshes)==mesh_count+3
+assert not any(o.name.startswith("CIC_key_") for o in bpy.data.objects)
+for o,(matrix,vertices,vol) in zip(old,saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==vertices and mi.volume(o)==vol
+assert mi.volume(ms.key_female)<saved[0][2]
+assert mi.volume(ms.key_body)>saved[1][2] and mi.volume(ms.key_insert)>saved[2][2]
+assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+assert bpy.ops.cic.mold_keys_visibility()=={"FINISHED"}
+assert all(o.hide_get() for o in old) and not any(o.hide_get() for o in (ms.key_female,ms.key_body,ms.key_insert))
+assert bpy.ops.cic.mold_keys_visibility(show_original=True)=={"FINISHED"}
+assert not any(o.hide_get() for o in old)
+# Deliberately translate socket half sideways: pegs meet solid material.
+ms.key_female.location.x+=.25
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+assert not ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+ms.key_female.location.x-=.25
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+insert_status=ms.key_summary
+# Two-piece cube: two separate registration sites, no auxiliary insert.
+ms.master=master;ms.lower=next(o for o in outputs if o.name.startswith("Mold_LOWER"))
+ms.upper=next(o for o in outputs if o.name.startswith("Mold_UPPER"))
+ms.axis="Z";ms.mode="TWO"
+count=len(bpy.data.objects);mesh_count=len(bpy.data.meshes)
+# Oversized keys must produce no output or temporary objects.
+q=mk.generate_keys(ctx,master,ms.upper,[ms.lower],"Z","UPPER",100.,1.,.03125)
+assert q["status"]=="no_candidate" and len(bpy.data.objects)==count and len(bpy.data.meshes)==mesh_count,q
+assert bpy.ops.cic.mold_keys(insert_mode=False)=={"FINISHED"},ms.key_summary
+assert ms.key_summary.startswith("キー 2 個生成") and ms.key_insert is None,ms.key_summary
+assert len(bpy.data.objects)==count+2 and len(bpy.data.meshes)==mesh_count+2
+assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+print("CIC_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"insert":insert_status,
+    "two_part":ms.key_summary,"misalignment_detected":True,"rollback":True,
+    "original_unchanged":True,"visibility":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
