@@ -239,6 +239,7 @@ def changed(self,context):
 def thickness_changed(self,context):
     from . import clear_overlay,redraw
     self.thickness_summary="閾値変更：再検査してください"
+    self.thickness_detail=""
     clear_overlay();redraw(context)
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
@@ -268,6 +269,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     key_style: EnumProperty(name="キー形状",items=[("SQUARE","角型","直壁の角型"),("TAPER","テーパー角型","先端が細い角型"),("ROUND","丸テーパー型","16角形の丸形・先端が細い")],default="ROUND")
     thickness_min: FloatProperty(name="警告する厚み",default=.1,min=.000001,update=thickness_changed)
     thickness_summary: StringProperty(default="未検査")
+    thickness_detail: StringProperty(default="")
     key_width: FloatProperty(name="キー幅",default=.125,min=.000001)
     key_depth: FloatProperty(name="キー深さ",default=.125,min=.000001)
     key_clearance: FloatProperty(name="片側の隙間",default=.01,min=0.)
@@ -572,27 +574,54 @@ class CIC_OT_mold_keys_visibility(bpy.types.Operator):
 
 class CIC_OT_mold_thickness(bpy.types.Operator):
     bl_idname="cic.mold_thickness";bl_label="選択した型の薄い部分を調べる"
+    assembly: BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         from . import _running
-        return not _running and context.active_object is not None and context.active_object.type=="MESH"
+        s=context.scene.cic_mold
+        return not _running and ((context.active_object is not None and context.active_object.type=="MESH") or
+            all((s.key_female,s.key_body)))
     def execute(self,context):
         from . import clear_overlay,set_overlay,redraw
         scene=context.scene;s=scene.cic_mold
-        clear_overlay();clear_preview()
+        clear_overlay();clear_preview();s.thickness_detail=""
         try:
-            obj=context.active_object
-            v,f=snapshot(context,obj)
-            q=inspect_thickness(v,f,s.thickness_min,scene.cic.seconds,scene.cic.budget)
-            ids=[h["face"] for h in q["hits"]]
-            label={"sampled":"サンプル検査","incomplete":"未完了","unknown":"判定不能"}[q["status"]]
-            s.thickness_summary=f"{obj.name}: {label} / 薄い面 {len(ids)} / {q['checked']}/{q['faces']} 面 / 曖昧 {q['ambiguous']}"
-            if q["minimum_sample"] is not None:s.thickness_summary+=f" / 最小測定値 {q['minimum_sample']:.6g}"
-            if q["status"]!="sampled":s.thickness_summary+=" / "+q["reason"]
-            if ids:set_overlay(scene,{"hits":[(i,i) for i in ids]},v,f)
+            start=monotonic()
+            if self.assembly:
+                if not all((s.key_female,s.key_body)) or (s.key_insert_axis and not s.key_insert):
+                    raise ValueError("キー付き型の部品が不足しています")
+                parts=[("反対側",s.key_female),("本体",s.key_body)]
+                if s.key_insert:parts.append(("補助型",s.key_insert))
+                if len({o for _,o in parts})!=len(parts):raise ValueError("型の部品が重複しています")
+            else:
+                obj=context.active_object
+                if obj is None:raise ValueError("検査する型を選択してください")
+                parts=[(obj.name,obj)]
+            rows=[];vertices=[];faces=[];ids=[];incomplete=0;ambiguous=0;minimums=[]
+            checked=total=0;thin=0
+            for name,obj in parts:
+                v,f=snapshot(context,obj)
+                q=inspect_thickness(v,f,s.thickness_min,seconds=scene.cic.seconds-(monotonic()-start),
+                    pair_budget=scene.cic.budget)
+                hits=[h["face"] for h in q["hits"]]
+                label={"sampled":"サンプル検査","incomplete":"未完了","unknown":"判定不能"}[q["status"]]
+                row=f"{name}: {label} / 薄い面 {len(hits)} / {q['checked']}/{q['faces']} 面 / 曖昧 {q['ambiguous']}"
+                if q["minimum_sample"] is not None:
+                    minimums.append(q["minimum_sample"]);row+=f" / 最小測定値 {q['minimum_sample']:.6g}"
+                if q["status"]!="sampled":incomplete+=1;row+=" / "+q["reason"]
+                ids.extend(len(faces)+k for k in hits)
+                faces.extend(tuple(len(vertices)+k for k in face) for face in f);vertices.extend(v)
+                rows.append(row);checked+=q["checked"];total+=q["faces"];ambiguous+=q["ambiguous"];thin+=len(hits)
+            if self.assembly:
+                s.thickness_summary=f"{len(parts)} 部品 / 薄い面 {thin} / {checked}/{total} 面 / 曖昧 {ambiguous} / 未完了 {incomplete}"
+                if minimums:s.thickness_summary+=f" / 最小測定値 {min(minimums):.6g}"
+                s.thickness_detail="\n".join(rows)
+            else:s.thickness_summary=rows[0]
+            if ids:set_overlay(scene,{"hits":[(k,k) for k in ids]},vertices,faces)
             redraw(context);self.report({"INFO"},s.thickness_summary);return {"FINISHED"}
         except Exception as e:
             s.thickness_summary="判定不能: "+str(e);return {"CANCELLED"}
+
 
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
@@ -682,8 +711,11 @@ class CIC_PT_mold(bpy.types.Panel):
         b=l.box();b.label(text="7. 石膏の薄い箇所を調べる")
         b.label(text="検査したい型パーツを選択")
         b.prop(s,"thickness_min")
-        b.operator("cic.mold_thickness",icon="VIEWZOOM")
+        b.operator("cic.mold_thickness",icon="VIEWZOOM").assembly=False
+        if all((s.key_female,s.key_body)):
+            b.operator("cic.mold_thickness",text="キー付き型を一括検査",icon="VIEWZOOM").assembly=True
         b.label(text=s.thickness_summary)
+        for line in s.thickness_detail.splitlines():b.label(text=line)
         b.label(text="赤線: 閾値未満の測定面")
         b.label(text="面中心の軸方向測定・全域の最小厚みは未保証")
         b=l.box();b.label(text="8. 取り外しプレビュー")
