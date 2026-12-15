@@ -706,7 +706,7 @@ class CIC_OT_mold_multi(bpy.types.Operator):
         scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview()
         try:
             q=search_two_inserts(context,s.master,s.lower,s.upper,s.axis,s.insert_min_width,
-                                 seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+                                 seconds=scene.cic.seconds,pair_budget=scene.cic.budget,localize=s.insert_localize)
             if q["status"]!="clear_path":
                 s.multi_summary={"not_needed":"片側補助型または通常二分割を使用","unknown":"判定不能",
                                  "no_candidate":"探索範囲内に合格候補なし"}[q["status"]]+" / "+q["reason"]
@@ -718,6 +718,8 @@ class CIC_OT_mold_multi(bpy.types.Operator):
             s.multi_directions=json.dumps(q["directions"]);s.multi_order=json.dumps(q["order"])
             s.thickness_summary="新しい4部品：未検査";s.thickness_detail=""
             s.multi_summary=f"4部品：取り外し順合格 / {q['trials']}候補試行"
+            if q["localized"]:s.multi_summary+=f" / 補助型体積 {100*q['insert_volume']/q['baseline_volume']:.1f}%"
+            elif s.insert_localize:s.multi_summary+=" / 小型化候補なし・合格構成を保持"
             redraw(context);self.report({"INFO"},s.multi_summary);return {"FINISHED"}
         except Exception as e:
             s.multi_summary="判定不能: "+str(e);self.report({"WARNING"},s.multi_summary);return {"CANCELLED"}
@@ -890,7 +892,7 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_multi_visibility",text="4部品を表示").show_original=False
             row.operator("cic.mold_multi_visibility",text="元の型").show_original=True
             b.label(text="組立ては逆順・編集後は再探索")
-        b.label(text="両側各1個・局所小型化は未対応")
+        b.label(text="両側各1個・上の小型化設定を共用")
         b=l.box();b.label(text="組み立て時の位置決め（試験版）")
         b.label(text="合わせ面に凸凹キーを作る")
         b.prop(s,"key_style")
