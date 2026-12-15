@@ -236,6 +236,11 @@ def changed(self,context):
     self.thickness_summary="未検査"
     clear_preview()
 
+def thickness_changed(self,context):
+    from . import clear_overlay,redraw
+    self.thickness_summary="閾値変更：再検査してください"
+    clear_overlay();redraw(context)
+
 class CIC_MoldSettings(bpy.types.PropertyGroup):
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
     mode: EnumProperty(name="型",items=[("TWO","二分割","両側を外向きに移動"),("LOWER","下側一体型","原型を正方向へ抜く"),("UPPER","上側一体型","原型を負方向へ抜く")],default="TWO",update=changed)
@@ -261,7 +266,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     insert_main_axis: StringProperty(default="")
     insert_main_side: StringProperty(default="")
     key_style: EnumProperty(name="キー形状",items=[("SQUARE","角型","直壁の角型"),("TAPER","テーパー角型","先端が細い角型"),("ROUND","丸テーパー型","16角形の丸形・先端が細い")],default="ROUND")
-    thickness_min: FloatProperty(name="警告する厚み",default=.1,min=.000001)
+    thickness_min: FloatProperty(name="警告する厚み",default=.1,min=.000001,update=thickness_changed)
     thickness_summary: StringProperty(default="未検査")
     key_width: FloatProperty(name="キー幅",default=.125,min=.000001)
     key_depth: FloatProperty(name="キー深さ",default=.125,min=.000001)
@@ -510,6 +515,8 @@ class CIC_OT_mold_keys(bpy.types.Operator):
                             ia,isd,seconds=scene.cic.seconds,pair_budget=scene.cic.budget,style=s.key_style)
             if q["status"]!="clear_path":
                 s.key_summary={"blocked":"干渉あり","unknown":"判定不能","no_candidate":"候補なし"}[q["status"]]+" / "+q["reason"]
+                if self.insert_mode and q["status"]=="no_candidate":
+                    s.key_summary+=" / 補助型のサイズとキー寸法を確認"
                 self.report({"WARNING"},s.key_summary);return {"FINISHED"}
             s.key_master=master;s.key_old_female=female;s.key_old_body=males[0]
             s.key_old_insert=males[1] if len(males)==2 else None
@@ -660,6 +667,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="Blender単位・丸型は半径方向の隙間")
         b.operator("cic.mold_keys",text="二分割型にキーを追加").insert_mode=False
         if all((s.insert_master,s.insert_other,s.insert_body,s.insert_piece)):
+            b.label(text="対象: "+s.insert_piece.name)
             b.operator("cic.mold_keys",text="補助型にもキーを追加").insert_mode=True
         b.label(text=s.key_summary)
         if all((s.key_female,s.key_body)):
@@ -669,6 +677,7 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_keys_visibility",text="キー付き型").show_original=False
             row.operator("cic.mold_keys_visibility",text="キーなし型").show_original=True
             b.label(text="キー付き型を逆順で組み立て")
+        b.label(text="小型補助型はキーの支持幅・深さを確認")
         b.label(text="保持力・肉厚・実際の公差は未保証")
         b=l.box();b.label(text="7. 石膏の薄い箇所を調べる")
         b.label(text="検査したい型パーツを選択")
