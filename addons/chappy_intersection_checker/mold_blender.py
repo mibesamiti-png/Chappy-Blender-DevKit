@@ -67,13 +67,50 @@ def capture_preview(context,settings):
                     frame=(scene.frame_current,scene.frame_subframe),axis=a,shapes=shapes)
     return shapes
 
+def capture_insert_preview(context,settings):
+    """Three staged ghost motions; no mesh or object mutation."""
+    clear_preview()
+    objs=(settings.insert_master,settings.insert_other,settings.insert_body,settings.insert_piece)
+    if any(o is None for o in objs) or len(set(objs))!=4:
+        raise ValueError("補助型の候補を生成してください")
+    if settings.insert_main_axis not in AXES or settings.insert_axis not in AXES:
+        raise ValueError("抜き軸が未設定です")
+    master,other,body,insert=[snapshot(context,o) for o in objs]
+    shapes=[master,other,body,insert]
+    if any(not f or not len(v) or not np.isfinite(v).all() for v,f in shapes):
+        raise ValueError("パーツの形状が無効")
+    opposite="UPPER" if settings.insert_main_side=="LOWER" else "LOWER"
+    moves=[("OTHER",other,settings.insert_main_axis,opposite,[master,body,insert]),
+           ("BODY",body,settings.insert_main_axis,settings.insert_main_side,[master,insert]),
+           ("INSERT",insert,settings.insert_axis,settings.insert_side,[master])]
+    rows=[]
+    for phase,(role,shape,axis,side,remaining) in enumerate(moves):
+        v,f=shape;b=np.asarray(v,dtype=np.float64);a=AXES[axis]
+        rest=np.concatenate([np.asarray(x[0],dtype=np.float64) for x in remaining])
+        gap=max(float(np.ptp(rest[:,a]))*.1,1e-6)
+        if side=="LOWER":distance=-(max(0.,float(b[:,a].max()-rest[:,a].min()))+gap)
+        else:distance=max(0.,float(rest[:,a].max()-b[:,a].min()))+gap
+        edges=sorted({tuple(sorted((int(i),int(j)))) for face in f for i,j in zip(face,face[1:]+face[:1])})
+        count=len(edges)
+        if count>PREVIEW_EDGE_LIMIT:
+            edges=[edges[int(i)] for i in np.linspace(0,count-1,PREVIEW_EDGE_LIMIT,dtype=int)]
+        lines=np.asarray([b[i] for edge in edges for i in edge],dtype=np.float64)
+        rows.append(dict(side=role,lines=lines,distance=distance,axis=a,phase=phase,
+                         total_edges=count,shown_edges=len(edges)))
+    scene=context.scene
+    _preview.update(scene=scene.as_pointer(),layer=context.view_layer.as_pointer(),
+                    frame=(scene.frame_current,scene.frame_subframe),axis=AXES[settings.insert_main_axis],
+                    shapes=rows,kind="INSERT")
+    return rows
+
 def preview_lines(context):
     if not preview_valid(context):return []
     factor=context.window_manager.cic_mold_preview_factor
     rows=[]
     for row in _preview['shapes']:
         lines=row['lines'].copy()
-        lines[:,_preview['axis']]+=row['distance']*factor
+        phase_factor=max(0.,min(1.,3*factor-row['phase'])) if 'phase' in row else factor
+        lines[:,row.get('axis',_preview['axis'])]+=row['distance']*phase_factor
         rows.append((row['side'],lines))
     return rows
 
@@ -88,7 +125,7 @@ def draw_preview():
     try:
         shader.bind()
         for side,lines in rows:
-            color=(0.15,0.8,1.,1.) if side=='LOWER' else (1.,0.65,0.15,1.)
+            color=(1.,.85,.1,1.) if side=='INSERT' else ((0.15,0.8,1.,1.) if side in ('LOWER','BODY') else (1.,0.65,0.15,1.))
             shader.uniform_float('color',color)
             batch_for_shader(shader,'LINES',{'pos':lines.astype(np.float32)}).draw(shader)
     finally:gpu.state.depth_test_set(previous)
@@ -416,6 +453,7 @@ class CIC_OT_mold_insert_visibility(bpy.types.Operator):
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
+    insert_mode: BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         from . import _running
@@ -425,7 +463,8 @@ class CIC_OT_mold_preview(bpy.types.Operator):
         if self.stop:
             clear_preview();redraw(context);return {"FINISHED"}
         try:
-            capture_preview(context,context.scene.cic_mold)
+            if self.insert_mode:capture_insert_preview(context,context.scene.cic_mold)
+            else:capture_preview(context,context.scene.cic_mold)
             redraw(context)
             return {"FINISHED"}
         except Exception as e:
@@ -469,17 +508,22 @@ class CIC_PT_mold(bpy.types.Panel):
             b.label(text="本体: "+s.insert_body.name)
             b.label(text="補助型: "+s.insert_piece.name)
             b.operator("cic.mold_insert_recheck",icon="VIEWZOOM")
+            b.operator("cic.mold_preview",text="補助型の順次取り外しを表示",icon="PLAY").insert_mode=True
             row=b.row(align=True)
             row.operator("cic.mold_insert_visibility",text="候補を表示").show_original=False
             row.operator("cic.mold_insert_visibility",text="元の型を表示").show_original=True
             b.label(text="経路検査時点の結果・編集後は再検査")
-        b=l.box();b.label(text="6. 二分割型の取り外しプレビュー")
+        b=l.box();b.label(text="6. 取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
-            b.label(text="水色: 下側 / オレンジ: 上側")
+            if _preview.get("kind")=="INSERT":
+                b.label(text="橙: 反対側 / 水色: 本体 / 黄: 補助型")
+                b.label(text="0〜33% / 33〜67% / 67〜100%")
+                b.label(text="取り外した部品は作業域外へ移す前提")
+            else:b.label(text="水色: 下側 / オレンジ: 上側")
             if any(r["total_edges"]>r["shown_edges"] for r in _preview["shapes"]):b.label(text="高密度のため線を間引き表示")
             b.operator("cic.mold_preview",text="プレビューを終了",icon="X").stop=True
-        else:b.operator("cic.mold_preview",icon="PLAY")
+        else:b.operator("cic.mold_preview",text="二分割型の取り外しを表示",icon="PLAY")
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
