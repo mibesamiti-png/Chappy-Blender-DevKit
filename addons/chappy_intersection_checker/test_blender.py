@@ -337,10 +337,31 @@ ms.insert_piece.location.x+=.125
 ctx.view_layer.update()
 assert bpy.ops.cic.mold_insert_recheck()=={"FINISHED"}
 assert ms.insert_summary.startswith("再検査：3工程の経路合格"),ms.insert_summary
+# Sequential ghost preview: no live mesh, transform or frame edits.
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview(insert_mode=True)=={"FINISHED"}
+assert mb.preview_valid(ctx)
+samples=[]
+for t in (0.,1/3,2/3,1.):
+    ctx.window_manager.cic_mold_preview_factor=t
+    samples.append([a.copy() for _,a in mb.preview_lines(ctx)])
+assert all(len(q)==3 for q in samples)
+# At each third just one of the three parts changes position.
+for stage in range(3):
+    for j in range(3):
+        if stage==j:assert not np.allclose(samples[stage][j],samples[stage+1][j])
+        else:assert np.allclose(samples[stage][j],samples[stage+1][j],atol=1e-6)
+assert np.all(samples[3][0][:,2]>samples[0][0][:,2])
+assert np.all(samples[3][1][:,2]<samples[0][1][:,2])
+assert np.all(samples[3][2][:,0]>samples[0][2][:,0])
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+assert not mb.preview_valid(ctx)
+for o,(matrix,verts) in zip(orig,before):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts
 print("CIC_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "original_lower":"blocked","original_upper":"clear_path","order":mb.format_insert_order(ms),
     "partition_volume_error":abs(mi.volume(ms.insert_body)+mi.volume(ms.insert_piece)-mi.volume(orig[1])),
-    "original_unchanged":True,"rollback":True,"visibility":True,"recheck":True},ensure_ascii=False),flush=True)
+    "original_unchanged":True,"rollback":True,"visibility":True,"recheck":True,"staged_preview":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
