@@ -446,6 +446,31 @@ for style in ("TAPER","ROUND"):
         profile_rows.append(dict(style=style,insert=use_insert,stages=n,status="clear_path"))
 print("CIC_KEY_PROFILE_NATIVE "+json.dumps({"version":bpy.app.version_string,"orientation_cases":18,
     "profiles":profile_rows,"reverse_preview":True,"non_destructive":True}),flush=True)
+# Actual mold with exactly 0.125-unit wall versus 0.25 warning limit.
+from chappy_intersection_checker.mold_thickness import inspect_thickness
+ctx.view_layer.objects.active=master
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=True;ms.margin=.125
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+thin=ms.lower;tv,tf=mb.snapshot(ctx,thin)
+q=inspect_thickness(tv,tf,.25)
+assert q["status"]=="sampled" and q["minimum_sample"]==.125 and q["hits"],q
+assert all(h["thickness"]<.25 for h in q["hits"]),q
+ctx.view_layer.objects.active=thin
+ms.thickness_min=.25
+assert bpy.ops.cic.mold_thickness()=={"FINISHED"},ms.thickness_summary
+assert "薄い面 "+str(len(q["hits"])) in ms.thickness_summary,ms.thickness_summary
+assert "最小測定値 0.125" in ms.thickness_summary,ms.thickness_summary
+assert cic._overlay.get("lines"),"missing thickness overlay"
+# Also inspect actual generated keyed pieces; no unsupported safety claim.
+key_rows=[]
+for o in (ms.key_female,ms.key_body,ms.key_insert):
+    if o is None:continue
+    vv,ff=mb.snapshot(ctx,o)
+    qk=inspect_thickness(vv,ff,.125)
+    assert qk["status"]=="sampled" and qk["checked"]>0,qk
+    key_rows.append(dict(name=o.name,checked=qk["checked"],ambiguous=qk["ambiguous"],thin=len(qk["hits"])))
+print("CIC_THICKNESS_NATIVE "+json.dumps({"version":bpy.app.version_string,"thin_mold_minimum":q["minimum_sample"],
+    "thin_faces":len(q["hits"]),"checked":q["checked"],"ambiguous":q["ambiguous"],"keyed":key_rows},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
