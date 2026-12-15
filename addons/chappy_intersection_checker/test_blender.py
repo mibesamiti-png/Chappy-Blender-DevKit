@@ -791,6 +791,56 @@ print("CIC_MULTI_LOCAL_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "insert_volumes":q["insert_volumes"],"ratio":q["insert_volume"]/q["baseline_volume"],
     "refinement_trials":q["refinement_trials"],"order":res["order"],
     "cleanup":True,"original_unchanged":True}),flush=True)
+# Integrate local refinement with all four registration keys. Use the
+# actual localized solids, not a second artificial slab fixture.
+ms.multi_master=double_local;ms.multi_lower=original[1];ms.multi_upper=original[2]
+ms.multi_lb,ms.multi_li,ms.multi_ub,ms.multi_ui=parts
+ms.multi_raw_lb=ms.multi_raw_li=ms.multi_raw_ub=ms.multi_raw_ui=None
+ms.multi_directions=json.dumps(q["directions"]);ms.multi_order=json.dumps(q["order"])
+local_raw=parts.copy()
+local_saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices],mi.volume(o)) for o in local_raw]
+ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125;ms.key_style="ROUND"
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+assert bpy.ops.cic.mold_multi_keys()=={"FINISHED"},ms.multi_key_summary
+assert ms.multi_key_summary.startswith("キー 4 個生成"),ms.multi_key_summary
+local_keyed=mb.multi_objects(ms)
+assert len(bpy.data.objects)==n+4 and len(bpy.data.meshes)==nm+4
+assert mb.multi_raw_objects(ms)==local_raw
+for o,(matrix,verts,vol) in zip(local_raw,local_saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts and mi.volume(o)==vol
+assert all(o.get("cic_key_style")=="ROUND" for o in local_keyed)
+assert bpy.ops.cic.mold_multi_recheck()=={"FINISHED"} and ms.multi_summary.startswith("再探索：4部品"),ms.multi_summary
+assert bpy.ops.cic.mold_multi_visibility()=={"FINISHED"}
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview(multi_mode=True)=={"FINISHED"}
+assert mb._preview["stages"]==4
+ctx.window_manager.cic_mold_preview_factor=0.
+initial=[a.copy() for _,a in mb.preview_lines(ctx)]
+ctx.window_manager.cic_mold_preview_factor=1.
+assert all(not np.allclose(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+ctx.window_manager.cic_mold_preview_factor=0.
+assert all(np.array_equal(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+ms.thickness_min=.125
+assert bpy.ops.cic.mold_thickness(target="MULTI")=={"FINISHED"},ms.thickness_summary
+assert "4 部品" in ms.thickness_summary and "未完了 0" in ms.thickness_summary,ms.thickness_summary
+assert all(o.name in ms.thickness_detail for o in local_keyed)
+local_summary=ms.thickness_summary
+# The original slab volume is not the keyed baseline: measure actual
+# localized inserts before and after adding pegs.
+keyed_volume=mi.volume(local_keyed[1])+mi.volume(local_keyed[3])
+assert keyed_volume>q["insert_volume"] and keyed_volume<q["baseline_volume"]
+assert not any(o.name.startswith(("CIC_multi_key_","CIC_insert_","CIC_key_")) for o in bpy.data.objects)
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+ms.key_width=100.
+assert bpy.ops.cic.mold_multi_keys()=={"FINISHED"},ms.multi_key_summary
+assert ms.multi_key_summary.startswith("候補なし"),ms.multi_key_summary
+assert mb.multi_objects(ms)==local_keyed and mb.multi_raw_objects(ms)==local_raw
+assert len(bpy.data.objects)==n and len(bpy.data.meshes)==nm
+print("CIC_MULTI_LOCAL_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":4,
+    "baseline_volume":q["baseline_volume"],"local_volume":q["insert_volume"],"keyed_volume":keyed_volume,
+    "order":mb.multi_order_text(ms),"thickness":local_summary,"reverse_preview":True,
+    "failed_regeneration_preserved":True,"original_unchanged":True,"cleanup":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
