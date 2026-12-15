@@ -126,3 +126,102 @@ def search_two_inserts(context,master_obj,lower_obj,upper_obj,axis,min_width,
     finally:
         for o in reversed(created):
             if o not in keep:remove_obj(o)
+
+
+def generate_four_keys(context,master_obj,objs,directions,width,depth,clearance,style="ROUND",
+                       seconds=30,pair_budget=10000000,max_sites=80):
+    """Four-part registration on the primary split plane.
+    Two keys connect main bodies; one connects each insert to opposite body.
+    Try supported sites and accept only layouts with an exact removal order.
+    Greedy bounded search; never modify inputs or return a partial set.
+    """
+    from .mold_blender import snapshot,create_mesh,remove_obj
+    from .mold_keys import key_tool,box
+    start=monotonic()
+    if len(objs)!=4 or len(directions)!=4 or any(o is None for o in [master_obj,*objs]) or len(set([master_obj,*objs]))!=5:
+        raise ValueError("distinct master and four parts required")
+    if not np.isfinite([width,depth,clearance]).all() or width<=0 or depth<=0 or not 0<=clearance<width/2:
+        raise ValueError("invalid key dimensions")
+    if style not in ("SQUARE","TAPER","ROUND"):raise ValueError("invalid key profile")
+    axis=directions[0][0]
+    if axis not in AXES or tuple(directions[0])!=(axis,"LOWER") or tuple(directions[2])!=(axis,"UPPER"):
+        return dict(status="unknown",reason="invalid_main_directions")
+    a=AXES[axis];uv=[k for k in range(3) if k!=a]
+    master=snapshot(context,master_obj);shapes=[snapshot(context,o) for o in objs]
+    names=("lower_body","lower_insert","upper_body","upper_insert")
+    def remaining():return seconds-(monotonic()-start)
+    def order(sh):
+        return solve_order(master,[(n,v,*d) for n,v,d in zip(names,sh,directions)],
+                           seconds=remaining(),pair_budget=pair_budget)
+    initial=order(shapes)
+    if initial["status"]!="clear_path":return dict(status=initial["status"],reason="before_keys_"+initial["reason"])
+    bounds=[np.asarray(v) for v,_ in shapes]
+    p=float(bounds[0][:,a].max())
+    if any(float(bounds[i][:,a].max() if i<2 else bounds[i][:,a].min())!=p for i in range(4)):
+        return dict(status="no_candidate",reason="no_common_parting_plane")
+    created=[];keep=[];positions=[];attempts=0;uncertain=False
+    try:
+        current=[create_mesh(context,"CIC_multi_key_source",*sh,created) for sh in shapes]
+        # Peg on each insert; sockets on axial-moving body. This makes the
+        # opposite body leave before the transverse insert if necessary.
+        # Main bodies get two spaced keys to constrain rotation.
+        for peg_i,socket_i in ((0,2),(0,2),(1,2),(3,0)):
+            sign=1 if socket_i>=2 else -1
+            lo=np.maximum(bounds[peg_i].min(0),bounds[socket_i].min(0))
+            hi=np.minimum(bounds[peg_i].max(0),bounds[socket_i].max(0))
+            edge=width+clearance
+            grid=[np.linspace(lo[k]+edge,hi[k]-edge,5) if hi[k]-lo[k]>=2*edge else [] for k in uv]
+            centers=[(float(np.float32(x)),float(np.float32(y))) for x in grid[0] for y in grid[1]]
+            centers.sort(key=lambda c:(-min((sum((x-y)**2 for x,y in zip(c,d)) for d in positions),default=0.),c))
+            accepted=False
+            for center in centers:
+                if remaining()<=0 or attempts>=max_sites:return dict(status="unknown",reason="key_search_limit",attempts=attempts)
+                if any(max(abs(x-y) for x,y in zip(center,d))<2*edge for d in positions):continue
+                attempts+=1;local=[];retained=[]
+                try:
+                    male,receiver=current[peg_i],current[socket_i]
+                    # Verify reserve material before cutting. The rectangular
+                    # probe is deliberately wider and deeper than the key.
+                    def support(obj,t0,t1):
+                        l=np.zeros(3);h=np.zeros(3);r=width/2+clearance+width/4
+                        for k,c in zip(uv,center):l[k]=c-r;h[k]=c+r
+                        l[a]=min(p+sign*t0,p+sign*t1);h[a]=max(p+sign*t0,p+sign*t1)
+                        probe=box(context,l,h,"CIC_multi_key_probe",local)
+                        inter=boolean_piece(context,obj,probe,"INTERSECT","CIC_multi_key_support",local)
+                        expected=volume(probe)
+                        return expected>0 and abs(volume(inter)-expected)<=max(expected*1e-5,1e-12)
+                    if not support(male,-depth,0) or not support(receiver,0,depth+clearance+depth/2):continue
+                    peg,pe=key_tool(context,center,axis,sign,p,width,depth,clearance,style,False,local)
+                    hole,se=key_tool(context,center,axis,sign,p,width,depth,clearance,style,True,local)
+                    bv,rv=volume(male),volume(receiver)
+                    nm=boolean_piece(context,male,peg,"UNION","Mold_Multi_Keyed",local)
+                    nr=boolean_piece(context,receiver,hole,"DIFFERENCE","Mold_Multi_Keyed",local)
+                    if abs(volume(nm)-bv-pe)>max(pe*1e-4,abs(bv)*1e-7):continue
+                    if abs(rv-volume(nr)-se)>max(se*1e-4,abs(rv)*1e-7):continue
+                    candidate=shapes.copy()
+                    candidate[peg_i]=snapshot(context,nm);candidate[socket_i]=snapshot(context,nr)
+                    q=order(candidate)
+                    if q["status"]=="unknown":uncertain=True
+                    if q["status"]!="clear_path":continue
+                    shapes=candidate;current[peg_i]=nm;current[socket_i]=nr
+                    retained=[nm,nr];created.extend(retained)
+                    positions.append(center);accepted=True
+                except (ValueError,RuntimeError):
+                    uncertain=True
+                finally:
+                    for o in reversed(local):
+                        if o not in retained:remove_obj(o)
+                if accepted:break
+            if not accepted:return dict(status="unknown" if uncertain else "no_candidate",
+                                         reason="no_supported_clear_key_site",attempts=attempts)
+        final=order(shapes)
+        if final["status"]!="clear_path":return dict(status=final["status"],reason="final_"+final["reason"],attempts=attempts)
+        keep=current
+        for o,name in zip(keep,names):
+            o.name="Mold_Multi_Keyed_"+name;o["cic_multi_role"]=name;o["cic_key_style"]=style
+            o.display_type="WIRE";o.color=(1.,.7,.1,1.) if name.endswith("insert") else (.25,.65,1.,1.)
+        return dict(status="clear_path",reason="verified_four_key_layout",objects=keep,
+                    order=final["order"],positions=positions,attempts=attempts,path_checks=final["path_checks"])
+    finally:
+        for o in reversed(created):
+            if o not in keep:remove_obj(o)
