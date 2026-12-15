@@ -697,11 +697,11 @@ class PanelProbe:
     draw_check=mb.CIC_PT_mold.draw_check
 stage_ops={}
 for stage in ("DESIGN","PARTS","CHECK"):
-    ms.ui_stage=stage
+    ctx.window_manager.cic_mold_ui_stage=stage
     panel=PanelProbe();panel.layout=LayoutProbe()
     mb.CIC_PT_mold.draw(panel,ctx)
     stage_ops[stage]=panel.layout.ops
-    assert "ui_stage" in panel.layout.props
+    assert "cic_mold_ui_stage" in panel.layout.props
 assert "cic.mold" in stage_ops["DESIGN"] and "cic.mold_multi" not in stage_ops["DESIGN"]
 assert "cic.mold_multi" in stage_ops["PARTS"] and "cic.mold_keys" in stage_ops["PARTS"]
 assert "cic.mold_thickness" in stage_ops["CHECK"] and "cic.mold_preview" in stage_ops["CHECK"]
@@ -712,3 +712,4 @@ cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
 assert not hasattr(bpy.types.WindowManager,'cic_mold_preview_factor')
+assert not hasattr(bpy.types.WindowManager,'cic_mold_ui_stage')
