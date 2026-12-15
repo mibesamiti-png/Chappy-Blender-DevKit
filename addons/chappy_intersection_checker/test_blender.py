@@ -560,9 +560,20 @@ ctx.window_manager.cic_mold_preview_factor=0.
 assert all(np.array_equal(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
 assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
 assert not any(o.name.startswith("CIC_key_") for o in bpy.data.objects)
+ms.thickness_min=.125
+assert bpy.ops.cic.mold_thickness(assembly=True)=={"FINISHED"},ms.thickness_summary
+total_thin=sum(row["thin"] for row in thickness_rows)
+total_checked=sum(row["checked"] for row in thickness_rows)
+assert "3 部品" in ms.thickness_summary and f"薄い面 {total_thin}" in ms.thickness_summary,ms.thickness_summary
+assert f"{total_checked}/" in ms.thickness_summary,ms.thickness_summary
+assert len(ms.thickness_detail.splitlines())==3 and "未完了 0" in ms.thickness_summary
+assert cic._overlay["total"]==total_thin,cic._overlay.get("total")
+assembly_summary=ms.thickness_summary
+ms.thickness_min=.25
+assert ms.thickness_summary.startswith("閾値変更") and not ms.thickness_detail and not cic._overlay
 print("CIC_LOCAL_KEY_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":2,
     "paths":len(res["steps"]),"local_insert_volume":saved[2][2],"keyed_insert_volume":mi.volume(keyed[2]),
-    "thickness":thickness_rows,"reverse_preview":True,"original_unchanged":True,"cleanup":True}),flush=True)
+    "thickness":thickness_rows,"assembly_summary":assembly_summary,"threshold_invalidation":True,"reverse_preview":True,"original_unchanged":True,"cleanup":True}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
