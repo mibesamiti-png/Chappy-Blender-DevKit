@@ -513,6 +513,56 @@ print("CIC_LOCAL_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "baseline_volume":q["baseline_volume"],"local_volume":q["insert_volume"],
     "ratio":q["insert_volume"]/q["baseline_volume"],"trials":q["trials"],
     "interpart_path":True,"misalignment_detected":True,"cleanup":True,"original_unchanged":True}),flush=True)
+# Restore the verified local partition before adding registration keys.
+q["insert"].location.z+=.125
+ctx.view_layer.update()
+r=mi.verify_order(*(mb.snapshot(ctx,o) for o in (localized,q["other"],q["body"],q["insert"])),
+                  q["axis"],q["side"],q["insert_axis"],q["insert_side"])
+assert r["status"]=="clear_path",r
+ms.insert_master=localized;ms.insert_source=q["source"];ms.insert_other=q["other"]
+ms.insert_body=q["body"];ms.insert_piece=q["insert"]
+ms.insert_main_axis=q["axis"];ms.insert_main_side=q["side"]
+ms.insert_axis=q["insert_axis"];ms.insert_side=q["insert_side"]
+ms.key_style="ROUND";ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125
+local_parts=[ms.insert_other,ms.insert_body,ms.insert_piece]
+saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices],mi.volume(o)) for o in local_parts]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+assert bpy.ops.cic.mold_keys(insert_mode=True)=={"FINISHED"},ms.key_summary
+assert ms.key_summary.startswith("キー 2 個生成"),ms.key_summary
+assert len(bpy.data.objects)==n+3 and len(bpy.data.meshes)==nm+3
+keyed=[ms.key_female,ms.key_body,ms.key_insert]
+assert all(o.get("cic_key_style")=="ROUND" for o in keyed)
+assert mi.volume(keyed[2])>saved[2][2]
+for o,(matrix,verts,vol) in zip(local_parts,saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts and mi.volume(o)==vol
+assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+res=mk.verify_key_order(mb.snapshot(ctx,localized),mb.snapshot(ctx,keyed[0]),
+    [mb.snapshot(ctx,o) for o in keyed[1:]],ms.key_axis,ms.key_first_side,
+    ms.key_insert_axis,ms.key_insert_side)
+assert res["status"]=="clear_path" and len(res["steps"])==6,res
+assert any(x["part"]=="body" and x["obstacle"]=="insert" and x["status"]=="clear_path" for x in res["steps"])
+# Inspect thickness of the actual local keyed parts, preserving ambiguity.
+thickness_rows=[]
+for o in keyed:
+    v,f=mb.snapshot(ctx,o)
+    t=inspect_thickness(v,f,.125)
+    assert t["status"]=="sampled" and t["checked"]>0,t
+    thickness_rows.append(dict(checked=t["checked"],ambiguous=t["ambiguous"],thin=len(t["hits"]),minimum=t["minimum_sample"]))
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview(key_mode=True)=={"FINISHED"}
+assert mb._preview["kind"]=="KEYS" and mb._preview["stages"]==3
+ctx.window_manager.cic_mold_preview_factor=0.
+initial=[a.copy() for _,a in mb.preview_lines(ctx)]
+ctx.window_manager.cic_mold_preview_factor=1.
+assert all(not np.allclose(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+ctx.window_manager.cic_mold_preview_factor=0.
+assert all(np.array_equal(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+assert not any(o.name.startswith("CIC_key_") for o in bpy.data.objects)
+print("CIC_LOCAL_KEY_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":2,
+    "paths":len(res["steps"]),"local_insert_volume":saved[2][2],"keyed_insert_volume":mi.volume(keyed[2]),
+    "thickness":thickness_rows,"reverse_preview":True,"original_unchanged":True,"cleanup":True}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
