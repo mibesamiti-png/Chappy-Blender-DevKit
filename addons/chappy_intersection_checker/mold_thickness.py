@@ -46,6 +46,17 @@ def inspect_thickness(vertices,faces,minimum,seconds=30,pair_budget=10000000):
         if not samples[a]:continue
         # Exact projected triangles, oriented CCW independent of sign.
         rows=[(r,sign) for sign in (-1,1) for r in projected(iv,f,a,sign)]
+        # A ray lying on a face parallel to its direction is ambiguous.
+        # Include collapsed projected triangles in the same broad phase.
+        u,w=(a+1)%3,(a+2)%3
+        for i,face in enumerate(f):
+            xyz=[iv[int(j)] for j in face]
+            n=_icross(_isub(xyz[1],xyz[0]),_isub(xyz[2],xyz[0]))
+            if n[a]:continue
+            pts=[(p[u],p[w]) for p in xyz]
+            rows.append(((i,pts,None,None,None,None,
+                          (min(p[0] for p in pts),min(p[1] for p in pts)),
+                          (max(p[0] for p in pts),max(p[1] for p in pts))),0))
         rows.sort(key=lambda x:x[0][6][0])
         active=[];cursor=0
         for x,y,z,i,source_sign in sorted(samples[a]):
@@ -53,13 +64,16 @@ def inspect_thickness(vertices,faces,minimum,seconds=30,pair_budget=10000000):
             while cursor<len(rows) and rows[cursor][0][6][0]<=x:
                 active.append(rows[cursor]);cursor+=1
             active=[item for item in active if item[0][7][0]>=x]
-            crossing={}
+            crossing={};parallel=False
             for row,sign in active:
                 scanned+=1
                 if scanned>pair_budget:return result("incomplete","pair_limit")
                 if scanned%256==0 and monotonic()-start>=seconds:return result("incomplete","time_limit")
                 if not row[6][1]<=y<=row[7][1]:continue
                 pts=row[1];p=(x,y)
+                if sign==0:
+                    if orient(min(pts),max(pts),p)==0:parallel=True;break
+                    continue
                 if any(orient(b,c,p)<0 for b,c in zip(pts,pts[1:]+pts[:1])):continue
                 h=height(row,p,a)
                 crossing.setdefault(h,set()).add(sign)
@@ -67,7 +81,7 @@ def inspect_thickness(vertices,faces,minimum,seconds=30,pair_budget=10000000):
             # Tangencies/mixed signs and nonalternating events are ambiguous;
             # never label them safe, never invent a thickness.
             order=sorted(crossing)
-            if (not order or len(order)%2 or z not in crossing or
+            if (parallel or not order or len(order)%2 or z not in crossing or
                 any(crossing[h]!={-1 if j%2==0 else 1} for j,h in enumerate(order)) or
                 crossing[z]!={source_sign}):
                 ambiguous+=1;continue
