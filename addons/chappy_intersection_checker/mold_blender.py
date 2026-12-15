@@ -234,6 +234,7 @@ def changed(self,context):
     self.insert_summary="設定変更：候補を再検査してください"
     self.key_summary="設定変更：キー付き候補を再検査してください"
     self.thickness_summary="未検査"
+    self.thickness_detail=""
     clear_preview()
 
 def thickness_changed(self,context):
