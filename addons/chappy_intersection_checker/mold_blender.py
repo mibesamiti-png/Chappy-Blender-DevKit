@@ -248,6 +248,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
     recommend_summary: StringProperty(default="")
+    insert_localize: BoolProperty(name="補助型を小型化",default=True)
     insert_min_width: FloatProperty(name="補助型の最小幅（Blender単位）",default=.05,min=.000001)
     insert_summary: StringProperty(default="未探索")
     insert_master: PointerProperty(type=bpy.types.Object)
@@ -423,7 +424,7 @@ class CIC_OT_mold_insert(bpy.types.Operator):
         s=context.scene.cic_mold;clear_overlay();clear_preview()
         try:
             q=search_insert(context,s.master,s.lower,s.upper,s.axis,s.insert_min_width,
-                            context.scene.cic.seconds,context.scene.cic.budget)
+                            context.scene.cic.seconds,context.scene.cic.budget,localize=s.insert_localize)
             if q["status"]!="clear_path":
                 msg={"not_needed":"補助型は不要：二分割で抜けます",
                      "no_candidate":"探索範囲に候補なし（抜けないとは限りません）",
@@ -435,6 +436,9 @@ class CIC_OT_mold_insert(bpy.types.Operator):
             s.insert_main_axis=q["axis"];s.insert_main_side=q["side"]
             s.insert_axis=q["insert_axis"];s.insert_side=q["insert_side"]
             s.insert_summary=f"補助型候補：3工程の経路合格（{q['trials']}候補試行）"
+            if q["localized"]:
+                s.insert_summary+=f" / 体積 {100*q['insert_volume']/q['baseline_volume']:.1f}%"
+            elif s.insert_localize:s.insert_summary+=" / 小型化候補なし・元の候補を保持"
             redraw(context)
             self.report({"INFO"},s.insert_summary);return {"FINISHED"}
         except Exception as e:
@@ -633,6 +637,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
         b=l.box();b.label(text="5. 引っかかる場合：補助型（試験版）")
         b.label(text="二分割・片側に補助型1個")
+        b.prop(s,"insert_localize")
         b.prop(s,"insert_min_width")
         b.operator("cic.mold_insert",icon="MOD_BOOLEAN")
         b.label(text=s.insert_summary)
