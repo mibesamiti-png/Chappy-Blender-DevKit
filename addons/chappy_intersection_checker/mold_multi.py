@@ -54,7 +54,7 @@ def solve_order(master,parts,seconds=30,pair_budget=10000000):
                 order=order,names=[parts[i][0] for i in order],path_checks=calls)
 
 def search_two_inserts(context,master_obj,lower_obj,upper_obj,axis,min_width,
-                       seconds=30,pair_budget=10000000,max_trials=24):
+                       seconds=30,pair_budget=10000000,max_trials=24,localize=False):
     """Only both-blocked halves; up to 3 valid splits per half, 9 layouts.
     One-side or already-clear cases use the existing simpler workflow.
     """
@@ -93,7 +93,7 @@ def search_two_inserts(context,master_obj,lower_obj,upper_obj,axis,min_width,
                     b=inspect_path(*master,*ins,axis=ax,side=direction,seconds=remaining(),pair_budget=pair_budget)
                     if any(z["status"]=="unknown" for z in (a,b)):uncertain=True
                     if a["status"]!= "clear_path" or b["status"]!="clear_path":continue
-                    rows.append((iv,body,insert,bs,ins,ax,direction,side))
+                    rows.append((iv,body,insert,bs,ins,ax,direction,side,p))
                     retained=[body,insert];created.extend(retained)
                 except (ValueError,RuntimeError):uncertain=True
                 finally:
@@ -107,12 +107,71 @@ def search_two_inserts(context,master_obj,lower_obj,upper_obj,axis,min_width,
             if remaining()<=0:break
             parts=[]
             for label,row in (("lower",l),("upper",u)):
-                _,body,insert,bs,ins,ax,direction,side=row
+                _,body,insert,bs,ins,ax,direction,side,_=row
                 parts.extend(((label+"_body",bs,axis,side),(label+"_insert",ins,ax,direction)))
             q=solve_order(master,parts,seconds=remaining(),pair_budget=pair_budget)
             if q["status"]=="unknown":uncertain=True
             if q["status"]!="clear_path":continue
             objs=[l[1],l[2],u[1],u[2]]
+            baseline=l[0]+u[0];volumes=[l[0],u[0]];refinement_trials=0
+            if localize:
+                # Refine each half against the current complete assembly.
+                # Never discard the verified layout if refinement runs out
+                # of time, fails topology, or cannot improve the volume.
+                for i,row in enumerate((l,u)):
+                    if remaining()<=0:break
+                    shape=halves[i];side=row[7];ax=row[5];direction=row[6];plane=row[8]
+                    src=np.asarray(shape[0]);mv=np.asarray(master[0])
+                    witness=mv[list(master[1][qs[i]["master_face"]])]
+                    a=AXES[axis];k=AXES[ax];j=3-a-k
+                    lo=src.min(0);hi=src.max(0)
+                    pad=max(min_width,float(np.ptp(src[:,j]))/64)
+                    axial=[]
+                    for raw in sorted(set(float(x) for x in mv[:,a])):
+                        p=float(np.float32(raw))
+                        if lo[a]+min_width<=p<=hi[a]-min_width:
+                            axial.append((p,None) if side=="LOWER" else (None,p))
+                    lateral=[]
+                    for padding in (pad,2*pad,4*pad):
+                        low=float(np.float32(max(lo[j],float(witness[:,j].min())-padding)))
+                        high=float(np.float32(min(hi[j],float(witness[:,j].max())+padding)))
+                        if high-low>=min_width and (low>lo[j] or high<hi[j]):
+                            lateral.append((low if low>lo[j] else None,high if high<hi[j] else None))
+                    candidates=[]
+                    for av in [None,*axial]:
+                        for lv in [None,*lateral]:
+                            if av is None and lv is None:continue
+                            limits={}
+                            if av:limits[a]=av
+                            if lv:limits[j]=lv
+                            fraction=1.
+                            for d,(low,high) in limits.items():
+                                fraction*=((hi[d] if high is None else high)-(lo[d] if low is None else low))/(hi[d]-lo[d])
+                            candidates.append((fraction,limits))
+                    candidates.sort(key=lambda x:x[0])
+                    temp=create_mesh(context,"CIC_multi_refine_source",*shape,created)
+                    base=volume(temp)
+                    for _,limits in candidates[:max_trials]:
+                        if remaining()<=0:break
+                        local=[];retained=[];refinement_trials+=1
+                        try:
+                            body,insert=create_partition(context,temp,ax,direction,plane,local,limits)
+                            bv,iv=volume(body),volume(insert)
+                            if not (bv>0 and iv>0 and iv<volumes[i]*(1-1e-6) and abs(bv+iv-base)<=base*1e-5):continue
+                            candidate=parts.copy()
+                            for off,obj in enumerate((body,insert)):
+                                name,_,da,ds=parts[2*i+off]
+                                candidate[2*i+off]=(name,snapshot(context,obj),da,ds)
+                            trial=solve_order(master,candidate,seconds=remaining(),pair_budget=pair_budget)
+                            if trial["status"]!="clear_path":continue
+                            objs[2*i:2*i+2]=[body,insert]
+                            parts=candidate;q=trial;volumes[i]=iv
+                            retained=[body,insert];created.extend(retained)
+                        except (ValueError,RuntimeError):
+                            pass
+                        finally:
+                            for obj in reversed(local):
+                                if obj not in retained:remove_obj(obj)
             for o,(name,_,ax,direction) in zip(objs,parts):
                 o.name="Mold_Multi_"+name;o["cic_multi_role"]=name
                 o.color=(1.,.7,.1,1.) if name.endswith("insert") else (.25,.65,1.,1.)
@@ -120,7 +179,8 @@ def search_two_inserts(context,master_obj,lower_obj,upper_obj,axis,min_width,
             keep=objs
             return dict(status="clear_path",reason="verified_two_insert_layout",objects=objs,
                         directions=[(p[2],p[3]) for p in parts],order=q["order"],
-                        path_checks=q["path_checks"],trials=trials,insert_volume=l[0]+u[0])
+                        path_checks=q["path_checks"],trials=trials,insert_volume=sum(volumes),baseline_volume=baseline,
+                        localized=sum(volumes)<baseline*(1-1e-6),refinement_trials=refinement_trials,insert_volumes=volumes)
         return dict(status="unknown" if uncertain or remaining()<=0 else "no_candidate",
                     reason="bounded_layout_search",trials=trials)
     finally:
