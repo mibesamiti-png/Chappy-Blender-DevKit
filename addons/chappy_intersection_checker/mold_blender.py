@@ -526,6 +526,7 @@ class CIC_OT_mold_keys(bpy.types.Operator):
             s.key_female=q["female"];s.key_body=q["males"][0]
             s.key_insert=q["males"][1] if len(q["males"])==2 else None
             s.key_axis=axis;s.key_first_side=first;s.key_insert_axis=ia or "";s.key_insert_side=isd or ""
+            s.thickness_summary="新しいキー付き型：未検査";s.thickness_detail=""
             s.key_summary=f"キー {len(q['positions'])} 個生成：全取り外し経路合格"
             redraw(context);self.report({"INFO"},s.key_summary);return {"FINISHED"}
         except Exception as e:
@@ -718,6 +719,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text=s.thickness_summary)
         for line in s.thickness_detail.splitlines():b.label(text=line)
         b.label(text="赤線: 閾値未満の測定面")
+        b.label(text="測定時点の結果・編集後は再検査")
         b.label(text="面中心の軸方向測定・全域の最小厚みは未保証")
         b=l.box();b.label(text="8. 取り外しプレビュー")
         if preview_valid(context):
