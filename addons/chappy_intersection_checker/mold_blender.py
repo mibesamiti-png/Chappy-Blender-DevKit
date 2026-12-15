@@ -6,6 +6,7 @@ from .mold import inspect_master, AXES, recommend_split
 from .mold_path import inspect_path
 from .mold_insert import search_insert, verify_order
 from .mold_keys import generate_keys, verify_key_order
+from .mold_thickness import inspect_thickness
 from time import monotonic
 from bpy.app.handlers import persistent
 
@@ -232,6 +233,7 @@ def changed(self,context):
     self.recommend_summary=""
     self.insert_summary="設定変更：候補を再検査してください"
     self.key_summary="設定変更：キー付き候補を再検査してください"
+    self.thickness_summary="未検査"
     clear_preview()
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
@@ -258,6 +260,8 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     insert_main_axis: StringProperty(default="")
     insert_main_side: StringProperty(default="")
     key_style: EnumProperty(name="キー形状",items=[("SQUARE","角型","直壁の角型"),("TAPER","テーパー角型","先端が細い角型"),("ROUND","丸テーパー型","16角形の丸形・先端が細い")],default="ROUND")
+    thickness_min: FloatProperty(name="警告する厚み",default=.1,min=.000001)
+    thickness_summary: StringProperty(default="未検査")
     key_width: FloatProperty(name="キー幅",default=.125,min=.000001)
     key_depth: FloatProperty(name="キー深さ",default=.125,min=.000001)
     key_clearance: FloatProperty(name="片側の隙間",default=.01,min=0.)
@@ -555,6 +559,30 @@ class CIC_OT_mold_keys_visibility(bpy.types.Operator):
         except Exception as e:
             self.report({"WARNING"},str(e));return {"CANCELLED"}
 
+class CIC_OT_mold_thickness(bpy.types.Operator):
+    bl_idname="cic.mold_thickness";bl_label="選択した型の薄い部分を調べる"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        return not _running and context.active_object is not None and context.active_object.type=="MESH"
+    def execute(self,context):
+        from . import clear_overlay,set_overlay,redraw
+        scene=context.scene;s=scene.cic_mold
+        clear_overlay();clear_preview()
+        try:
+            obj=context.active_object
+            v,f=snapshot(context,obj)
+            q=inspect_thickness(v,f,s.thickness_min,scene.cic.seconds,scene.cic.budget)
+            ids=[h["face"] for h in q["hits"]]
+            label={"sampled":"サンプル検査","incomplete":"未完了","unknown":"判定不能"}[q["status"]]
+            s.thickness_summary=f"{obj.name}: {label} / 薄い面 {len(ids)} / {q['checked']}/{q['faces']} 面 / 曖昧 {q['ambiguous']}"
+            if q["minimum_sample"] is not None:s.thickness_summary+=f" / 最小測定値 {q['minimum_sample']:.6g}"
+            if q["status"]!="sampled":s.thickness_summary+=" / "+q["reason"]
+            if ids:set_overlay(scene,{"hits":[(i,i) for i in ids]},v,f)
+            redraw(context);self.report({"INFO"},s.thickness_summary);return {"FINISHED"}
+        except Exception as e:
+            s.thickness_summary="判定不能: "+str(e);return {"CANCELLED"}
+
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
@@ -637,7 +665,14 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_keys_visibility",text="キーなし型").show_original=True
             b.label(text="キー付き型を逆順で組み立て")
         b.label(text="保持力・肉厚・実際の公差は未保証")
-        b=l.box();b.label(text="7. 取り外しプレビュー")
+        b=l.box();b.label(text="7. 石膏の薄い箇所を調べる")
+        b.label(text="検査したい型パーツを選択")
+        b.prop(s,"thickness_min")
+        b.operator("cic.mold_thickness",icon="VIEWZOOM")
+        b.label(text=s.thickness_summary)
+        b.label(text="赤線: 閾値未満の測定面")
+        b.label(text="面中心の軸方向測定・全域の最小厚みは未保証")
+        b=l.box();b.label(text="8. 取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
             if _preview.get("kind") in ("INSERT","KEYS"):
@@ -652,7 +687,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_preview,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_thickness,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
