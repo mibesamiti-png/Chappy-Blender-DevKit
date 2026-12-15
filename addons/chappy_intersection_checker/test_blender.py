@@ -594,7 +594,7 @@ double=mb.create_mesh(ctx,"Double_Shoulder_Master",vv,ff,[])
 ctx.view_layer.objects.active=double;double.select_set(True)
 ctx.view_layer.update()
 ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=2.;ms.margin=.5
-ms.insert_min_width=.125
+ms.insert_min_width=.125;ms.insert_localize=False
 assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
 assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
 assert "LOWER: blocked" in ms.path_summary and "UPPER: blocked" in ms.path_summary,ms.path_summary
@@ -751,6 +751,46 @@ assert mb.multi_objects(ms)==parts and mb.multi_raw_objects(ms)==raw
 assert len(bpy.data.objects)==n and len(bpy.data.meshes)==nm
 print("CIC_MULTI_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":4,"order":mb.multi_order_text(ms),
     "thickness":summary,"reverse_preview":True,"raw_comparison":True,"cleanup":True,"failed_regeneration_preserved":True},ensure_ascii=False),flush=True)
+# Opposing local shoulders on a longer core. Compare the new refinement
+# against its own verified slab baseline, not an unrelated model.
+cells={(0,y,z) for y in range(5) for z in range(4)}
+cells.add((1,2,0));cells.add((-1,2,3))
+vv=[];ff=[];ii={}
+for cell in sorted(cells):
+    for d,quad in sides:
+        if tuple(a+b for a,b in zip(cell,d)) in cells:continue
+        ids=[]
+        for j in quad:
+            p=tuple(a+b for a,b in zip(cell,corners[j]))
+            if p not in ii:ii[p]=len(vv);vv.append((p[0]+96,p[1],p[2]))
+            ids.append(ii[p])
+        ff.append(tuple(ids))
+double_local=mb.create_mesh(ctx,"Double_Local_Shoulder",vv,ff,[])
+ctx.view_layer.objects.active=double_local;double_local.select_set(True)
+ctx.view_layer.update()
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=2.;ms.margin=.5
+ms.insert_min_width=.125;ms.insert_localize=True
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+original=[double_local,ms.lower,ms.upper]
+saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in original]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+q=mm.search_two_inserts(ctx,*original,"Z",.125,seconds=90,localize=True)
+assert q["status"]=="clear_path",q
+assert q["localized"] and q["insert_volume"]<q["baseline_volume"],q
+assert len(bpy.data.objects)==n+4 and len(bpy.data.meshes)==nm+4
+assert not any(o.name.startswith(("CIC_multi_","CIC_insert_")) for o in bpy.data.objects)
+parts=q["objects"]
+assert abs(mi.volume(parts[0])+mi.volume(parts[1])-mi.volume(original[1]))<1e-5
+assert abs(mi.volume(parts[2])+mi.volume(parts[3])-mi.volume(original[2]))<1e-5
+for o,(matrix,verts) in zip(original,saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts
+res=mm.solve_order(mb.snapshot(ctx,double_local),[(str(i),mb.snapshot(ctx,o),*d) for i,(o,d) in enumerate(zip(parts,q["directions"]))])
+assert res["status"]=="clear_path" and len(res["order"])==4,res
+print("CIC_MULTI_LOCAL_NATIVE "+json.dumps({"version":bpy.app.version_string,
+    "baseline_volume":q["baseline_volume"],"local_volume":q["insert_volume"],
+    "insert_volumes":q["insert_volumes"],"ratio":q["insert_volume"]/q["baseline_volume"],
+    "refinement_trials":q["refinement_trials"],"order":res["order"],
+    "cleanup":True,"original_unchanged":True}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
