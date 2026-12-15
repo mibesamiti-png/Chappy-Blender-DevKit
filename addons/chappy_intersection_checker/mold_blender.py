@@ -249,9 +249,12 @@ def thickness_changed(self,context):
     self.thickness_detail=""
     clear_overlay();redraw(context)
 
+def thickness_target_changed(self,context):
+    thickness_changed(self,context)
+    self.thickness_summary="検査対象変更：再検査してください"
+
 class CIC_MoldSettings(bpy.types.PropertyGroup):
-    ui_stage: EnumProperty(name="作業工程",items=[("DESIGN","1. 型設計","原型・分割・型生成"),("PARTS","2. 部品調整","補助型と位置決め"),("CHECK","3. 確認","薄肉診断と取り外し表示")],default="DESIGN")
-    thickness_target: EnumProperty(name="検査対象",items=[("SELECTED","選択中","選択中のメッシュ"),("BASE","通常型","登録した通常型"),("INSERT","補助型付き","最後の3部品構成"),("MULTI","両側補助型","最後の4部品構成"),("KEYS","キー付き","最後のキー付き構成")],default="SELECTED",update=thickness_changed)
+    thickness_target: EnumProperty(name="検査対象",items=[("SELECTED","選択中","選択中のメッシュ"),("BASE","通常型","登録した通常型"),("INSERT","補助型付き","最後の3部品構成"),("MULTI","両側補助型","最後の4部品構成"),("KEYS","キー付き","最後のキー付き構成")],default="SELECTED",update=thickness_target_changed)
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
     mode: EnumProperty(name="型",items=[("TWO","二分割","両側を外向きに移動"),("LOWER","下側一体型","原型を正方向へ抜く"),("UPPER","上側一体型","原型を負方向へ抜く")],default="TWO",update=changed)
     auto_plane: BoolProperty(name="分割位置を自動設定",default=True,update=changed)
@@ -461,6 +464,7 @@ class CIC_OT_mold_insert(bpy.types.Operator):
             s.insert_body=q["body"];s.insert_piece=q["insert"]
             s.insert_main_axis=q["axis"];s.insert_main_side=q["side"]
             s.insert_axis=q["insert_axis"];s.insert_side=q["insert_side"]
+            s.thickness_summary="新しい補助型：未検査";s.thickness_detail=""
             s.insert_summary=f"補助型候補：3工程の経路合格（{q['trials']}候補試行）"
             if q["localized"]:
                 s.insert_summary+=f" / 体積 {100*q['insert_volume']/q['baseline_volume']:.1f}%"
@@ -705,6 +709,7 @@ class CIC_OT_mold_multi(bpy.types.Operator):
             s.multi_master=s.master;s.multi_lower=s.lower;s.multi_upper=s.upper
             s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
             s.multi_directions=json.dumps(q["directions"]);s.multi_order=json.dumps(q["order"])
+            s.thickness_summary="新しい4部品：未検査";s.thickness_detail=""
             s.multi_summary=f"4部品：取り外し順合格 / {q['trials']}候補試行"
             redraw(context);self.report({"INFO"},s.multi_summary);return {"FINISHED"}
         except Exception as e:
@@ -778,12 +783,13 @@ class CIC_PT_mold(bpy.types.Panel):
     bl_space_type="VIEW_3D";bl_region_type="UI";bl_category="Chappy"
     def draw(self,context):
         s=context.scene.cic_mold;l=self.layout
-        l.prop(s,"ui_stage",expand=True)
+        wm=context.window_manager;stage=wm.cic_mold_ui_stage
+        l.prop(wm,"cic_mold_ui_stage",expand=True)
         l.label(text="登録原型: "+(s.master.name if s.master else "未登録"))
-        if s.ui_stage=="DESIGN":self.draw_design(context,l,s)
-        elif s.ui_stage=="PARTS":self.draw_parts(context,l,s)
+        if stage=="DESIGN":self.draw_design(context,l,s)
+        elif stage=="PARTS":self.draw_parts(context,l,s)
         else:self.draw_check(context,l,s)
-        if preview_valid(context) and s.ui_stage!="CHECK":
+        if preview_valid(context) and stage!="CHECK":
             l.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
             l.operator("cic.mold_preview",text="プレビューを終了",icon="X").stop=True
     def draw_design(self,context,l,s):
@@ -905,6 +911,7 @@ def register():
     bpy.types.Scene.cic_mold=PointerProperty(type=CIC_MoldSettings)
     # UI-only property on WindowManager: Scene RNA changes can invalidate
     # the depsgraph and discard otherwise valid preview snapshots.
+    bpy.types.WindowManager.cic_mold_ui_stage=EnumProperty(name="作業工程",items=[("DESIGN","1. 型設計","原型・分割・型生成"),("PARTS","2. 部品調整","補助型と位置決め"),("CHECK","3. 確認","薄肉診断と取り外し表示")],default="DESIGN",options={"SKIP_SAVE"},update=preview_update)
     bpy.types.WindowManager.cic_mold_preview_factor=FloatProperty(name="取り外し位置",default=.5,min=0,max=1,subtype="FACTOR",options={"SKIP_SAVE"},update=preview_update)
     bpy.app.handlers.depsgraph_update_post.append(preview_invalidate)
     for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
@@ -919,6 +926,7 @@ def unregister():
     if preview_invalidate in bpy.app.handlers.depsgraph_update_post:bpy.app.handlers.depsgraph_update_post.remove(preview_invalidate)
     for handlers in (bpy.app.handlers.load_pre,bpy.app.handlers.undo_post,bpy.app.handlers.redo_post,bpy.app.handlers.frame_change_pre):
         if preview_reset in handlers:handlers.remove(preview_reset)
+    del bpy.types.WindowManager.cic_mold_ui_stage
     del bpy.types.WindowManager.cic_mold_preview_factor
     del bpy.types.Scene.cic_mold
     for cls in reversed(classes):bpy.utils.unregister_class(cls)
