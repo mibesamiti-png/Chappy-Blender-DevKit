@@ -618,6 +618,17 @@ assert res["status"]=="clear_path" and sorted(res["order"])==list(range(4)),res
 rev=mm.solve_order(master_shape,part_shapes[::-1])
 assert rev["status"]=="clear_path" and len(rev["order"])==4,rev
 assert mm.solve_order(master_shape,part_shapes,seconds=0)["status"]=="unknown"
+# Independent forced-order and impossible fixed-direction fixtures.
+# A lies to the left of B. A+X cannot pass B; B+X can leave first.
+def order_box(x,y,z):
+    vv=[(x+a,y+b,z+c) for a,b,c in corners]
+    ff=[(quad[0],quad[1],quad[2]) for _,quad in sides]+[(quad[0],quad[2],quad[3]) for _,quad in sides]
+    return vv,ff
+far=order_box(0,10,0);aa=order_box(0,0,0);bb=order_box(2,0,0)
+forced=mm.solve_order(far,[("A",aa,"X","UPPER"),("B",bb,"X","UPPER")])
+assert forced["status"]=="clear_path" and forced["names"]==["B","A"],forced
+cycle=mm.solve_order(far,[("A",aa,"X","UPPER"),("B",bb,"X","LOWER")])
+assert cycle["status"]=="blocked",cycle
 assert bpy.ops.cic.mold_multi_visibility()=={"FINISHED"}
 assert all(o.hide_get() for o in orig[1:]) and not any(o.hide_get() for o in parts)
 assert bpy.ops.cic.mold_multi_visibility(show_original=True)=={"FINISHED"}
@@ -638,7 +649,7 @@ ctx.window_manager.cic_mold_preview_factor=0.
 assert all(np.array_equal(a,b) for (_,a),b in zip(mb.preview_lines(ctx),samples[0]))
 assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
 print("CIC_MULTI_NATIVE "+json.dumps({"version":bpy.app.version_string,"parts":4,
-    "order":mb.multi_order_text(ms),"path_checks":res["path_checks"],"reversed_input":True,
+    "order":mb.multi_order_text(ms),"path_checks":res["path_checks"],"reversed_input":True,"forced_order":True,"fixed_direction_cycle":True,
     "reverse_preview":True,"original_unchanged":True,"cleanup":True,"timeout_unknown":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
