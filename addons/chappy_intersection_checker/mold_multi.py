@@ -226,6 +226,8 @@ def generate_four_keys(context,master_obj,objs,directions,width,depth,clearance,
         # opposite body leave before the transverse insert if necessary.
         # Main bodies get two spaced keys to constrain rotation.
         for peg_i,socket_i in ((0,2),(0,2),(1,2),(3,0)):
+            link=names[peg_i]+" -> "+names[socket_i]
+            rejected={"spacing":0,"support":0,"volume":0,"blocked":0,"unknown":0,"boolean":0}
             sign=1 if socket_i>=2 else -1
             lo=np.maximum(bounds[peg_i].min(0),bounds[socket_i].min(0))
             hi=np.minimum(bounds[peg_i].max(0),bounds[socket_i].max(0))
@@ -235,8 +237,9 @@ def generate_four_keys(context,master_obj,objs,directions,width,depth,clearance,
             centers.sort(key=lambda c:(-min((sum((x-y)**2 for x,y in zip(c,d)) for d in positions),default=0.),c))
             accepted=False
             for center in centers:
-                if remaining()<=0 or attempts>=max_sites:return dict(status="unknown",reason="key_search_limit",attempts=attempts)
-                if any(max(abs(x-y) for x,y in zip(center,d))<2*edge for d in positions):continue
+                if remaining()<=0 or attempts>=max_sites:return dict(status="unknown",reason="key_search_limit",attempts=attempts,failed_link=link,rejected=rejected)
+                if any(max(abs(x-y) for x,y in zip(center,d))<2*edge for d in positions):
+                    rejected["spacing"]+=1;continue
                 attempts+=1;local=[];retained=[]
                 try:
                     male,receiver=current[peg_i],current[socket_i]
@@ -250,30 +253,32 @@ def generate_four_keys(context,master_obj,objs,directions,width,depth,clearance,
                         inter=boolean_piece(context,obj,probe,"INTERSECT","CIC_multi_key_support",local)
                         expected=volume(probe)
                         return expected>0 and abs(volume(inter)-expected)<=max(expected*1e-5,1e-12)
-                    if not support(male,-depth,0) or not support(receiver,0,depth+clearance+depth/2):continue
+                    if not support(male,-depth,0) or not support(receiver,0,depth+clearance+depth/2):
+                        rejected["support"]+=1;continue
                     peg,pe=key_tool(context,center,axis,sign,p,width,depth,clearance,style,False,local)
                     hole,se=key_tool(context,center,axis,sign,p,width,depth,clearance,style,True,local)
                     bv,rv=volume(male),volume(receiver)
                     nm=boolean_piece(context,male,peg,"UNION","Mold_Multi_Keyed",local)
                     nr=boolean_piece(context,receiver,hole,"DIFFERENCE","Mold_Multi_Keyed",local)
-                    if abs(volume(nm)-bv-pe)>max(pe*1e-4,abs(bv)*1e-7):continue
-                    if abs(rv-volume(nr)-se)>max(se*1e-4,abs(rv)*1e-7):continue
+                    if abs(volume(nm)-bv-pe)>max(pe*1e-4,abs(bv)*1e-7) or abs(rv-volume(nr)-se)>max(se*1e-4,abs(rv)*1e-7):
+                        rejected["volume"]+=1;continue
                     candidate=shapes.copy()
                     candidate[peg_i]=snapshot(context,nm);candidate[socket_i]=snapshot(context,nr)
                     q=order(candidate)
                     if q["status"]=="unknown":uncertain=True
-                    if q["status"]!="clear_path":continue
+                    if q["status"]!="clear_path":
+                        rejected["unknown" if q["status"]=="unknown" else "blocked"]+=1;continue
                     shapes=candidate;current[peg_i]=nm;current[socket_i]=nr
                     retained=[nm,nr];created.extend(retained)
                     positions.append(center);accepted=True
                 except (ValueError,RuntimeError):
-                    uncertain=True
+                    uncertain=True;rejected["boolean"]+=1
                 finally:
                     for o in reversed(local):
                         if o not in retained:remove_obj(o)
                 if accepted:break
             if not accepted:return dict(status="unknown" if uncertain else "no_candidate",
-                                         reason="no_supported_clear_key_site",attempts=attempts)
+                                         reason="no_supported_clear_key_site",attempts=attempts,failed_link=link,rejected=rejected,grid_sites=len(centers))
         final=order(shapes)
         if final["status"]!="clear_path":return dict(status=final["status"],reason="final_"+final["reason"],attempts=attempts)
         keep=current
