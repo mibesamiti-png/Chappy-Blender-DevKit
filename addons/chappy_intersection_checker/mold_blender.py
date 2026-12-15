@@ -281,6 +281,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     multi_raw_ub: PointerProperty(type=bpy.types.Object)
     multi_raw_ui: PointerProperty(type=bpy.types.Object)
     multi_key_summary: StringProperty(default="未生成")
+    multi_key_detail: StringProperty(default="")
     insert_localize: BoolProperty(name="補助型を小型化",default=True)
     insert_min_width: FloatProperty(name="補助型の最小幅（Blender単位）",default=.05,min=.000001)
     insert_summary: StringProperty(default="未探索")
@@ -714,7 +715,7 @@ class CIC_OT_mold_multi(bpy.types.Operator):
             s.multi_master=s.master;s.multi_lower=s.lower;s.multi_upper=s.upper
             s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
             s.multi_raw_lb=s.multi_raw_li=s.multi_raw_ub=s.multi_raw_ui=None
-            s.multi_key_summary="未生成"
+            s.multi_key_summary="未生成";s.multi_key_detail=""
             s.multi_directions=json.dumps(q["directions"]);s.multi_order=json.dumps(q["order"])
             s.thickness_summary="新しい4部品：未検査";s.thickness_detail=""
             s.multi_summary=f"4部品：取り外し順合格 / {q['trials']}候補試行"
@@ -737,7 +738,7 @@ class CIC_OT_mold_multi_keys(bpy.types.Operator):
         return not _running and all([s.multi_master,*multi_objects(s)])
     def execute(self,context):
         from . import clear_overlay,redraw
-        scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview()
+        scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview();s.multi_key_detail=""
         try:
             raw=multi_raw_objects(s)
             if any(raw) and not all(raw):raise ValueError("元の4部品が不足しています")
@@ -746,6 +747,14 @@ class CIC_OT_mold_multi_keys(bpy.types.Operator):
                 s.key_width,s.key_depth,s.key_clearance,s.key_style,seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
             if q["status"]!="clear_path":
                 s.multi_key_summary={"blocked":"干渉あり","unknown":"判定不能","no_candidate":"候補なし"}[q["status"]]+" / "+q["reason"]
+                if q.get("failed_link"):
+                    labels=dict(zip(("lower_body","lower_insert","upper_body","upper_insert"),MULTI_LABELS))
+                    link=" → ".join(labels.get(n,n) for n in q["failed_link"].split(" -> "))
+                    counts=q.get("rejected",{})
+                    s.multi_key_detail=f"対象: {link}\n支持不足 {counts.get('support',0)} / 間隔 {counts.get('spacing',0)} / 干渉 {counts.get('blocked',0)}"
+                    s.multi_key_detail+=f"\n形状不整合 {counts.get('volume',0)} / 判定不能 {counts.get('unknown',0)+counts.get('boolean',0)}"
+                    if q.get("grid_sites")==0:s.multi_key_detail+="\n指定寸法で候補位置なし"
+                    s.multi_key_detail+="\nキー幅・深さ・型の余白を確認"
                 self.report({"WARNING"},s.multi_key_summary);return {"FINISHED"}
             s.multi_raw_lb,s.multi_raw_li,s.multi_raw_ub,s.multi_raw_ui=objs
             s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
@@ -906,6 +915,7 @@ class CIC_PT_mold(bpy.types.Panel):
         if all(multi_objects(s)):
             b.operator("cic.mold_multi_keys",icon="MOD_BOOLEAN")
             b.label(text=s.multi_key_summary)
+            for line in s.multi_key_detail.splitlines():b.label(text=line)
             if all(multi_raw_objects(s)):
                 row=b.row(align=True)
                 row.operator("cic.mold_multi_visibility",text="キー付き4部品")
