@@ -4,6 +4,7 @@ import numpy as np
 from bpy.props import EnumProperty, BoolProperty, FloatProperty, StringProperty, PointerProperty
 from .mold import inspect_master, AXES, recommend_split
 from .mold_path import inspect_path
+from .mold_insert import search_insert, verify_order
 from time import monotonic
 from bpy.app.handlers import persistent
 
@@ -181,6 +182,7 @@ def changed(self,context):
     self.summary="未検査"
     self.path_summary="未検査"
     self.recommend_summary=""
+    self.insert_summary="設定変更：候補を再検査してください"
     clear_preview()
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
@@ -195,6 +197,17 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
     recommend_summary: StringProperty(default="")
+    insert_min_width: FloatProperty(name="補助型の最小幅（Blender単位）",default=.05,min=.000001)
+    insert_summary: StringProperty(default="未探索")
+    insert_master: PointerProperty(type=bpy.types.Object)
+    insert_source: PointerProperty(type=bpy.types.Object)
+    insert_other: PointerProperty(type=bpy.types.Object)
+    insert_body: PointerProperty(type=bpy.types.Object)
+    insert_piece: PointerProperty(type=bpy.types.Object)
+    insert_axis: StringProperty(default="")
+    insert_side: StringProperty(default="")
+    insert_main_axis: StringProperty(default="")
+    insert_main_side: StringProperty(default="")
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -321,6 +334,85 @@ class CIC_OT_mold_path(bpy.types.Operator):
             s.path_summary="判定不能: "+str(e)
             self.report({"WARNING"},s.path_summary);return {"CANCELLED"}
 
+def format_insert_order(s):
+    def direction(ax,side):return ax+("−" if side=="LOWER" else "+")
+    opposite="UPPER" if s.insert_main_side=="LOWER" else "LOWER"
+    return ("1. 反対側型 "+direction(s.insert_main_axis,opposite),
+            "2. 型本体 "+direction(s.insert_main_axis,s.insert_main_side),
+            "3. 補助型 "+direction(s.insert_axis,s.insert_side))
+
+class CIC_OT_mold_insert(bpy.types.Operator):
+    bl_idname="cic.mold_insert";bl_label="補助型を自動提案・生成"
+    bl_options={"REGISTER","UNDO"}
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and s.mode=="TWO" and all((s.master,s.lower,s.upper))
+    def execute(self,context):
+        from . import redraw,clear_overlay
+        s=context.scene.cic_mold;clear_overlay();clear_preview()
+        try:
+            q=search_insert(context,s.master,s.lower,s.upper,s.axis,s.insert_min_width,
+                            context.scene.cic.seconds,context.scene.cic.budget)
+            if q["status"]!="clear_path":
+                msg={"not_needed":"補助型は不要：二分割で抜けます",
+                     "no_candidate":"探索範囲に候補なし（抜けないとは限りません）",
+                     "unknown":"判定不能：探索上限または形状の問題"}[q["status"]]
+                s.insert_summary=msg+" / "+q["reason"]
+                self.report({"INFO"},s.insert_summary);return {"FINISHED"}
+            s.insert_master=s.master;s.insert_source=q["source"];s.insert_other=q["other"]
+            s.insert_body=q["body"];s.insert_piece=q["insert"]
+            s.insert_main_axis=q["axis"];s.insert_main_side=q["side"]
+            s.insert_axis=q["insert_axis"];s.insert_side=q["insert_side"]
+            s.insert_summary=f"補助型候補：3工程の経路合格（{q['trials']}候補試行）"
+            redraw(context)
+            self.report({"INFO"},s.insert_summary);return {"FINISHED"}
+        except Exception as e:
+            s.insert_summary="判定不能: "+str(e)
+            self.report({"WARNING"},s.insert_summary);return {"CANCELLED"}
+
+class CIC_OT_mold_insert_recheck(bpy.types.Operator):
+    bl_idname="cic.mold_insert_recheck";bl_label="補助型の取り外し順を再検査"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and all((s.insert_master,s.insert_other,s.insert_body,s.insert_piece))
+    def execute(self,context):
+        s=context.scene.cic_mold
+        try:
+            objs=(s.insert_master,s.insert_other,s.insert_body,s.insert_piece)
+            if len(set(objs))!=4:raise ValueError("各パーツを別オブジェクトにしてください")
+            q=verify_order(*(snapshot(context,o) for o in objs),
+                s.insert_main_axis,s.insert_main_side,s.insert_axis,s.insert_side,
+                seconds=context.scene.cic.seconds,pair_budget=context.scene.cic.budget)
+            s.insert_summary={"clear_path":"再検査：3工程の経路合格",
+                              "blocked":"再検査：干渉あり",
+                              "unknown":"再検査：判定不能"}[q["status"]]+" / "+q["reason"]
+            return {"FINISHED"}
+        except Exception as e:
+            s.insert_summary="再検査不能: "+str(e);return {"CANCELLED"}
+
+class CIC_OT_mold_insert_visibility(bpy.types.Operator):
+    bl_idname="cic.mold_insert_visibility";bl_label="元の型の表示切替"
+    show_original: BoolProperty(default=False)
+    @classmethod
+    def poll(cls,context):
+        s=context.scene.cic_mold
+        return all((s.insert_source,s.insert_body,s.insert_piece))
+    def execute(self,context):
+        s=context.scene.cic_mold
+        try:
+            for o in (s.insert_source,s.insert_body,s.insert_piece):
+                if o.name not in context.view_layer.objects:raise ValueError("パーツが現在のビュー層にありません")
+            s.insert_source.hide_set(not self.show_original)
+            s.insert_body.hide_set(self.show_original)
+            s.insert_piece.hide_set(self.show_original)
+            return {"FINISHED"}
+        except Exception as e:
+            self.report({"WARNING"},str(e));return {"CANCELLED"}
+
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
@@ -345,24 +437,43 @@ class CIC_PT_mold(bpy.types.Panel):
     bl_space_type="VIEW_3D";bl_region_type="UI";bl_category="Chappy"
     def draw(self,context):
         s=context.scene.cic_mold;l=self.layout
+        l.label(text="1. 原型を選択（Object Mode）")
         l.label(text="原型: "+(context.active_object.name if context.active_object else "未選択"))
+        l.label(text="2. 型の分割方法を決める")
         l.prop(s,"mode");l.prop(s,"axis",expand=True);l.prop(s,"auto_plane")
         if not s.auto_plane:l.prop(s,"plane")
         l.operator("cic.mold_recommend",icon="VIEWZOOM")
         if s.recommend_summary:l.label(text=s.recommend_summary)
         l.operator("cic.mold",text="型抜き方向を検査",icon="VIEWZOOM").make=False
+        l.label(text="3. 型を生成する")
         l.prop(s,"margin")
         l.operator("cic.mold",text="石膏型プレビューを生成",icon="MOD_BOOLEAN").make=True
         l.label(text=s.summary)
         l.label(text="理想直線型抜きのみ・実物保証なし",icon="INFO")
-        b=l.box();b.label(text="生成済みの型の経路検査")
+        b=l.box();b.label(text="4. 生成した型が抜けるか検査")
         b.prop(s,"master",text="原型")
         if s.mode in ("TWO","LOWER"):b.prop(s,"lower",text="下側型")
         if s.mode in ("TWO","UPPER"):b.prop(s,"upper",text="上側型")
         b.operator("cic.mold_path",icon="VIEWZOOM")
         b.label(text=s.path_summary)
         b.label(text="検査時点の結果。編集後は再検査",icon="INFO")
-        b=l.box();b.label(text="取り外しプレビュー")
+        b=l.box();b.label(text="5. 引っかかる場合：補助型（試験版）")
+        b.label(text="二分割・片側に補助型1個")
+        b.prop(s,"insert_min_width")
+        b.operator("cic.mold_insert",icon="MOD_BOOLEAN")
+        b.label(text=s.insert_summary)
+        if all((s.insert_source,s.insert_body,s.insert_piece,s.insert_other)):
+            b.label(text="最後に生成した候補の取り外し順")
+            for line in format_insert_order(s):b.label(text=line)
+            b.label(text="再組立ては逆順")
+            b.label(text="本体: "+s.insert_body.name)
+            b.label(text="補助型: "+s.insert_piece.name)
+            b.operator("cic.mold_insert_recheck",icon="VIEWZOOM")
+            row=b.row(align=True)
+            row.operator("cic.mold_insert_visibility",text="候補を表示").show_original=False
+            row.operator("cic.mold_insert_visibility",text="元の型を表示").show_original=True
+            b.label(text="経路検査時点の結果・編集後は再検査")
+        b=l.box();b.label(text="6. 二分割型の取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
             b.label(text="水色: 下側 / オレンジ: 上側")
@@ -372,7 +483,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_preview,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
