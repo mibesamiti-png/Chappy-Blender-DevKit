@@ -251,7 +251,7 @@ def thickness_changed(self,context):
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
     ui_stage: EnumProperty(name="作業工程",items=[("DESIGN","1. 型設計","原型・分割・型生成"),("PARTS","2. 部品調整","補助型と位置決め"),("CHECK","3. 確認","薄肉診断と取り外し表示")],default="DESIGN")
-    thickness_target: EnumProperty(name="検査対象",items=[("SELECTED","選択中","選択中のメッシュ"),("BASE","通常型","登録した通常型"),("INSERT","補助型付き","最後の3部品構成"),("MULTI","両側補助型","最後の4部品構成"),("KEYS","キー付き","最後のキー付き構成")],default="SELECTED")
+    thickness_target: EnumProperty(name="検査対象",items=[("SELECTED","選択中","選択中のメッシュ"),("BASE","通常型","登録した通常型"),("INSERT","補助型付き","最後の3部品構成"),("MULTI","両側補助型","最後の4部品構成"),("KEYS","キー付き","最後のキー付き構成")],default="SELECTED",update=thickness_changed)
     axis: EnumProperty(name="抜き軸",items=[(x,x,x) for x in ("X","Y","Z")],default="Z",update=changed)
     mode: EnumProperty(name="型",items=[("TWO","二分割","両側を外向きに移動"),("LOWER","下側一体型","原型を正方向へ抜く"),("UPPER","上側一体型","原型を負方向へ抜く")],default="TWO",update=changed)
     auto_plane: BoolProperty(name="分割位置を自動設定",default=True,update=changed)
@@ -640,7 +640,7 @@ class CIC_OT_mold_thickness(bpy.types.Operator):
                 if q["status"]!="sampled":incomplete+=1;row+=" / "+q["reason"]
                 ids.extend(len(faces)+k for k in hits)
                 faces.extend(tuple(len(vertices)+k for k in face) for face in f);vertices.extend(v)
-                rows.append(row);checked+=q["checked"];total+=q["faces"];ambiguous+=q["ambiguous"];thin+=len(hits)
+                rows.append(row if target=="SELECTED" else f"{obj.name} | "+row);checked+=q["checked"];total+=q["faces"];ambiguous+=q["ambiguous"];thin+=len(hits)
             if target!="SELECTED":
                 s.thickness_summary=f"{len(parts)} 部品 / 薄い面 {thin} / {checked}/{total} 面 / 曖昧 {ambiguous} / 未完了 {incomplete}"
                 if minimums:s.thickness_summary+=f" / 最小測定値 {min(minimums):.6g}"
@@ -779,7 +779,7 @@ class CIC_PT_mold(bpy.types.Panel):
     def draw(self,context):
         s=context.scene.cic_mold;l=self.layout
         l.prop(s,"ui_stage",expand=True)
-        l.label(text="原型: "+(s.master.name if s.master else "未登録"))
+        l.label(text="登録原型: "+(s.master.name if s.master else "未登録"))
         if s.ui_stage=="DESIGN":self.draw_design(context,l,s)
         elif s.ui_stage=="PARTS":self.draw_parts(context,l,s)
         else:self.draw_check(context,l,s)
@@ -841,7 +841,7 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_multi_visibility",text="元の型").show_original=True
             b.label(text="組立ては逆順・編集後は再探索")
         b.label(text="両側各1個・キー追加は未対応")
-        b=l.box();b.label(text="6. 組み立て時の位置決め（試験版）")
+        b=l.box();b.label(text="組み立て時の位置決め（試験版）")
         b.label(text="合わせ面に凸凹キーを作る")
         b.prop(s,"key_style")
         b.prop(s,"key_width");b.prop(s,"key_depth");b.prop(s,"key_clearance")
@@ -864,6 +864,7 @@ class CIC_PT_mold(bpy.types.Panel):
     def draw_check(self,context,l,s):
         b=l.box();b.label(text="石膏の薄い箇所を調べる")
         b.prop(s,"thickness_target")
+        b.label(text="登録済みの各構成（最後の生成結果）を検査")
         b.prop(s,"thickness_min")
         b.operator("cic.mold_thickness",text="薄肉を検査",icon="VIEWZOOM").target=s.thickness_target
         b.label(text=s.thickness_summary)
