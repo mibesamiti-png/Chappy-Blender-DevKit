@@ -286,6 +286,61 @@ ms.lower.location.x+=.125
 ctx.view_layer.update()
 assert not mb.preview_valid(ctx),"geometry update left a stale preview"
 print("CIC_HANIWA_PREVIEW "+json.dumps({"version":bpy.app.version_string,"triangles":len(f),"axis":"Y","path":haniwa_path,"slider_samples":3,"non_destructive":True,"invalidation":True},ensure_ascii=False),flush=True)
+# Asymmetric stepped master: a shoulder projects +X below the split.
+# Lower mold cannot move -Z until its right-hand slab is separated.
+# The right-hand insert can later move +X; original master is fixed.
+from chappy_intersection_checker import mold_insert as mi
+cells={(0,0,0),(1,0,0),(0,0,1)}
+vv=[];ff=[];ii={}
+for cell in sorted(cells):
+    for d,quad in sides:
+        if tuple(a+b for a,b in zip(cell,d)) in cells:continue
+        ids=[]
+        for j in quad:
+            p=tuple(a+b for a,b in zip(cell,corners[j]))
+            if p not in ii:ii[p]=len(vv);vv.append((p[0]+48,p[1],p[2]))
+            ids.append(ii[p])
+        ff.append(tuple(ids))
+stepped=mb.create_mesh(ctx,"Stepped_Insert_Master",vv,ff,[])
+ctx.view_layer.objects.active=stepped;stepped.select_set(True)
+ctx.view_layer.update()
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=1.5;ms.margin=.5
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert "LOWER: blocked" in ms.path_summary and "UPPER: clear_path" in ms.path_summary,ms.path_summary
+orig=[stepped,ms.lower,ms.upper]
+before=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in orig]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+q=mi.search_insert(ctx,*orig,"Z",.05,max_trials=0)
+assert q["status"]=="no_candidate" and len(bpy.data.objects)==n and len(bpy.data.meshes)==nm,q
+assert bpy.ops.cic.mold_insert()=={"FINISHED"},ms.insert_summary
+assert ms.insert_summary.startswith("補助型候補"),ms.insert_summary
+assert ms.insert_axis=="X" and ms.insert_side=="UPPER",mb.format_insert_order(ms)
+assert ms.insert_source==orig[1] and ms.insert_other==orig[2]
+assert len(bpy.data.objects)==n+2 and len(bpy.data.meshes)==nm+2
+assert not any(o.name.startswith("CIC_insert_") for o in bpy.data.objects)
+for o,(matrix,verts) in zip(orig,before):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts
+assert abs(mi.volume(ms.insert_body)+mi.volume(ms.insert_piece)-mi.volume(orig[1]))<1e-6
+assert bpy.ops.cic.mold_insert_recheck()=={"FINISHED"}
+assert ms.insert_summary.startswith("再検査：3工程の経路合格"),ms.insert_summary
+assert bpy.ops.cic.mold_insert_visibility(show_original=False)=={"FINISHED"}
+assert orig[1].hide_get() and not ms.insert_body.hide_get() and not ms.insert_piece.hide_get()
+assert bpy.ops.cic.mold_insert_visibility(show_original=True)=={"FINISHED"}
+assert not orig[1].hide_get() and ms.insert_body.hide_get() and ms.insert_piece.hide_get()
+assert bpy.ops.cic.mold_insert_visibility(show_original=False)=={"FINISHED"}
+ms.insert_piece.location.x-=.125
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_insert_recheck()=={"FINISHED"}
+assert not ms.insert_summary.startswith("再検査：3工程の経路合格"),ms.insert_summary
+ms.insert_piece.location.x+=.125
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_insert_recheck()=={"FINISHED"}
+assert ms.insert_summary.startswith("再検査：3工程の経路合格"),ms.insert_summary
+print("CIC_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
+    "original_lower":"blocked","original_upper":"clear_path","order":mb.format_insert_order(ms),
+    "partition_volume_error":abs(mi.volume(ms.insert_body)+mi.volume(ms.insert_piece)-mi.volume(orig[1])),
+    "original_unchanged":True,"rollback":True,"visibility":True,"recheck":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
