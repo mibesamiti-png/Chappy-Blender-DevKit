@@ -1,6 +1,6 @@
 bl_info = {
     "name": "Chappy Intersection Checker", "author": "Chappy / CBDK",
-    "version": (0, 14, 1), "blender": (4, 4, 0),
+    "version": (0, 14, 2), "blender": (4, 4, 0),
     "location": "View3D > Sidebar > Chappy", "category": "Mesh",
     "description": "Mold extraction, removable insert design and evaluated mesh intersection diagnostics",
 }
