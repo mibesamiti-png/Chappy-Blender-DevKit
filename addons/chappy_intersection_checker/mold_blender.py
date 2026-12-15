@@ -5,6 +5,7 @@ from bpy.props import EnumProperty, BoolProperty, FloatProperty, StringProperty,
 from .mold import inspect_master, AXES, recommend_split
 from .mold_path import inspect_path
 from .mold_insert import search_insert, verify_order
+from .mold_keys import generate_keys, verify_key_order
 from time import monotonic
 from bpy.app.handlers import persistent
 
@@ -220,6 +221,7 @@ def changed(self,context):
     self.path_summary="未検査"
     self.recommend_summary=""
     self.insert_summary="設定変更：候補を再検査してください"
+    self.key_summary="設定変更：キー付き候補を再検査してください"
     clear_preview()
 
 class CIC_MoldSettings(bpy.types.PropertyGroup):
@@ -245,6 +247,21 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     insert_side: StringProperty(default="")
     insert_main_axis: StringProperty(default="")
     insert_main_side: StringProperty(default="")
+    key_width: FloatProperty(name="キー幅",default=.125,min=.000001)
+    key_depth: FloatProperty(name="キー深さ",default=.125,min=.000001)
+    key_clearance: FloatProperty(name="片側の隙間",default=.01,min=0.)
+    key_summary: StringProperty(default="未生成")
+    key_master: PointerProperty(type=bpy.types.Object)
+    key_old_female: PointerProperty(type=bpy.types.Object)
+    key_old_body: PointerProperty(type=bpy.types.Object)
+    key_old_insert: PointerProperty(type=bpy.types.Object)
+    key_female: PointerProperty(type=bpy.types.Object)
+    key_body: PointerProperty(type=bpy.types.Object)
+    key_insert: PointerProperty(type=bpy.types.Object)
+    key_axis: StringProperty(default="")
+    key_first_side: StringProperty(default="")
+    key_insert_axis: StringProperty(default="")
+    key_insert_side: StringProperty(default="")
 
 class CIC_OT_mold(bpy.types.Operator):
     bl_idname="cic.mold";bl_label="型抜き方向を検査"
@@ -450,6 +467,83 @@ class CIC_OT_mold_insert_visibility(bpy.types.Operator):
         except Exception as e:
             self.report({"WARNING"},str(e));return {"CANCELLED"}
 
+class CIC_OT_mold_keys(bpy.types.Operator):
+    bl_idname="cic.mold_keys";bl_label="位置決めキーを生成"
+    bl_options={"REGISTER","UNDO"}
+    insert_mode: BoolProperty(default=False)
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        return not _running and context.scene is not None
+    def execute(self,context):
+        from . import redraw,clear_overlay
+        scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview()
+        try:
+            if self.insert_mode:
+                master,female,males=s.insert_master,s.insert_other,[s.insert_body,s.insert_piece]
+                axis=s.insert_main_axis;first="UPPER" if s.insert_main_side=="LOWER" else "LOWER"
+                ia,isd=s.insert_axis,s.insert_side
+            else:
+                if s.mode!="TWO":raise ValueError("二分割型を生成してください")
+                master,female,males=s.master,s.upper,[s.lower]
+                axis,first=s.axis,"UPPER";ia=isd=None
+            q=generate_keys(context,master,female,males,axis,first,s.key_width,s.key_depth,s.key_clearance,
+                            ia,isd,seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+            if q["status"]!="clear_path":
+                s.key_summary={"blocked":"干渉あり","unknown":"判定不能","no_candidate":"候補なし"}[q["status"]]+" / "+q["reason"]
+                self.report({"WARNING"},s.key_summary);return {"FINISHED"}
+            s.key_master=master;s.key_old_female=female;s.key_old_body=males[0]
+            s.key_old_insert=males[1] if len(males)==2 else None
+            s.key_female=q["female"];s.key_body=q["males"][0]
+            s.key_insert=q["males"][1] if len(q["males"])==2 else None
+            s.key_axis=axis;s.key_first_side=first;s.key_insert_axis=ia or "";s.key_insert_side=isd or ""
+            s.key_summary=f"キー {len(q['positions'])} 個生成：全取り外し経路合格"
+            redraw(context);self.report({"INFO"},s.key_summary);return {"FINISHED"}
+        except Exception as e:
+            s.key_summary="判定不能: "+str(e);self.report({"WARNING"},s.key_summary);return {"CANCELLED"}
+
+class CIC_OT_mold_keys_recheck(bpy.types.Operator):
+    bl_idname="cic.mold_keys_recheck";bl_label="キー付き型の経路を再検査"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and all((s.key_master,s.key_female,s.key_body))
+    def execute(self,context):
+        scene=context.scene;s=scene.cic_mold
+        try:
+            males=[s.key_body]+([s.key_insert] if s.key_insert else [])
+            objs=[s.key_master,s.key_female,*males]
+            if len(set(objs))!=len(objs):raise ValueError("別オブジェクトを指定してください")
+            q=verify_key_order(snapshot(context,s.key_master),snapshot(context,s.key_female),
+                [snapshot(context,o) for o in males],s.key_axis,s.key_first_side,
+                s.key_insert_axis or None,s.key_insert_side or None,
+                seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+            s.key_summary={"clear_path":"再検査：全取り外し経路合格","blocked":"再検査：干渉あり",
+                           "unknown":"再検査：判定不能"}[q["status"]]+" / "+q["reason"]
+            return {"FINISHED"}
+        except Exception as e:
+            s.key_summary="再検査不能: "+str(e);return {"CANCELLED"}
+
+class CIC_OT_mold_keys_visibility(bpy.types.Operator):
+    bl_idname="cic.mold_keys_visibility";bl_label="キー付き型の表示切替"
+    show_original: BoolProperty(default=False)
+    @classmethod
+    def poll(cls,context):
+        s=context.scene.cic_mold
+        return all((s.key_old_female,s.key_old_body,s.key_female,s.key_body))
+    def execute(self,context):
+        s=context.scene.cic_mold
+        old=[s.key_old_female,s.key_old_body]+([s.key_old_insert] if s.key_old_insert else [])
+        new=[s.key_female,s.key_body]+([s.key_insert] if s.key_insert else [])
+        try:
+            if any(o.name not in context.view_layer.objects for o in old+new):raise ValueError("パーツが現在のビュー層にありません")
+            for o in old:o.hide_set(not self.show_original)
+            for o in new:o.hide_set(self.show_original)
+            return {"FINISHED"}
+        except Exception as e:
+            self.report({"WARNING"},str(e));return {"CANCELLED"}
+
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
@@ -513,7 +607,22 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_insert_visibility",text="候補を表示").show_original=False
             row.operator("cic.mold_insert_visibility",text="元の型を表示").show_original=True
             b.label(text="経路検査時点の結果・編集後は再検査")
-        b=l.box();b.label(text="6. 取り外しプレビュー")
+        b=l.box();b.label(text="6. 組み立て時の位置決め（試験版）")
+        b.label(text="合わせ面に凸凹キーを作る")
+        b.prop(s,"key_width");b.prop(s,"key_depth");b.prop(s,"key_clearance")
+        b.label(text="寸法はBlender単位・隙間は片側")
+        b.operator("cic.mold_keys",text="二分割型にキーを追加").insert_mode=False
+        if all((s.insert_master,s.insert_other,s.insert_body,s.insert_piece)):
+            b.operator("cic.mold_keys",text="補助型にもキーを追加").insert_mode=True
+        b.label(text=s.key_summary)
+        if all((s.key_female,s.key_body)):
+            b.operator("cic.mold_keys_recheck")
+            row=b.row(align=True)
+            row.operator("cic.mold_keys_visibility",text="キー付き型").show_original=False
+            row.operator("cic.mold_keys_visibility",text="キーなし型").show_original=True
+            b.label(text="キー付き型を逆順で組み立て")
+        b.label(text="保持力・肉厚・実際の公差は未保証")
+        b=l.box();b.label(text="7. 取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
             if _preview.get("kind")=="INSERT":
@@ -527,7 +636,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_preview,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
