@@ -6,7 +6,7 @@ from time import monotonic
 import numpy as np
 from .mold import AXES
 from .mold_path import inspect_path
-from .mold_insert import candidate_cuts,create_partition,volume,separated
+from .mold_insert import candidate_cuts,create_partition,volume,separated,boolean_piece
 
 def solve_order(master,parts,seconds=30,pair_budget=10000000):
     """parts: (name, (vertices,faces), axis, side), at most six.
