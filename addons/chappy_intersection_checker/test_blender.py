@@ -835,12 +835,13 @@ n=len(bpy.data.objects);nm=len(bpy.data.meshes)
 ms.key_width=100.
 assert bpy.ops.cic.mold_multi_keys()=={"FINISHED"},ms.multi_key_summary
 assert ms.multi_key_summary.startswith("候補なし"),ms.multi_key_summary
+assert "指定寸法で候補位置なし" in ms.multi_key_detail and "対象:" in ms.multi_key_detail,ms.multi_key_detail
 assert mb.multi_objects(ms)==local_keyed and mb.multi_raw_objects(ms)==local_raw
 assert len(bpy.data.objects)==n and len(bpy.data.meshes)==nm
 print("CIC_MULTI_LOCAL_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":4,
     "baseline_volume":q["baseline_volume"],"local_volume":q["insert_volume"],"keyed_volume":keyed_volume,
     "order":mb.multi_order_text(ms),"thickness":local_summary,"reverse_preview":True,
-    "failed_regeneration_preserved":True,"original_unchanged":True,"cleanup":True},ensure_ascii=False),flush=True)
+    "failed_regeneration_preserved":True,"failure_detail":ms.multi_key_detail,"original_unchanged":True,"cleanup":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
