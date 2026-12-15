@@ -5,7 +5,7 @@ body/insert key is added: it would obstruct their sliding separation.
 """
 from time import monotonic
 import numpy as np
-from .mold import AXES
+from .mold import AXES,inspect_master
 from .mold_path import inspect_path
 from .mold_insert import volume,boolean_piece,separated
 
@@ -79,10 +79,13 @@ def key_tool(context,center,axis,sign,plane,width,depth,clearance,style,socket,c
     # Continue the taper into the root. No intermediate ring exactly at
     # the Boolean interface; preserve planar n-gons rather than coplanar
     # triangle seams. Root reserve accounts for the slight widening.
-    base=r+gap+(r-tip)*root/(depth+gap)
-    levels=[(-root,base),(depth+gap,tip+gap)]
+    axial_gap=min(gap,depth/2)
+    slope=(r-tip)/depth
+    base=r+gap+slope*root
+    end_radius=tip+gap-slope*axial_gap
+    levels=[(-root,base),(depth+axial_gap,end_radius)]
     v,f=profile_geometry(center,axis,sign,plane,levels,style,quads=True)
-    ev,ef=profile_geometry(center,axis,sign,plane,[(0.,r+gap),(depth+gap,tip+gap)],style)
+    ev,ef=profile_geometry(center,axis,sign,plane,[(0.,r+gap),(depth+axial_gap,end_radius)],style)
     expected=profile_volume(ev,ef)
     if expected<=0:raise ValueError("key coordinate precision insufficient")
     obj=create_mesh(context,"CIC_key_socket" if socket else "CIC_key_peg",v,f,created)
@@ -141,7 +144,7 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
         b=np.asarray(mv)
         if float(b[:,a].max() if sign>0 else b[:,a].min())!=p:
             return dict(status="unknown",reason="not_common_planar_interface")
-    created=[];keep=[];positions=[];attempts=0
+    created=[];keep=[];positions=[];attempts=0;invalid_sites=0;last_invalid=None
     def copy(shape,name):return create_mesh(context,name,*shape,created)
     def bounds(center,half,t0,t1):
         lo=np.zeros(3);hi=np.zeros(3)
@@ -196,6 +199,19 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
                         # Expected exposed volumes use actual rounded profile vertices.
                         if abs(volume(new_male)-bv-pe)>max(pe*1e-4,abs(bv)*1e-7):continue
                         if abs(rv-volume(new_receiver)-se)>max(se*1e-4,abs(rv)*1e-7):continue
+                        # Boolean may create degenerate triangles at a particular
+                        # site. Reject that actual output and try another site
+                        # instead of accepting it and failing the whole layout.
+                        if style!="SQUARE":
+                            bad=None
+                            for obj in (new_male,new_receiver):
+                                sv,sf=snapshot(context,obj)
+                                check=inspect_master(sv,sf,axis=axis,mode="LOWER",
+                                    seconds=remaining(),pair_budget=pair_budget)
+                                if check["status"]=="unknown":
+                                    bad=check["reason"];break
+                            if bad:
+                                invalid_sites+=1;last_invalid=bad;continue
                         retained=[new_male,new_receiver]
                     except (ValueError,RuntimeError):
                         pass
@@ -204,7 +220,7 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
                         male,receiver=retained
                         positions.append(c);chosen.append(c);accepted=True;break
                 if not accepted:
-                    return dict(status="no_candidate",reason="no_supported_key_site",attempts=attempts)
+                    return dict(status="unknown" if invalid_sites else "no_candidate",reason=("invalid_boolean_sites_"+str(last_invalid)) if invalid_sites else "no_supported_key_site",attempts=attempts,invalid_sites=invalid_sites)
             outputs.append(male)
         actual=verify_key_order(master,snapshot(context,receiver),[snapshot(context,o) for o in outputs],
                                 axis,first_side,insert_axis,insert_side,seconds=remaining(),pair_budget=pair_budget)
