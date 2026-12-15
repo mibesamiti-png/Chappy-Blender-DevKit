@@ -574,6 +574,72 @@ assert ms.thickness_summary.startswith("閾値変更") and not ms.thickness_deta
 print("CIC_LOCAL_KEY_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":2,
     "paths":len(res["steps"]),"local_insert_volume":saved[2][2],"keyed_insert_volume":mi.volume(keyed[2]),
     "thickness":thickness_rows,"assembly_summary":assembly_summary,"threshold_invalidation":True,"reverse_preview":True,"original_unchanged":True,"cleanup":True}),flush=True)
+# Opposing shoulders: both original halves are blocked. Four parts must
+# be verified against the fixed master and every remaining mold piece.
+from chappy_intersection_checker import mold_multi as mm
+cells={(0,y,z) for y in range(2) for z in range(4)}
+cells.update((1,y,0) for y in range(2))
+cells.update((-1,y,3) for y in range(2))
+vv=[];ff=[];ii={}
+for cell in sorted(cells):
+    for d,quad in sides:
+        if tuple(a+b for a,b in zip(cell,d)) in cells:continue
+        ids=[]
+        for j in quad:
+            p=tuple(a+b for a,b in zip(cell,corners[j]))
+            if p not in ii:ii[p]=len(vv);vv.append((p[0]+80,p[1],p[2]))
+            ids.append(ii[p])
+        ff.append(tuple(ids))
+double=mb.create_mesh(ctx,"Double_Shoulder_Master",vv,ff,[])
+ctx.view_layer.objects.active=double;double.select_set(True)
+ctx.view_layer.update()
+ms.mode="TWO";ms.axis="Z";ms.auto_plane=False;ms.plane=2.;ms.margin=.5
+ms.insert_min_width=.125
+assert bpy.ops.cic.mold(make=True)=={"FINISHED"},ms.summary
+assert bpy.ops.cic.mold_path()=={"FINISHED"},ms.path_summary
+assert "LOWER: blocked" in ms.path_summary and "UPPER: blocked" in ms.path_summary,ms.path_summary
+orig=[double,ms.lower,ms.upper]
+saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in orig]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+assert bpy.ops.cic.mold_multi()=={"FINISHED"},ms.multi_summary
+assert ms.multi_summary.startswith("4部品：取り外し順合格"),ms.multi_summary
+assert len(bpy.data.objects)==n+4 and len(bpy.data.meshes)==nm+4
+parts=mb.multi_objects(ms)
+assert abs(mi.volume(parts[0])+mi.volume(parts[1])-mi.volume(orig[1]))<1e-5
+assert abs(mi.volume(parts[2])+mi.volume(parts[3])-mi.volume(orig[2]))<1e-5
+for o,(matrix,verts) in zip(orig,saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts
+assert not any(o.name.startswith(("CIC_multi_","CIC_insert_")) for o in bpy.data.objects)
+assert bpy.ops.cic.mold_multi_recheck()=={"FINISHED"} and ms.multi_summary.startswith("再探索：4部品"),ms.multi_summary
+master_shape,part_shapes=mb.multi_shapes(ctx,ms)
+res=mm.solve_order(master_shape,part_shapes)
+assert res["status"]=="clear_path" and sorted(res["order"])==list(range(4)),res
+# Reverse the input list: order is searched rather than imposed by input.
+rev=mm.solve_order(master_shape,part_shapes[::-1])
+assert rev["status"]=="clear_path" and len(rev["order"])==4,rev
+assert mm.solve_order(master_shape,part_shapes,seconds=0)["status"]=="unknown"
+assert bpy.ops.cic.mold_multi_visibility()=={"FINISHED"}
+assert all(o.hide_get() for o in orig[1:]) and not any(o.hide_get() for o in parts)
+assert bpy.ops.cic.mold_multi_visibility(show_original=True)=={"FINISHED"}
+assert not any(o.hide_get() for o in orig[1:]) and all(o.hide_get() for o in parts)
+assert bpy.ops.cic.mold_multi_visibility()=={"FINISHED"}
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview(multi_mode=True)=={"FINISHED"}
+assert mb._preview["kind"]=="MULTI" and mb._preview["stages"]==4
+samples=[]
+for k in range(5):
+    ctx.window_manager.cic_mold_preview_factor=k/4
+    samples.append([a.copy() for _,a in mb.preview_lines(ctx)])
+for i in range(4):
+    for j in range(4):
+        if i==j:assert not np.allclose(samples[i][j],samples[i+1][j])
+        else:assert np.array_equal(samples[i][j],samples[i+1][j])
+ctx.window_manager.cic_mold_preview_factor=0.
+assert all(np.array_equal(a,b) for (_,a),b in zip(mb.preview_lines(ctx),samples[0]))
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+print("CIC_MULTI_NATIVE "+json.dumps({"version":bpy.app.version_string,"parts":4,
+    "order":mb.multi_order_text(ms),"path_checks":res["path_checks"],"reversed_input":True,
+    "reverse_preview":True,"original_unchanged":True,"cleanup":True,"timeout_unknown":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
