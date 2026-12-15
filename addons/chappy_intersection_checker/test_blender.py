@@ -364,7 +364,7 @@ print("CIC_INSERT_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "original_unchanged":True,"rollback":True,"visibility":True,"recheck":True,"staged_preview":True},ensure_ascii=False),flush=True)
 # Registration of both main body and insert to the first-removed half.
 from chappy_intersection_checker import mold_keys as mk
-ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125
+ms.key_style="SQUARE";ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125
 old=[ms.insert_other,ms.insert_body,ms.insert_piece]
 saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices],mi.volume(o)) for o in old]
 count=len(bpy.data.objects);mesh_count=len(bpy.data.meshes)
@@ -408,6 +408,44 @@ assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.k
 print("CIC_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"insert":insert_status,
     "two_part":ms.key_summary,"misalignment_detected":True,"rollback":True,
     "original_unchanged":True,"visibility":True},ensure_ascii=False),flush=True)
+# Profile winding/volume checks on every world axis and both signs.
+for style in ("SQUARE","TAPER","ROUND"):
+    for axis in ("X","Y","Z"):
+        for sign in (-1,1):
+            vv,ff=mk.profile_geometry((0.,0.),axis,sign,0.,[(0.,.5),(1.,.5 if style=="SQUARE" else .375)],style)
+            q=mk.profile_volume(vv,ff)
+            assert q>0,(style,axis,sign,q)
+# Exercise actual keyed Boolean solids, not just profile geometry.
+profile_rows=[]
+for style in ("TAPER","ROUND"):
+    ms.key_style=style
+    for use_insert in (False,True):
+        assert bpy.ops.cic.mold_keys(insert_mode=use_insert)=={"FINISHED"},ms.key_summary
+        assert ms.key_summary.startswith("キー 2 個生成"),(style,use_insert,ms.key_summary)
+        parts=[ms.key_female,ms.key_body]+([ms.key_insert] if use_insert else [])
+        assert all(o.get("cic_key_style")==style for o in parts)
+        assert bpy.ops.cic.mold_keys_recheck()=={"FINISHED"}
+        assert ms.key_summary.startswith("再検査：全取り外し経路合格"),ms.key_summary
+        original=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices]) for o in parts]
+        ctx.view_layer.update()
+        assert bpy.ops.cic.mold_preview(key_mode=True)=={"FINISHED"}
+        assert mb._preview.get("kind")=="KEYS"
+        n=len(parts);samples=[]
+        for stage in range(n+1):
+            ctx.window_manager.cic_mold_preview_factor=stage/n
+            samples.append([a.copy() for _,a in mb.preview_lines(ctx)])
+        for i in range(n):
+            for j in range(n):
+                if i==j:assert not np.allclose(samples[i][j],samples[i+1][j])
+                else:assert np.allclose(samples[i][j],samples[i+1][j],atol=1e-6)
+        ctx.window_manager.cic_mold_preview_factor=0.
+        assert all(np.array_equal(a,b) for (_,a),b in zip(mb.preview_lines(ctx),samples[0]))
+        assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+        for o,(matrix,vertices) in zip(parts,original):
+            assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==vertices
+        profile_rows.append(dict(style=style,insert=use_insert,stages=n,status="clear_path"))
+print("CIC_KEY_PROFILE_NATIVE "+json.dumps({"version":bpy.app.version_string,"orientation_cases":18,
+    "profiles":profile_rows,"reverse_preview":True,"non_destructive":True}),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
