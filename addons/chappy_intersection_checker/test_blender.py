@@ -708,6 +708,49 @@ assert "cic.mold_thickness" in stage_ops["CHECK"] and "cic.mold_preview" in stag
 assert "cic.mold_keys" not in stage_ops["CHECK"]
 print("CIC_WORKFLOW_NATIVE "+json.dumps({"version":bpy.app.version_string,
     "assemblies":assembly_checks,"stage_ops":stage_ops,"target_invalidation":True},ensure_ascii=False),flush=True)
+# Four-part registration: preserve the raw partition and test the same
+# order / preview / thickness workflow on all four actual keyed solids.
+raw=mb.multi_objects(ms)
+saved=[(o.matrix_world.copy(),[tuple(v.co) for v in o.data.vertices],mi.volume(o)) for o in raw]
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+ms.key_style="ROUND";ms.key_width=.125;ms.key_depth=.125;ms.key_clearance=.03125
+assert bpy.ops.cic.mold_multi_keys()=={"FINISHED"},ms.multi_key_summary
+assert ms.multi_key_summary.startswith("キー 4 個生成"),ms.multi_key_summary
+assert len(bpy.data.objects)==n+4 and len(bpy.data.meshes)==nm+4
+assert mb.multi_raw_objects(ms)==raw
+for o,(matrix,verts,vol) in zip(raw,saved):
+    assert o.matrix_world==matrix and [tuple(v.co) for v in o.data.vertices]==verts and mi.volume(o)==vol
+parts=mb.multi_objects(ms)
+assert all(o.get("cic_key_style")=="ROUND" for o in parts)
+assert not any(o.name.startswith(("CIC_multi_key_","CIC_insert_","CIC_key_")) for o in bpy.data.objects)
+assert bpy.ops.cic.mold_multi_recheck()=={"FINISHED"} and ms.multi_summary.startswith("再探索：4部品"),ms.multi_summary
+assert bpy.ops.cic.mold_multi_visibility(show_keyless=True)=={"FINISHED"}
+assert not any(o.hide_get() for o in raw) and all(o.hide_get() for o in parts)
+assert bpy.ops.cic.mold_multi_visibility()=={"FINISHED"}
+assert all(o.hide_get() for o in raw) and not any(o.hide_get() for o in parts)
+ctx.view_layer.update()
+assert bpy.ops.cic.mold_preview(multi_mode=True)=={"FINISHED"}
+assert mb._preview["stages"]==4
+ctx.window_manager.cic_mold_preview_factor=0.
+initial=[a.copy() for _,a in mb.preview_lines(ctx)]
+ctx.window_manager.cic_mold_preview_factor=1.
+assert all(not np.allclose(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+ctx.window_manager.cic_mold_preview_factor=0.
+assert all(np.array_equal(a,b) for a,(_,b) in zip(initial,mb.preview_lines(ctx)))
+assert bpy.ops.cic.mold_preview(stop=True)=={"FINISHED"}
+assert bpy.ops.cic.mold_thickness(target="MULTI")=={"FINISHED"},ms.thickness_summary
+assert "4 部品" in ms.thickness_summary and "未完了 0" in ms.thickness_summary,ms.thickness_summary
+assert all(o.name in ms.thickness_detail for o in parts)
+summary=ms.thickness_summary
+# Failed regeneration must keep the previous complete keyed set.
+n=len(bpy.data.objects);nm=len(bpy.data.meshes)
+ms.key_width=100.
+assert bpy.ops.cic.mold_multi_keys()=={"FINISHED"},ms.multi_key_summary
+assert ms.multi_key_summary.startswith("候補なし"),ms.multi_key_summary
+assert mb.multi_objects(ms)==parts and mb.multi_raw_objects(ms)==raw
+assert len(bpy.data.objects)==n and len(bpy.data.meshes)==nm
+print("CIC_MULTI_KEYS_NATIVE "+json.dumps({"version":bpy.app.version_string,"keys":4,"order":mb.multi_order_text(ms),
+    "thickness":summary,"reverse_preview":True,"raw_comparison":True,"cleanup":True,"failed_regeneration_preserved":True},ensure_ascii=False),flush=True)
 cic.unregister()
 assert not hasattr(bpy.types.Scene,"cic") and not hasattr(bpy.types.Scene,"cic_mold")
 assert not mb._preview and mb.preview_invalidate not in bpy.app.handlers.depsgraph_update_post
