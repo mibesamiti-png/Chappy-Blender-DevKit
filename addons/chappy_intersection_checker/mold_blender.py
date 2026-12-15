@@ -68,22 +68,32 @@ def capture_preview(context,settings):
                     frame=(scene.frame_current,scene.frame_subframe),axis=a,shapes=shapes)
     return shapes
 
-def capture_insert_preview(context,settings):
+def capture_insert_preview(context,settings,key_mode=False):
     """Three staged ghost motions; no mesh or object mutation."""
     clear_preview()
-    objs=(settings.insert_master,settings.insert_other,settings.insert_body,settings.insert_piece)
-    if any(o is None for o in objs) or len(set(objs))!=4:
-        raise ValueError("補助型の候補を生成してください")
-    if settings.insert_main_axis not in AXES or settings.insert_axis not in AXES:
+    if key_mode:
+        objs=[settings.key_master,settings.key_female,settings.key_body]
+        if settings.key_insert:objs.append(settings.key_insert)
+        main_axis,first=settings.key_axis,settings.key_first_side
+        ia,isd=settings.key_insert_axis,settings.key_insert_side
+    else:
+        objs=[settings.insert_master,settings.insert_other,settings.insert_body,settings.insert_piece]
+        main_axis=settings.insert_main_axis
+        first="UPPER" if settings.insert_main_side=="LOWER" else "LOWER"
+        ia,isd=settings.insert_axis,settings.insert_side
+    if any(o is None for o in objs) or len(set(objs))!=len(objs):
+        raise ValueError("候補を生成してください")
+    if main_axis not in AXES or first not in ("LOWER","UPPER") or (len(objs)==4 and (ia not in AXES or isd not in ("LOWER","UPPER"))):
         raise ValueError("抜き軸が未設定です")
-    master,other,body,insert=[snapshot(context,o) for o in objs]
-    shapes=[master,other,body,insert]
+    shapes=[snapshot(context,o) for o in objs]
     if any(not f or not len(v) or not np.isfinite(v).all() for v,f in shapes):
         raise ValueError("パーツの形状が無効")
-    opposite="UPPER" if settings.insert_main_side=="LOWER" else "LOWER"
-    moves=[("OTHER",other,settings.insert_main_axis,opposite,[master,body,insert]),
-           ("BODY",body,settings.insert_main_axis,settings.insert_main_side,[master,insert]),
-           ("INSERT",insert,settings.insert_axis,settings.insert_side,[master])]
+    master,other,body=shapes[:3]
+    tail=shapes[3:]
+    opposite="LOWER" if first=="UPPER" else "UPPER"
+    moves=[("OTHER",other,main_axis,first,[master,body,*tail]),
+           ("BODY",body,main_axis,opposite,[master,*tail])]
+    if tail:moves.append(("INSERT",tail[0],ia,isd,[master]))
     rows=[]
     for phase,(role,shape,axis,side,remaining) in enumerate(moves):
         v,f=shape;b=np.asarray(v,dtype=np.float64);a=AXES[axis]
@@ -100,8 +110,8 @@ def capture_insert_preview(context,settings):
                          total_edges=count,shown_edges=len(edges)))
     scene=context.scene
     _preview.update(scene=scene.as_pointer(),layer=context.view_layer.as_pointer(),
-                    frame=(scene.frame_current,scene.frame_subframe),axis=AXES[settings.insert_main_axis],
-                    shapes=rows,kind="INSERT")
+                    frame=(scene.frame_current,scene.frame_subframe),axis=AXES[main_axis],
+                    shapes=rows,kind="KEYS" if key_mode else "INSERT",stages=len(rows))
     return rows
 
 def preview_lines(context):
@@ -110,7 +120,7 @@ def preview_lines(context):
     rows=[]
     for row in _preview['shapes']:
         lines=row['lines'].copy()
-        phase_factor=max(0.,min(1.,3*factor-row['phase'])) if 'phase' in row else factor
+        phase_factor=max(0.,min(1.,_preview.get('stages',3)*factor-row['phase'])) if 'phase' in row else factor
         lines[:,row.get('axis',_preview['axis'])]+=row['distance']*phase_factor
         rows.append((row['side'],lines))
     return rows
@@ -247,6 +257,7 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     insert_side: StringProperty(default="")
     insert_main_axis: StringProperty(default="")
     insert_main_side: StringProperty(default="")
+    key_style: EnumProperty(name="キー形状",items=[("SQUARE","角型","直壁の角型"),("TAPER","テーパー角型","先端が細い角型"),("ROUND","丸テーパー型","16角形の丸形・先端が細い")],default="ROUND")
     key_width: FloatProperty(name="キー幅",default=.125,min=.000001)
     key_depth: FloatProperty(name="キー深さ",default=.125,min=.000001)
     key_clearance: FloatProperty(name="片側の隙間",default=.01,min=0.)
@@ -488,7 +499,7 @@ class CIC_OT_mold_keys(bpy.types.Operator):
                 master,female,males=s.master,s.upper,[s.lower]
                 axis,first=s.axis,"UPPER";ia=isd=None
             q=generate_keys(context,master,female,males,axis,first,s.key_width,s.key_depth,s.key_clearance,
-                            ia,isd,seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+                            ia,isd,seconds=scene.cic.seconds,pair_budget=scene.cic.budget,style=s.key_style)
             if q["status"]!="clear_path":
                 s.key_summary={"blocked":"干渉あり","unknown":"判定不能","no_candidate":"候補なし"}[q["status"]]+" / "+q["reason"]
                 self.report({"WARNING"},s.key_summary);return {"FINISHED"}
@@ -548,6 +559,7 @@ class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
     insert_mode: BoolProperty(default=False)
+    key_mode: BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         from . import _running
@@ -557,7 +569,8 @@ class CIC_OT_mold_preview(bpy.types.Operator):
         if self.stop:
             clear_preview();redraw(context);return {"FINISHED"}
         try:
-            if self.insert_mode:capture_insert_preview(context,context.scene.cic_mold)
+            if self.key_mode:capture_insert_preview(context,context.scene.cic_mold,key_mode=True)
+            elif self.insert_mode:capture_insert_preview(context,context.scene.cic_mold)
             else:capture_preview(context,context.scene.cic_mold)
             redraw(context)
             return {"FINISHED"}
@@ -609,14 +622,16 @@ class CIC_PT_mold(bpy.types.Panel):
             b.label(text="経路検査時点の結果・編集後は再検査")
         b=l.box();b.label(text="6. 組み立て時の位置決め（試験版）")
         b.label(text="合わせ面に凸凹キーを作る")
+        b.prop(s,"key_style")
         b.prop(s,"key_width");b.prop(s,"key_depth");b.prop(s,"key_clearance")
-        b.label(text="寸法はBlender単位・隙間は片側")
+        b.label(text="Blender単位・丸型は半径方向の隙間")
         b.operator("cic.mold_keys",text="二分割型にキーを追加").insert_mode=False
         if all((s.insert_master,s.insert_other,s.insert_body,s.insert_piece)):
             b.operator("cic.mold_keys",text="補助型にもキーを追加").insert_mode=True
         b.label(text=s.key_summary)
         if all((s.key_female,s.key_body)):
             b.operator("cic.mold_keys_recheck")
+            b.operator("cic.mold_preview",text="キー付き型の順次取り外しを表示",icon="PLAY").key_mode=True
             row=b.row(align=True)
             row.operator("cic.mold_keys_visibility",text="キー付き型").show_original=False
             row.operator("cic.mold_keys_visibility",text="キーなし型").show_original=True
@@ -625,9 +640,10 @@ class CIC_PT_mold(bpy.types.Panel):
         b=l.box();b.label(text="7. 取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
-            if _preview.get("kind")=="INSERT":
+            if _preview.get("kind") in ("INSERT","KEYS"):
                 b.label(text="橙: 反対側 / 水色: 本体 / 黄: 補助型")
-                b.label(text="0〜33% / 33〜67% / 67〜100%")
+                b.label(text="0〜33% / 33〜67% / 67〜100%" if _preview.get("stages")==3 else "0〜50% / 50〜100%")
+                b.label(text="逆方向に動かすと組立ての順序")
                 b.label(text="取り外した部品は作業域外へ移す前提")
             else:b.label(text="水色: 下側 / オレンジ: 上側")
             if any(r["total_edges"]>r["shown_edges"] for r in _preview["shapes"]):b.label(text="高密度のため線を間引き表示")
