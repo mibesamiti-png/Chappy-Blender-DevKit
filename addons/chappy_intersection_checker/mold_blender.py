@@ -7,6 +7,8 @@ from .mold_path import inspect_path
 from .mold_insert import search_insert, verify_order
 from .mold_keys import generate_keys, verify_key_order
 from .mold_thickness import inspect_thickness
+from .mold_multi import solve_order, search_two_inserts
+import json
 from time import monotonic
 from bpy.app.handlers import persistent
 
@@ -95,6 +97,9 @@ def capture_insert_preview(context,settings,key_mode=False):
     moves=[("OTHER",other,main_axis,first,[master,body,*tail]),
            ("BODY",body,main_axis,opposite,[master,*tail])]
     if tail:moves.append(("INSERT",tail[0],ia,isd,[master]))
+    return capture_staged(context,moves,main_axis,"KEYS" if key_mode else "INSERT")
+
+def capture_staged(context,moves,main_axis,kind):
     rows=[]
     for phase,(role,shape,axis,side,remaining) in enumerate(moves):
         v,f=shape;b=np.asarray(v,dtype=np.float64);a=AXES[axis]
@@ -112,7 +117,7 @@ def capture_insert_preview(context,settings,key_mode=False):
     scene=context.scene
     _preview.update(scene=scene.as_pointer(),layer=context.view_layer.as_pointer(),
                     frame=(scene.frame_current,scene.frame_subframe),axis=AXES[main_axis],
-                    shapes=rows,kind="KEYS" if key_mode else "INSERT",stages=len(rows))
+                    shapes=rows,kind=kind,stages=len(rows))
     return rows
 
 def preview_lines(context):
@@ -137,7 +142,7 @@ def draw_preview():
     try:
         shader.bind()
         for side,lines in rows:
-            color=(1.,.85,.1,1.) if side=='INSERT' else ((0.15,0.8,1.,1.) if side in ('LOWER','BODY') else (1.,0.65,0.15,1.))
+            color=(1.,.85,.1,1.) if side in ('INSERT','LI','UI') else ((0.15,0.8,1.,1.) if side in ('LOWER','BODY','LB') else (1.,0.65,0.15,1.))
             shader.uniform_float('color',color)
             batch_for_shader(shader,'LINES',{'pos':lines.astype(np.float32)}).draw(shader)
     finally:gpu.state.depth_test_set(previous)
@@ -232,6 +237,7 @@ def changed(self,context):
     self.path_summary="未検査"
     self.recommend_summary=""
     self.insert_summary="設定変更：候補を再検査してください"
+    self.multi_summary="設定変更：候補を再検査してください"
     self.key_summary="設定変更：キー付き候補を再検査してください"
     self.thickness_summary="未検査"
     self.thickness_detail=""
@@ -255,6 +261,16 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     upper: PointerProperty(type=bpy.types.Object,update=changed)
     path_summary: StringProperty(default="未検査")
     recommend_summary: StringProperty(default="")
+    multi_master: PointerProperty(type=bpy.types.Object)
+    multi_lower: PointerProperty(type=bpy.types.Object)
+    multi_upper: PointerProperty(type=bpy.types.Object)
+    multi_lb: PointerProperty(type=bpy.types.Object)
+    multi_li: PointerProperty(type=bpy.types.Object)
+    multi_ub: PointerProperty(type=bpy.types.Object)
+    multi_ui: PointerProperty(type=bpy.types.Object)
+    multi_directions: StringProperty(default="")
+    multi_order: StringProperty(default="")
+    multi_summary: StringProperty(default="未探索")
     insert_localize: BoolProperty(name="補助型を小型化",default=True)
     insert_min_width: FloatProperty(name="補助型の最小幅（Blender単位）",default=.05,min=.000001)
     insert_summary: StringProperty(default="未探索")
@@ -625,11 +641,108 @@ class CIC_OT_mold_thickness(bpy.types.Operator):
             s.thickness_summary="判定不能: "+str(e);return {"CANCELLED"}
 
 
+MULTI_ROLES=("LB","LI","UB","UI")
+MULTI_LABELS=("下側本体","下側補助型","上側本体","上側補助型")
+def multi_objects(s):
+    return [s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui]
+
+def multi_shapes(context,s):
+    objs=multi_objects(s)
+    if any(o is None for o in [s.multi_master,*objs]) or len(set([s.multi_master,*objs]))!=5:
+        raise ValueError("4部品と原型を指定してください")
+    dirs=json.loads(s.multi_directions)
+    if len(dirs)!=4 or any(len(d)!=2 or d[0] not in AXES or d[1] not in ("LOWER","UPPER") for d in dirs):
+        raise ValueError("取り外し方向が無効")
+    return snapshot(context,s.multi_master),[(name,snapshot(context,o),*d) for name,o,d in zip(MULTI_ROLES,objs,dirs)]
+
+def multi_order_text(s):
+    try:
+        dirs=json.loads(s.multi_directions);order=json.loads(s.multi_order)
+        if sorted(order)!=list(range(4)):return []
+        return [f"{j+1}. {MULTI_LABELS[i]} {dirs[i][0]}"+("−" if dirs[i][1]=="LOWER" else "+") for j,i in enumerate(order)]
+    except (ValueError,TypeError,IndexError):return []
+
+def capture_multi_preview(context,s):
+    clear_preview()
+    master,parts=multi_shapes(context,s)
+    order=json.loads(s.multi_order)
+    if sorted(order)!=list(range(4)):raise ValueError("取り外し順を再検査してください")
+    moves=[]
+    for j,i in enumerate(order):
+        name,shape,axis,side=parts[i]
+        moves.append((name,shape,axis,side,[master,*[parts[k][1] for k in order[j+1:]]]))
+    return capture_staged(context,moves,parts[0][2],"MULTI")
+
+class CIC_OT_mold_multi(bpy.types.Operator):
+    bl_idname="cic.mold_multi";bl_label="両側の補助型を探索"
+    bl_options={"REGISTER","UNDO"}
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and s.mode=="TWO" and all((s.master,s.lower,s.upper))
+    def execute(self,context):
+        from . import clear_overlay,redraw
+        scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview()
+        try:
+            q=search_two_inserts(context,s.master,s.lower,s.upper,s.axis,s.insert_min_width,
+                                 seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+            if q["status"]!="clear_path":
+                s.multi_summary={"not_needed":"片側補助型または通常二分割を使用","unknown":"判定不能",
+                                 "no_candidate":"探索範囲内に合格候補なし"}[q["status"]]+" / "+q["reason"]
+                self.report({"INFO"},s.multi_summary);return {"FINISHED"}
+            s.multi_master=s.master;s.multi_lower=s.lower;s.multi_upper=s.upper
+            s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
+            s.multi_directions=json.dumps(q["directions"]);s.multi_order=json.dumps(q["order"])
+            s.multi_summary=f"4部品：取り外し順合格 / {q['trials']}候補試行"
+            redraw(context);self.report({"INFO"},s.multi_summary);return {"FINISHED"}
+        except Exception as e:
+            s.multi_summary="判定不能: "+str(e);self.report({"WARNING"},s.multi_summary);return {"CANCELLED"}
+
+class CIC_OT_mold_multi_recheck(bpy.types.Operator):
+    bl_idname="cic.mold_multi_recheck";bl_label="4部品の取り外し順を再探索"
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and all([s.multi_master,*multi_objects(s)])
+    def execute(self,context):
+        from . import redraw
+        scene=context.scene;s=scene.cic_mold;clear_preview()
+        try:
+            master,parts=multi_shapes(context,s)
+            q=solve_order(master,parts,seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+            s.multi_order=json.dumps(q.get("order",[]))
+            s.multi_summary={"clear_path":"再探索：4部品の取り外し順合格","blocked":"再探索：固定方向の順序なし",
+                             "unknown":"再探索：判定不能"}[q["status"]]
+            redraw(context);return {"FINISHED"}
+        except Exception as e:
+            s.multi_order="";s.multi_summary="判定不能: "+str(e);return {"CANCELLED"}
+
+class CIC_OT_mold_multi_visibility(bpy.types.Operator):
+    bl_idname="cic.mold_multi_visibility";bl_label="4部品の表示切替"
+    show_original: BoolProperty(default=False)
+    @classmethod
+    def poll(cls,context):
+        s=context.scene.cic_mold
+        return all([s.multi_lower,s.multi_upper,*multi_objects(s)])
+    def execute(self,context):
+        s=context.scene.cic_mold
+        old=[s.multi_lower,s.multi_upper];new=multi_objects(s)
+        try:
+            if any(o.name not in context.view_layer.objects for o in old+new):raise ValueError("部品が現在のビュー層にありません")
+            for o in old:o.hide_set(not self.show_original)
+            for o in new:o.hide_set(self.show_original)
+            return {"FINISHED"}
+        except Exception as e:
+            self.report({"WARNING"},str(e));return {"CANCELLED"}
+
 class CIC_OT_mold_preview(bpy.types.Operator):
     bl_idname="cic.mold_preview";bl_label="型を外す動きを表示"
     stop: BoolProperty(default=False)
     insert_mode: BoolProperty(default=False)
     key_mode: BoolProperty(default=False)
+    multi_mode: BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         from . import _running
@@ -639,7 +752,8 @@ class CIC_OT_mold_preview(bpy.types.Operator):
         if self.stop:
             clear_preview();redraw(context);return {"FINISHED"}
         try:
-            if self.key_mode:capture_insert_preview(context,context.scene.cic_mold,key_mode=True)
+            if self.multi_mode:capture_multi_preview(context,context.scene.cic_mold)
+            elif self.key_mode:capture_insert_preview(context,context.scene.cic_mold,key_mode=True)
             elif self.insert_mode:capture_insert_preview(context,context.scene.cic_mold)
             else:capture_preview(context,context.scene.cic_mold)
             redraw(context)
@@ -691,6 +805,18 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_insert_visibility",text="候補を表示").show_original=False
             row.operator("cic.mold_insert_visibility",text="元の型を表示").show_original=True
             b.label(text="経路検査時点の結果・編集後は再検査")
+        b=l.box();b.label(text="両側が引っかかる場合（試験版）")
+        b.operator("cic.mold_multi",icon="MOD_BOOLEAN")
+        b.label(text=s.multi_summary)
+        if all(multi_objects(s)):
+            for line in multi_order_text(s):b.label(text=line)
+            b.operator("cic.mold_multi_recheck")
+            if multi_order_text(s):b.operator("cic.mold_preview",text="4部品の順次取り外し",icon="PLAY").multi_mode=True
+            row=b.row(align=True)
+            row.operator("cic.mold_multi_visibility",text="4部品を表示").show_original=False
+            row.operator("cic.mold_multi_visibility",text="元の型").show_original=True
+            b.label(text="組立ては逆順・編集後は再探索")
+        b.label(text="両側各1個・キー追加は未対応")
         b=l.box();b.label(text="6. 組み立て時の位置決め（試験版）")
         b.label(text="合わせ面に凸凹キーを作る")
         b.prop(s,"key_style")
@@ -724,7 +850,11 @@ class CIC_PT_mold(bpy.types.Panel):
         b=l.box();b.label(text="8. 取り外しプレビュー")
         if preview_valid(context):
             b.prop(context.window_manager,"cic_mold_preview_factor",slider=True)
-            if _preview.get("kind") in ("INSERT","KEYS"):
+            if _preview.get("kind")=="MULTI":
+                b.label(text="水色: 下側本体 / 橙: 上側本体 / 黄: 補助型")
+                for line in multi_order_text(s):b.label(text=line)
+                b.label(text="25%ずつ移動・逆順で組立て")
+            elif _preview.get("kind") in ("INSERT","KEYS"):
                 b.label(text="橙: 反対側 / 水色: 本体 / 黄: 補助型")
                 b.label(text="0〜33% / 33〜67% / 67〜100%" if _preview.get("stages")==3 else "0〜50% / 50〜100%")
                 b.label(text="逆方向に動かすと組立ての順序")
@@ -736,7 +866,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_thickness,CIC_OT_mold_preview,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_thickness,CIC_OT_mold_multi,CIC_OT_mold_multi_recheck,CIC_OT_mold_multi_visibility,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
