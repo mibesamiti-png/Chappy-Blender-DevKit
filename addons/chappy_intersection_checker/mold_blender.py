@@ -7,7 +7,7 @@ from .mold_path import inspect_path
 from .mold_insert import search_insert, verify_order
 from .mold_keys import generate_keys, verify_key_order
 from .mold_thickness import inspect_thickness
-from .mold_multi import solve_order, search_two_inserts
+from .mold_multi import solve_order, search_two_inserts, generate_four_keys
 import json
 from time import monotonic
 from bpy.app.handlers import persistent
@@ -276,6 +276,11 @@ class CIC_MoldSettings(bpy.types.PropertyGroup):
     multi_directions: StringProperty(default="")
     multi_order: StringProperty(default="")
     multi_summary: StringProperty(default="未探索")
+    multi_raw_lb: PointerProperty(type=bpy.types.Object)
+    multi_raw_li: PointerProperty(type=bpy.types.Object)
+    multi_raw_ub: PointerProperty(type=bpy.types.Object)
+    multi_raw_ui: PointerProperty(type=bpy.types.Object)
+    multi_key_summary: StringProperty(default="未生成")
     insert_localize: BoolProperty(name="補助型を小型化",default=True)
     insert_min_width: FloatProperty(name="補助型の最小幅（Blender単位）",default=.05,min=.000001)
     insert_summary: StringProperty(default="未探索")
@@ -708,12 +713,47 @@ class CIC_OT_mold_multi(bpy.types.Operator):
                 self.report({"INFO"},s.multi_summary);return {"FINISHED"}
             s.multi_master=s.master;s.multi_lower=s.lower;s.multi_upper=s.upper
             s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
+            s.multi_raw_lb=s.multi_raw_li=s.multi_raw_ub=s.multi_raw_ui=None
+            s.multi_key_summary="未生成"
             s.multi_directions=json.dumps(q["directions"]);s.multi_order=json.dumps(q["order"])
             s.thickness_summary="新しい4部品：未検査";s.thickness_detail=""
             s.multi_summary=f"4部品：取り外し順合格 / {q['trials']}候補試行"
             redraw(context);self.report({"INFO"},s.multi_summary);return {"FINISHED"}
         except Exception as e:
             s.multi_summary="判定不能: "+str(e);self.report({"WARNING"},s.multi_summary);return {"CANCELLED"}
+
+def multi_raw_objects(s):
+    return [s.multi_raw_lb,s.multi_raw_li,s.multi_raw_ub,s.multi_raw_ui]
+
+class CIC_OT_mold_multi_keys(bpy.types.Operator):
+    bl_idname="cic.mold_multi_keys";bl_label="4部品の位置決めキーを生成"
+    bl_options={"REGISTER","UNDO"}
+    @classmethod
+    def poll(cls,context):
+        from . import _running
+        s=context.scene.cic_mold
+        return not _running and all([s.multi_master,*multi_objects(s)])
+    def execute(self,context):
+        from . import clear_overlay,redraw
+        scene=context.scene;s=scene.cic_mold;clear_overlay();clear_preview()
+        try:
+            raw=multi_raw_objects(s)
+            if any(raw) and not all(raw):raise ValueError("元の4部品が不足しています")
+            objs=raw if all(raw) else multi_objects(s)
+            q=generate_four_keys(context,s.multi_master,objs,json.loads(s.multi_directions),
+                s.key_width,s.key_depth,s.key_clearance,s.key_style,seconds=scene.cic.seconds,pair_budget=scene.cic.budget)
+            if q["status"]!="clear_path":
+                s.multi_key_summary={"blocked":"干渉あり","unknown":"判定不能","no_candidate":"候補なし"}[q["status"]]+" / "+q["reason"]
+                self.report({"WARNING"},s.multi_key_summary);return {"FINISHED"}
+            s.multi_raw_lb,s.multi_raw_li,s.multi_raw_ub,s.multi_raw_ui=objs
+            s.multi_lb,s.multi_li,s.multi_ub,s.multi_ui=q["objects"]
+            s.multi_order=json.dumps(q["order"])
+            s.multi_summary="キー付き4部品：取り外し順合格"
+            s.multi_key_summary=f"キー {len(q['positions'])} 個生成：全取り外し経路合格"
+            s.thickness_summary="新しいキー付き4部品：未検査";s.thickness_detail=""
+            redraw(context);self.report({"INFO"},s.multi_key_summary);return {"FINISHED"}
+        except Exception as e:
+            s.multi_key_summary="判定不能: "+str(e);return {"CANCELLED"}
 
 class CIC_OT_mold_multi_recheck(bpy.types.Operator):
     bl_idname="cic.mold_multi_recheck";bl_label="4部品の取り外し順を再探索"
@@ -738,17 +778,21 @@ class CIC_OT_mold_multi_recheck(bpy.types.Operator):
 class CIC_OT_mold_multi_visibility(bpy.types.Operator):
     bl_idname="cic.mold_multi_visibility";bl_label="4部品の表示切替"
     show_original: BoolProperty(default=False)
+    show_keyless: BoolProperty(default=False)
     @classmethod
     def poll(cls,context):
         s=context.scene.cic_mold
         return all([s.multi_lower,s.multi_upper,*multi_objects(s)])
     def execute(self,context):
         s=context.scene.cic_mold
-        old=[s.multi_lower,s.multi_upper];new=multi_objects(s)
+        old=[s.multi_lower,s.multi_upper];new=multi_objects(s);raw=multi_raw_objects(s)
         try:
-            if any(o.name not in context.view_layer.objects for o in old+new):raise ValueError("部品が現在のビュー層にありません")
+            if self.show_keyless and not all(raw):raise ValueError("キーなし4部品がありません")
+            extra=raw if all(raw) else []
+            if any(o.name not in context.view_layer.objects for o in old+new+extra):raise ValueError("部品が現在のビュー層にありません")
             for o in old:o.hide_set(not self.show_original)
-            for o in new:o.hide_set(self.show_original)
+            for o in new:o.hide_set(self.show_original or self.show_keyless)
+            for o in extra:o.hide_set(not self.show_keyless or self.show_original)
             return {"FINISHED"}
         except Exception as e:
             self.report({"WARNING"},str(e));return {"CANCELLED"}
@@ -846,7 +890,7 @@ class CIC_PT_mold(bpy.types.Panel):
             row.operator("cic.mold_multi_visibility",text="4部品を表示").show_original=False
             row.operator("cic.mold_multi_visibility",text="元の型").show_original=True
             b.label(text="組立ては逆順・編集後は再探索")
-        b.label(text="両側各1個・キー追加は未対応")
+        b.label(text="両側各1個・局所小型化は未対応")
         b=l.box();b.label(text="組み立て時の位置決め（試験版）")
         b.label(text="合わせ面に凸凹キーを作る")
         b.prop(s,"key_style")
@@ -857,6 +901,13 @@ class CIC_PT_mold(bpy.types.Panel):
             b.label(text="対象: "+s.insert_piece.name)
             b.operator("cic.mold_keys",text="補助型にもキーを追加").insert_mode=True
         b.label(text=s.key_summary)
+        if all(multi_objects(s)):
+            b.operator("cic.mold_multi_keys",icon="MOD_BOOLEAN")
+            b.label(text=s.multi_key_summary)
+            if all(multi_raw_objects(s)):
+                row=b.row(align=True)
+                row.operator("cic.mold_multi_visibility",text="キー付き4部品")
+                row.operator("cic.mold_multi_visibility",text="キーなし4部品").show_keyless=True
         if all((s.key_female,s.key_body)):
             b.operator("cic.mold_keys_recheck")
             b.operator("cic.mold_preview",text="キー付き型の順次取り外しを表示",icon="PLAY").key_mode=True
@@ -904,7 +955,7 @@ class CIC_PT_mold(bpy.types.Panel):
         b.label(text="表示専用。原型・型は移動しません",icon="INFO")
         b.label(text="干渉判定は上の経路検査で確認")
 
-classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_thickness,CIC_OT_mold_multi,CIC_OT_mold_multi_recheck,CIC_OT_mold_multi_visibility,CIC_OT_mold_preview,CIC_PT_mold)
+classes=(CIC_MoldSettings,CIC_OT_mold,CIC_OT_mold_recommend,CIC_OT_mold_path,CIC_OT_mold_insert,CIC_OT_mold_insert_recheck,CIC_OT_mold_insert_visibility,CIC_OT_mold_keys,CIC_OT_mold_keys_recheck,CIC_OT_mold_keys_visibility,CIC_OT_mold_thickness,CIC_OT_mold_multi,CIC_OT_mold_multi_keys,CIC_OT_mold_multi_recheck,CIC_OT_mold_multi_visibility,CIC_OT_mold_preview,CIC_PT_mold)
 def register():
     global _preview_handle
     for cls in classes:bpy.utils.register_class(cls)
