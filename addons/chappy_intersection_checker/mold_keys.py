@@ -1,6 +1,6 @@
 """Registration keys on the primary parting plane (experimental).
 The first-removed half carries sockets. Each retained piece carries
-a square peg (or two for the ordinary two-part mold). No transverse
+a straight or tapered peg (or two for the ordinary two-part mold). No transverse
 body/insert key is added: it would obstruct their sliding separation.
 """
 from time import monotonic
@@ -15,6 +15,56 @@ def box(context,lo,hi,name,created):
     v=[(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)]
     f=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
     return create_mesh(context,name,v,f,created)
+
+# Dyadic 16-gon: near circular, deterministic, avoids trigonometric noise.
+PROFILE_ROUND=((1,0),(15/16,6/16),(11/16,11/16),(6/16,15/16),
+               (0,1),(-6/16,15/16),(-11/16,11/16),(-15/16,6/16),
+               (-1,0),(-15/16,-6/16),(-11/16,-11/16),(-6/16,-15/16),
+               (0,-1),(6/16,-15/16),(11/16,-11/16),(15/16,-6/16))
+PROFILE_SQUARE=((-1,-1),(1,-1),(1,1),(-1,1))
+
+def profile_geometry(center,axis,sign,plane,levels,style):
+    """Closed oriented polygonal loft with triangulated sides.
+    Levels are (axial distance, transverse half-width).
+    """
+    a=AXES[axis];u,w=(a+1)%3,(a+2)%3
+    # Center is in ascending transverse coordinate order.
+    c=dict(zip([k for k in range(3) if k!=a],center))
+    polygon=PROFILE_ROUND if style=="ROUND" else PROFILE_SQUARE
+    if sign<0:polygon=polygon[::-1]
+    n=len(polygon);v=[];f=[]
+    for z,r in levels:
+        for x,y in polygon:
+            p=[0.,0.,0.];p[a]=plane+sign*z;p[u]=c[u]+r*x;p[w]=c[w]+r*y
+            v.append(tuple(float(np.float32(t)) for t in p))
+    f.extend((0,j+1,j) for j in range(1,n-1))
+    for i in range(len(levels)-1):
+        for j in range(n):
+            b=i*n+j;q=i*n+(j+1)%n
+            f.extend(((b,q,q+n),(b,q+n,b+n)))
+    k=(len(levels)-1)*n
+    f.extend((k,k+j,k+j+1) for j in range(1,n-1))
+    return v,f
+
+def profile_volume(v,f):
+    # Translate before the signed tetrahedral sum for numerical stability.
+    a=np.asarray(v,dtype=np.float64);a-=a[0].copy()
+    return float(sum(np.dot(a[i],np.cross(a[j],a[k])) for i,j,k in f)/6)
+
+def key_tool(context,center,axis,sign,plane,width,depth,clearance,style,socket,created):
+    from .mold_blender import create_mesh
+    r=width/2
+    tip=r if style=="SQUARE" else r*.75
+    gap=clearance if socket else 0.
+    # Radial clearance for ROUND, transverse clearance for square profiles.
+    # Extra axial depth makes the socket taper no steeper than the peg.
+    levels=[(-depth/2,r+gap),(0.,r+gap),(depth+gap,tip+gap)]
+    v,f=profile_geometry(center,axis,sign,plane,levels,style)
+    ev,ef=profile_geometry(center,axis,sign,plane,levels[1:],style)
+    expected=profile_volume(ev,ef)
+    if expected<=0:raise ValueError("key coordinate precision insufficient")
+    obj=create_mesh(context,"CIC_key_socket" if socket else "CIC_key_peg",v,f,created)
+    return obj,expected
 
 def verify_key_order(master,female,males,axis,first_side,insert_axis=None,insert_side=None,
                      seconds=30,pair_budget=10000000):
@@ -42,7 +92,7 @@ def verify_key_order(master,female,males,axis,first_side,insert_axis=None,insert
     return dict(status="clear_path",reason="all_remaining_parts_clear",steps=steps)
 
 def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,depth,clearance,
-                  insert_axis=None,insert_side=None,seconds=30,pair_budget=10000000):
+                  insert_axis=None,insert_side=None,seconds=30,pair_budget=10000000,style="SQUARE"):
     from .mold_blender import snapshot,create_mesh,remove_obj
     start=monotonic()
     objs=[master_obj,female_obj,*male_objs]
@@ -53,6 +103,7 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
     if not np.isfinite([width,depth,clearance]).all() or width<=0 or depth<=0 or clearance<0:
         raise ValueError("キーの幅・深さは正、隙間は0以上")
     if clearance>=width/2:raise ValueError("隙間はキー幅の半分未満")
+    if style not in ("SQUARE","TAPER","ROUND"):raise ValueError("キー形状が無効")
     master=snapshot(context,master_obj);female=snapshot(context,female_obj)
     males=[snapshot(context,o) for o in male_objs]
     if not all(len(v) and len(f) for v,f in [master,female,*males]):
@@ -104,11 +155,8 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
                         # The root penetrates into male material; the socket
                         # extends beyond the tip. Verify volumes against actual
                         # Float32 cutter bounds rather than nominal dimensions.
-                        root=depth/2
-                        kl,kh=bounds(c,width/2,-root,depth)
-                        sl,sh=bounds(c,width/2+clearance,-root,depth+clearance)
-                        peg=box(context,kl,kh,"CIC_key_peg",created)
-                        socket=box(context,sl,sh,"CIC_key_socket",created)
+                        peg,pe=key_tool(context,c,axis,sign,p,width,depth,clearance,style,False,created)
+                        socket,se=key_tool(context,c,axis,sign,p,width,depth,clearance,style,True,created)
                         bv=volume(male);rv=volume(receiver)
                         new_male=boolean_piece(context,male,peg,"UNION","Mold_Keyed_Peg",created)
                         new_receiver=boolean_piece(context,receiver,socket,"DIFFERENCE","Mold_Keyed_Socket",created)
@@ -123,13 +171,7 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
                             return expected>0 and abs(actual-expected)<=max(expected*1e-5,1e-12)
                         if not full_material(male,-depth,0) or not full_material(receiver,0,depth+clearance+depth/2):
                             continue
-                        # Use actual peg/socket mesh bounds (rounded in Blender).
-                        def exposed(o):
-                            v=np.asarray([tuple(x.co) for x in o.data.vertices])
-                            span=np.ptp(v,axis=0)
-                            end=float(v[:,a].max() if sign>0 else v[:,a].min())
-                            return span[uv[0]]*span[uv[1]]*abs(end-p)
-                        pe=exposed(peg);se=exposed(socket)
+                        # Expected exposed volumes use actual rounded profile vertices.
                         if abs(volume(new_male)-bv-pe)>max(pe*1e-4,abs(bv)*1e-7):continue
                         if abs(rv-volume(new_receiver)-se)>max(se*1e-4,abs(rv)*1e-7):continue
                         retained=[new_male,new_receiver]
@@ -149,7 +191,7 @@ def generate_keys(context,master_obj,female_obj,male_objs,axis,first_side,width,
         keep=[receiver,*outputs]
         for j,o in enumerate(keep):
             o.name="Mold_Keyed_Socket" if j==0 else ("Mold_Keyed_Insert" if j==2 else "Mold_Keyed_Body")
-            o["cic_key_candidate"]=True;o.display_type="WIRE"
+            o["cic_key_candidate"]=True;o["cic_key_style"]=style;o.display_type="WIRE"
             o.color=(1.,.7,.1,1.) if j==2 else (.25,.65,1.,1.)
         return dict(status="clear_path",reason="verified_key_candidate",female=receiver,males=outputs,
                     positions=positions,attempts=attempts,steps=actual["steps"])
