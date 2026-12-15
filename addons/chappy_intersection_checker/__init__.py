@@ -1,8 +1,8 @@
 bl_info = {
     "name": "Chappy Intersection Checker", "author": "Chappy / CBDK",
-    "version": (0, 7, 0), "blender": (4, 4, 0),
+    "version": (0, 8, 0), "blender": (4, 4, 0),
     "location": "View3D > Sidebar > Chappy", "category": "Mesh",
-    "description": "Evaluated mesh intersection diagnostics for poses and animation",
+    "description": "Mold extraction, removable insert design and evaluated mesh intersection diagnostics",
 }
 import bpy
 import numpy as np
