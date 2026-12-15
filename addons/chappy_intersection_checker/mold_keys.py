@@ -23,7 +23,7 @@ PROFILE_ROUND=((1,0),(15/16,6/16),(11/16,11/16),(6/16,15/16),
                (0,-1),(6/16,-15/16),(11/16,-11/16),(15/16,-6/16))
 PROFILE_SQUARE=((-1,-1),(1,-1),(1,1),(-1,1))
 
-def profile_geometry(center,axis,sign,plane,levels,style):
+def profile_geometry(center,axis,sign,plane,levels,style,quads=False):
     """Closed oriented polygonal loft with triangulated sides.
     Levels are (axial distance, transverse half-width).
     """
@@ -37,13 +37,16 @@ def profile_geometry(center,axis,sign,plane,levels,style):
         for x,y in polygon:
             p=[0.,0.,0.];p[a]=plane+sign*z;p[u]=c[u]+r*x;p[w]=c[w]+r*y
             v.append(tuple(float(np.float32(t)) for t in p))
-    f.extend((0,j+1,j) for j in range(1,n-1))
+    if quads:f.append(tuple(reversed(range(n))))
+    else:f.extend((0,j+1,j) for j in range(1,n-1))
     for i in range(len(levels)-1):
         for j in range(n):
             b=i*n+j;q=i*n+(j+1)%n
-            f.extend(((b,q,q+n),(b,q+n,b+n)))
+            if quads:f.append((b,q,q+n,b+n))
+            else:f.extend(((b,q,q+n),(b,q+n,b+n)))
     k=(len(levels)-1)*n
-    f.extend((k,k+j,k+j+1) for j in range(1,n-1))
+    if quads:f.append(tuple(range(k,k+n)))
+    else:f.extend((k,k+j,k+j+1) for j in range(1,n-1))
     return v,f
 
 def profile_volume(v,f):
@@ -58,9 +61,28 @@ def key_tool(context,center,axis,sign,plane,width,depth,clearance,style,socket,c
     gap=clearance if socket else 0.
     # Radial clearance for ROUND, transverse clearance for square profiles.
     # Extra axial depth makes the socket taper no steeper than the peg.
-    levels=[(-depth/2,r+gap),(0.,r+gap),(depth+gap,tip+gap)]
-    v,f=profile_geometry(center,axis,sign,plane,levels,style)
-    ev,ef=profile_geometry(center,axis,sign,plane,levels[1:],style)
+    root=depth/2
+    a=AXES[axis]
+    if style=="SQUARE":
+        # Preserve the proven v0.9 box topology; a triangulated coplanar
+        # ring at the parting plane produced degenerate Boolean output.
+        lo=np.zeros(3);hi=np.zeros(3)
+        for k,c in zip([k for k in range(3) if k!=a],center):
+            lo[k]=c-r-gap;hi[k]=c+r+gap
+        lo[a]=min(plane-sign*root,plane+sign*(depth+gap))
+        hi[a]=max(plane-sign*root,plane+sign*(depth+gap))
+        o=box(context,lo,hi,"CIC_key_socket" if socket else "CIC_key_peg",created)
+        pts=np.asarray([tuple(x.co) for x in o.data.vertices])
+        uv=[k for k in range(3) if k!=a];span=np.ptp(pts,axis=0)
+        end=float(pts[:,a].max() if sign>0 else pts[:,a].min())
+        return o,float(span[uv[0]]*span[uv[1]]*abs(end-plane))
+    # Continue the taper into the root. No intermediate ring exactly at
+    # the Boolean interface; preserve planar n-gons rather than coplanar
+    # triangle seams. Root reserve accounts for the slight widening.
+    base=r+gap+(r-tip)*root/(depth+gap)
+    levels=[(-root,base),(depth+gap,tip+gap)]
+    v,f=profile_geometry(center,axis,sign,plane,levels,style,quads=True)
+    ev,ef=profile_geometry(center,axis,sign,plane,[(0.,r+gap),(depth+gap,tip+gap)],style)
     expected=profile_volume(ev,ef)
     if expected<=0:raise ValueError("key coordinate precision insufficient")
     obj=create_mesh(context,"CIC_key_socket" if socket else "CIC_key_peg",v,f,created)
