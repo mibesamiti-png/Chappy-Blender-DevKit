@@ -1,0 +1,11 @@
+# GL-RIG-12X — offline pre-screen (provisional)
+2026-12-08 JST. Geometry Lab main research, not Archive. Status: offline candidate screen completed; Blender integration blocked.
+
+## Continuity
+Recovered private 12V and 12W archives from the user's library, verified ZIP CRC and every listed internal SHA-256. No private meshes, arrays, images, or user-library identifiers published. 12W contains four candidate body files plus reproducibility scripts; original input retained unchanged. Previous Blender 4.4.3 build 802179c51ccc and run command identified in archive; current runtime lacks executable, direct download DNS failed, earlier transfer run 46880055150 listed no artifacts. Native replay not executed.
+
+## Method/results
+Use corresponding saved evaluated vertex arrays from independent regional distribution and lateral hip experiments. Shared 20 baseline states exactly equal; endpoint midpoint deviation <=4.77e-7 model units. Add signed, scaled lateral displacement to each regional state; compare against its own rest geometry and original regional pose warnings. Four proportion presets × two regional profiles × five signed strengths × five common poses = 200 offline cases. No additional edge/area threshold warning identities and no static threshold warnings in these cases. Maximum absolute rest-volume change about 0.8553% at full strength and 0.4275% at half. At half strength minimum and maximum rest edge ratio about 0.7926–1.2181. Recommend ±0.5 as initial visual review settings, not a hard limit or formal adoption.
+
+## Limits / next gate
+Additive numerical prediction only; not actual integrated Blender shape keys, no new collision/BVH checks, no anatomy or visual acceptance, no engine verification. No new addon or accepted model. Restore pinned Blender environment, reproduce 12W saved-file replays, integrate on isolated copies, compare predicted vs native arrays, inspect multi-view renders and collision candidates. Preserve originals and private artifacts. Private code/metrics retained separately.

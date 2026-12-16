@@ -1,0 +1,18 @@
+# GL-RIG-10T — independent elbow intersection and topology audit
+2026-12-07 JST. Continued 10S. Reused actual saved native posed arrays SHA256 9679b091541375be3474b8acf77807fcf109cc5fe73561f0590a0e44d4d442e6 and metrics cb8445ddca2059855ff548be6343b3a7a2dfbeb02c386f81434bcae5668b7a1f, original 10S archive SHA256 58e001d5ed9cd3651a6fbbfcf3864b5c2419830b94cf67288f27ae2e35a6a8cf unchanged. Original 10O geometry array digest 2b1399ac729bd1ccbff82d80cdd93e99d8f0388c17da89bf490ef896b19754b8. No new body/shape key/weight/rig, no private geometry published.
+
+## Method
+Fixed baseline triangle centroid radius .67 around each elbow (604/606 triangles), exhaustive within-side AABB candidates, exclude pairs sharing a vertex. Independent float64 transverse triangle crossing test via signed plane distances, plane-cut intervals on common line, strict positive-length overlap and both triangles straddling opposite plane. Plane/length tolerance 1e-8, near-parallel axis threshold 1e-7, degenerate normal magnitude threshold 1e-14. Coplanar, grazing and degenerate cases classified ambiguous rather than solved. Six synthetic fixtures passed in both argument orders (12 checks), initial integer dtype conversion issue fixed. Native Blender 4.4.3 BVHTree recomputed on entire body for each stored pose; not a fresh depsgraph evaluation. All 36 samples exactly match previous counts and independent crossing pair sets; zero unmatched pairs and zero ambiguous pairs in elbow region. 767 pair occurrences across all conditions, 231 distinct pairs. No exact arithmetic, coplanar coverage, shared-vertex intersections, or continuous collision certification.
+
+Quad-edge graph shortest path between nearest vertices of two crossing triangles. 90-degree corrected pairs all one hop (9 occurrences); at ~101.1 and 110 there are longer graph paths, up to six and seven respectively. This suggests distinct local folding and wider skin overlap failure modes; hop distance is not tissue classification. 
+| Angle | Pair count before/after | Sum of intersection segment lengths before/after |
+|---|---|---|
+| 60 |0/0|0/0|
+| 75 |0/0|0/0|
+| 90 |0/9|0/.0255950519|
+| ~101.1 |162/160|1.5677347569/1.6552856196|
+| 110 |212/224|2.7200020891/2.8209867987|
+Three-body totals, model units, overlapping segments may be counted repeatedly; not penetration depth or volume. At ~101.1 count decreases but sum increases approximately 5.6%. 
+Topology hop histograms: ~101.1 before {1:25,2:36,3:30,4:32,5:29,6:10}, after {1:26,2:40,3:28,4:30,5:30,6:6}; 110 before {1:24,2:24,3:26,4:31,5:29,6:68,7:10}, after {1:36,2:24,3:26,4:34,5:26,6:68,7:10}. Actual left-elbow hinge-plane wireframe and crossing segment projection generated for athletic 90/~101.1/110, both variants; inspected, projection can obscure tiny segments. Not a shaded render. Python subprocesses emitted unrelated spreadsheet warmup error, exited 0 with outputs. No anatomical acceptance or adoption. Next distinguish local folding and wider overlap in correction objective; consider topology and joint clearance, with no regression of existing 90-degree contact-free candidate. Avoid repeated unconstrained gain sweeps. 
+
+Private archive Geometry_Lab_GL_RIG10T_elbow_intersection_audit_private.zip: 15 entries, CRC passed, 680747 bytes, SHA256 0059e4285cc2f883672a324f102e755bf6fae6f495fa9ffe6e39fc046479190d. Scripts, synthetic checks, pair records, graph/length metrics, actual geometry projection, logs, dependency hashes and internal SHA256SUMS. Requires sibling 10O arrays, 10P bones and 10S pose arrays/metrics for regeneration. No new BLEND. Public aggregate record only; library registration not independently confirmed.
