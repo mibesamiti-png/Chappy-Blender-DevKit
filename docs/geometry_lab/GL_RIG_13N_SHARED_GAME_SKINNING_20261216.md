@@ -1,0 +1,18 @@
+# GL-RIG-13N — shared four-influence game skinning
+2026-12-16 JST. Blender 4.4.3 build 802179c51ccc. Reused exact Drive-origin GL-RIG-13M full-weight candidates and GL-RIG-13K pose/topology helpers (input manifests verified before/after). All four sources have identical vertex-group order, topology, and weights. Preserve those native sources.
+
+2,748 vertices have >4 source weights (max 12). Compare top4 renormalization with shared fit4: exhaustively enumerate all size 1–4 supports within each affected vertex's original bone set (258,128 constrained simplex systems); fit on 48 model/pose training cases using height-normalized linear blend displacement and ridge term 1e-6 toward original weights. Confirmed linear blend prediction max error 2.15e-6 model units against native Blender on sampled affected vertices. Separate six held-out poses per model (24 cases) excluded from fitting. Source and each weight method evaluated 72 cases in Blender (216 total). Vertices with <=4 influences unchanged exactly. Correct armature object parenting with world transform preserved; zero measured hierarchy-only coordinate change at rest and in combined pose. Four fit4 outputs <=4 influences, max weight sum error 4.64e-8, topology/shape-key/bind/driver fingerprints preserved, all saved/reopened exactly.
+
+| Split | Method | RMS (% rest height) | Max (% rest height) | New edge/area/BVH |
+|---|---|---:|---:|---:|
+| Training 48 | top4 | 0.025077 | 1.357832 | 125/26/12 |
+| Training 48 | fit4 | 0.004880 | 0.182192 | 6/1/4 |
+| Holdout 24 | top4 | 0.032381 | 1.226124 | 201/86/25 |
+| Holdout 24 | fit4 | 0.006283 | 0.245305 | 14/0/0 |
+
+Holdout RMS improved 80.6%, max approximately 80.0%. No new holdout BVH candidates; four compact_soft neck_reverse candidate occurrences remain in training. BVH candidate occurrences are not exact collision proof. Existing source issues remain. Fit4 selected as preferred diagnostic game profile in this scope. Actual error renders from held-out tall_athletic arms-up compare original, top4 and fit4. Reusable profile application verifies exact original topology, group order and full weights; independent lower_power application matched saved fit4 weights, rest and held-out torso pose exactly. Applying to unseen configurations still requires deformation screening.
+
+Animated GLB export/reimport of balanced fit4: one skin, 152 joints, 63 morph targets, 13,380 body vertices, 26,756 triangles, max four influences, zero unweighted. Previous parent and influence-truncation warnings absent. Five keyed frames over the diagnostic animation, one-to-one rest-derived vertex correspondence, max coordinate error relative to compressed native reference 7.78e-5 units (0.001063% rest height). Drivers are not portable via GLB; interpolated frames, Unity/VRChat runtime, humanoid mapping and UV/material work unverified. Next prioritize remaining native visual/pose issues and subsequent game asset usability.
+
+## Private storage
+Geometry_Lab_GL_RIG13N_shared_game_skinning_private.zip: 31 files, 10,242,796 bytes, SHA-256 1a7bda5297a0d1745711146c64d735274efeaea51e08a928c4c121d2097f3913. Includes four fit4 blends, reusable profile and checked application script, comparison metrics, GLB animation probe, diagnostic renders, logs and reproduction code. Actual local upload, expected Drive parent, shared=false, size and SHA-256 verified. Fresh readback byte-identical, all internal checksums passed and all four retrieved native blends opened with finite evaluated meshes in recorded Blender. Private index registration follows. No private links/geometry/images published.
