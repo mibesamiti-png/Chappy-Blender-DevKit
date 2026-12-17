@@ -1,0 +1,736 @@
+{
+  "freeze": "9f4a6ca47925427a2da380ff7dfd73d47ff806e4",
+  "records": [
+    {
+      "run_id": 45702576557,
+      "job_id": 139516220847,
+      "expected": "acquisition_failed",
+      "input": {
+        "id": 139516220847,
+        "name": "r13-seam-layout-frozen-holdout",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install separate CGAL oracle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Acquire publisher-checksum-verified Blender 4.4.3",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Generate frozen R13 R7 and native3 cases with Blender",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Independently validate R13 and preregistered quality gate",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 15
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          }
+        ]
+      },
+      "signal": "acquisition_failed",
+      "evidence": [
+        "Acquire publisher-checksum-verified Blender 4.4.3"
+      ],
+      "baseline": "undifferentiated_failure"
+    },
+    {
+      "run_id": 45702576557,
+      "job_id": 139516221626,
+      "expected": "acquisition_failed",
+      "input": {
+        "id": 139516221626,
+        "name": "applied-modeling-pilot-01-uv",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent geometry oracle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Acquire publisher-checksum-verified Blender 4.4.3",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Generate, save, reopen and render synthetic editable panels",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Run python -m applied01.audit --dir runs/applied01",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run python -m applied01.compare_uv --dir runs/applied01",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      "signal": "acquisition_failed",
+      "evidence": [
+        "Acquire publisher-checksum-verified Blender 4.4.3"
+      ],
+      "baseline": "undifferentiated_failure"
+    },
+    {
+      "run_id": 45702576557,
+      "job_id": 139516754511,
+      "expected": "research_step_failed",
+      "input": {
+        "id": 139516754511,
+        "name": "r19-boundary-normal-refinement",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run python -m pip install -r requirements-oracle.txt shapely==2.1.2",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run python -m cycles.r19.run --input runs/r19-input/ci-r18-raw.json --output runs/ci-r19.json",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      "signal": "research_step_failed",
+      "evidence": [
+        "Run python -m cycles.r19.run --input runs/r19-input/ci-r18-raw.json --output runs/ci-r19.json"
+      ],
+      "baseline": "undifferentiated_failure"
+    },
+    {
+      "run_id": 45702576557,
+      "job_id": 139516833261,
+      "expected": "skipped",
+      "input": {
+        "id": 139516833261,
+        "name": "r14-retrospective-uv-normal-audit",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "skipped",
+        "steps": null
+      },
+      "signal": "skipped",
+      "evidence": [],
+      "baseline": "skipped"
+    },
+    {
+      "run_id": 45702576557,
+      "job_id": 139516902319,
+      "expected": "job_passed",
+      "input": {
+        "id": 139516902319,
+        "name": "r22-visual-evidence-corrected",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent image validator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Acquire publisher-checksum-verified Blender 4.4.3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Render all frozen comparisons with Blender Cycles",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run python -m cycles.r22.verify --dir runs/r22",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Run python -m cycles.r22.exposure --dir runs/r22",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      "signal": "job_passed",
+      "evidence": [],
+      "baseline": "job_passed"
+    },
+    {
+      "run_id": 45532851996,
+      "job_id": 138932184536,
+      "expected": "acquisition_failed",
+      "input": {
+        "id": 138932184536,
+        "name": "applied-modeling-pilot-02-eyewear",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent geometry oracle",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Acquire publisher-checksum-verified Blender 4.4.3",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 5
+          },
+          {
+            "name": "Build editable eyewear and test native saved poses",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 6
+          },
+          {
+            "name": "Run python -m applied02.audit --dir runs/applied02",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 7
+          },
+          {
+            "name": "Run python -m applied02.contact_diagnostic --dir runs/applied02",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 8
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          }
+        ]
+      },
+      "signal": "acquisition_failed",
+      "evidence": [
+        "Acquire publisher-checksum-verified Blender 4.4.3"
+      ],
+      "baseline": "undifferentiated_failure"
+    },
+    {
+      "run_id": 45520668308,
+      "job_id": 138891772333,
+      "expected": "research_step_failed",
+      "input": {
+        "id": 138891772333,
+        "name": "r19-boundary-normal-refinement",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Run python -m pip install -r requirements-oracle.txt shapely==2.1.2",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run python -m cycles.r19.run --input runs/r19-input/ci-r18-raw.json --output runs/ci-r19.json",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 6
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "skipped",
+            "number": 13
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          }
+        ]
+      },
+      "signal": "research_step_failed",
+      "evidence": [
+        "Run python -m cycles.r19.run --input runs/r19-input/ci-r18-raw.json --output runs/ci-r19.json"
+      ],
+      "baseline": "undifferentiated_failure"
+    },
+    {
+      "run_id": 45524132560,
+      "job_id": 138903546091,
+      "expected": "job_passed",
+      "input": {
+        "id": 138903546091,
+        "name": "r22-visual-evidence-corrected",
+        "head_sha": null,
+        "run_attempt": null,
+        "status": "completed",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent image validator",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Acquire publisher-checksum-verified Blender 4.4.3",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run actions/download-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Render all frozen comparisons with Blender Cycles",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run python -m cycles.r22.verify --dir runs/r22",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Run python -m cycles.r22.exposure --dir runs/r22",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run actions/upload-artifact@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      },
+      "signal": "job_passed",
+      "evidence": [],
+      "baseline": "job_passed"
+    }
+  ],
+  "controls": [
+    {
+      "input": {
+        "status": "in_progress",
+        "conclusion": null,
+        "steps": []
+      },
+      "signal": "unknown",
+      "evidence": [],
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      "signal": "unknown",
+      "evidence": [],
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Run unit tests",
+            "conclusion": "failure"
+          }
+        ]
+      },
+      "signal": "unknown",
+      "evidence": [
+        "Run unit tests"
+      ],
+      "expected": "unknown"
+    },
+    {
+      "input": {
+        "status": "completed",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Acquire Blender",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Run unit tests",
+            "conclusion": "failure"
+          }
+        ]
+      },
+      "signal": "unknown",
+      "evidence": [
+        "Acquire Blender",
+        "Run unit tests"
+      ],
+      "expected": "unknown"
+    }
+  ],
+  "totals": {
+    "matched": 8,
+    "replay": 5,
+    "prospective": 3,
+    "baseline": 3,
+    "unknown": 0,
+    "controls": 4,
+    "job_list_calls": 4
+  },
+  "api_job_list_observations": [
+    {
+      "run_id": 45702576557,
+      "returned_jobs": 25,
+      "total_count": null
+    },
+    {
+      "run_id": 45532851996,
+      "returned_jobs": 20,
+      "total_count": null
+    },
+    {
+      "run_id": 45520668308,
+      "returned_jobs": 15,
+      "total_count": null
+    },
+    {
+      "run_id": 45524132560,
+      "returned_jobs": 18,
+      "total_count": null
+    }
+  ],
+  "actual_agent_metrics": null
+}

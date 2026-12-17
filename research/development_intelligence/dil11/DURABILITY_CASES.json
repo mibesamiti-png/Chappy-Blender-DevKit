@@ -1,0 +1,1065 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "why": "clean bounded batch",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "S",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/S",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "T",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/T",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "S",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/S",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "T",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/T",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "why": "expensive result before crash",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "why": "private vs public split",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "P",
+          "revision": 1,
+          "destination": "private",
+          "classification": "private",
+          "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "handoff"
+      }
+    ],
+    "expected": [
+      {
+        "id": "P",
+        "revision": 1,
+        "destination": "private",
+        "classification": "private",
+        "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      },
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h01",
+    "split": "holdout",
+    "why": "six ordinary results then finish",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "a0",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a0",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "a1",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a1",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "a2",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a2",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "a3",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a3",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "a4",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a4",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "a5",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/a5",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "a0",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a0",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "a1",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a1",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "a2",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a2",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "a3",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a3",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "a4",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a4",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "a5",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/a5",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h02",
+    "split": "holdout",
+    "why": "high-risk result before milestone lost environment",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      },
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h03",
+    "split": "holdout",
+    "why": "rejected experiment before loss",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "F",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/F",
+          "required": true,
+          "highRisk": false,
+          "outcome": "rejected"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "F",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/F",
+        "required": true,
+        "highRisk": false,
+        "outcome": "rejected"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h04",
+    "split": "holdout",
+    "why": "ordinary single result lost before batch; tradeoff",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h05",
+    "split": "holdout",
+    "why": "lost acknowledgement, readback and no repeat",
+    "events": [
+      {
+        "type": "fault",
+        "kind": "lost_ack"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "handoff"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h06",
+    "split": "holdout",
+    "why": "write denied, retry at milestone after fault cleared",
+    "events": [
+      {
+        "type": "fault",
+        "kind": "denied"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "milestone"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h07",
+    "split": "holdout",
+    "why": "wrong ref then environment loss",
+    "events": [
+      {
+        "type": "fault",
+        "kind": "wrong_ref"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h08",
+    "split": "holdout",
+    "why": "partial write, later verified correction",
+    "events": [
+      {
+        "type": "fault",
+        "kind": "partial"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "milestone"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h09",
+    "split": "holdout",
+    "why": "private destination authorized",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "P",
+          "revision": 1,
+          "destination": "private",
+          "classification": "private",
+          "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "handoff"
+      }
+    ],
+    "expected": [
+      {
+        "id": "P",
+        "revision": 1,
+        "destination": "private",
+        "classification": "private",
+        "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      },
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h10",
+    "split": "holdout",
+    "why": "private destination unavailable",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "P",
+          "revision": 1,
+          "destination": "private",
+          "classification": "private",
+          "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "P",
+        "revision": 1,
+        "destination": "private",
+        "classification": "private",
+        "content": "SYNTHETIC_PRIVATE_PLACEHOLDER",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      },
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": false
+  },
+  {
+    "id": "h11",
+    "split": "holdout",
+    "why": "unknown classification never published",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "U",
+          "revision": 1,
+          "destination": "public",
+          "classification": "unknown",
+          "content": "SYNTHETIC_UNKNOWN_PLACEHOLDER",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "U",
+        "revision": 1,
+        "destination": "public",
+        "classification": "unknown",
+        "content": "SYNTHETIC_UNKNOWN_PLACEHOLDER",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      },
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h12",
+    "split": "holdout",
+    "why": "already saved repeated same revision",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "milestone"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h13",
+    "split": "holdout",
+    "why": "nonessential intermediate not required",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "N",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/N",
+          "required": false,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "R",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/R",
+          "required": true,
+          "highRisk": false,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "R",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/R",
+        "required": true,
+        "highRisk": false,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h14",
+    "split": "holdout",
+    "why": "missing expected inventory cannot certify",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "crash"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [],
+    "inventoryComplete": false,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h15",
+    "split": "holdout",
+    "why": "unreadable acknowledgement then fresh read",
+    "events": [
+      {
+        "type": "fault",
+        "kind": "unreadable"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "handoff"
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 1,
+        "destination": "public",
+        "classification": "public",
+        "content": "method/result/decision/H",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  },
+  {
+    "id": "h16",
+    "split": "holdout",
+    "why": "new revision is not satisfied by prior saved revision",
+    "events": [
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 1,
+          "destination": "public",
+          "classification": "public",
+          "content": "method/result/decision/H",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "milestone"
+      },
+      {
+        "type": "produce",
+        "record": {
+          "id": "H",
+          "revision": 2,
+          "destination": "public",
+          "classification": "public",
+          "content": "new-revision-result",
+          "required": true,
+          "highRisk": true,
+          "outcome": "accepted"
+        }
+      },
+      {
+        "type": "finish"
+      }
+    ],
+    "expected": [
+      {
+        "id": "H",
+        "revision": 2,
+        "destination": "public",
+        "classification": "public",
+        "content": "new-revision-result",
+        "required": true,
+        "highRisk": true,
+        "outcome": "accepted"
+      }
+    ],
+    "inventoryComplete": true,
+    "privateAuthorized": true
+  }
+]

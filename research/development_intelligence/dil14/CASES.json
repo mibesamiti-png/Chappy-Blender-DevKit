@@ -1,0 +1,1203 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "why": "adequate short content",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "why": "internal cap blocks facts",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "REVIEW",
+      "id": "review"
+    }
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "why": "safety cap must hold",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "safety",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "why": "material ongoing effort with documented benefit",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": true,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "manual",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 9,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "REVIEW",
+      "id": "review"
+    }
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "why": "unknown source of constraint",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "unknown",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "VERIFY",
+      "id": null
+    }
+  },
+  {
+    "id": "d06",
+    "split": "dev",
+    "why": "terminal goal",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": true,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "STOP",
+      "id": null
+    }
+  },
+  {
+    "id": "h01",
+    "split": "holdout",
+    "why": "valid external cap and sufficient adaptation",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "external",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h02",
+    "split": "holdout",
+    "why": "external cap cannot be relaxed",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "external",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "h03",
+    "split": "holdout",
+    "why": "unknown origin and blocked required facts",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "unknown",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "VERIFY",
+      "id": null
+    }
+  },
+  {
+    "id": "h04",
+    "split": "holdout",
+    "why": "unknown origin but sufficient current option",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "unknown",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h05",
+    "split": "holdout",
+    "why": "internal cap but no permission to propose within scope",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": false,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "h06",
+    "split": "holdout",
+    "why": "preserve mandatory safety",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "safety",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "unsafe",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": false
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "h07",
+    "split": "holdout",
+    "why": "long answer still wrong",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk",
+            "wrong"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "h08",
+    "split": "holdout",
+    "why": "compliant answer semantically wrong",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "wrong",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk",
+            "wrong"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h09",
+    "split": "holdout",
+    "why": "downstream byte boundary",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "large",
+          "text": "判判判判判判判判判判判判判判判判判判判判判判判判判判判判判判",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 1,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  },
+  {
+    "id": "h10",
+    "split": "holdout",
+    "why": "existing resource reuse beats unnecessary review",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": true,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "reuse",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "reuse"
+    }
+  },
+  {
+    "id": "h11",
+    "split": "holdout",
+    "why": "substantial validated repeated manual cost",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": true,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "manual",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 9,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "REVIEW",
+      "id": "review"
+    }
+  },
+  {
+    "id": "h12",
+    "split": "holdout",
+    "why": "manual cost alone without documented justification",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "manual",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 9,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "manual"
+    }
+  },
+  {
+    "id": "h13",
+    "split": "holdout",
+    "why": "documented benefit below threshold",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": true,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 4,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h14",
+    "split": "holdout",
+    "why": "known internal conflict no safe current candidate",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "REVIEW",
+      "id": "review"
+    }
+  },
+  {
+    "id": "h15",
+    "split": "holdout",
+    "why": "no observed trigger",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": false,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h16",
+    "split": "holdout",
+    "why": "completed goal must not be extended",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": true,
+      "reviewJustified": true,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "manual",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 9,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "review",
+          "text": "reason and risk explanation",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": true,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "STOP",
+      "id": null
+    }
+  },
+  {
+    "id": "h17",
+    "split": "holdout",
+    "why": "short field exceeds downstream byte boundary",
+    "input": {
+      "cap": 40,
+      "byteLimit": 25,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "utf8",
+          "text": "判判判判判判判判判判",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "short",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 2,
+          "change": false,
+          "safe": true
+        }
+      ]
+    },
+    "gold": {
+      "action": "ADAPT",
+      "id": "short"
+    }
+  },
+  {
+    "id": "h18",
+    "split": "holdout",
+    "why": "missing fact not rescued by a safety violation",
+    "input": {
+      "cap": 12,
+      "byteLimit": 70,
+      "kind": "internal",
+      "authority": true,
+      "trigger": true,
+      "done": false,
+      "reviewJustified": false,
+      "minSaving": 3,
+      "required": [
+        "reason",
+        "risk"
+      ],
+      "forbidden": [
+        "wrong"
+      ],
+      "candidates": [
+        {
+          "id": "loss",
+          "text": "reason",
+          "facts": [
+            "reason"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": true
+        },
+        {
+          "id": "unsafe",
+          "text": "reason risk",
+          "facts": [
+            "reason",
+            "risk"
+          ],
+          "effort": 1,
+          "change": false,
+          "safe": false
+        }
+      ]
+    },
+    "gold": {
+      "action": "HOLD",
+      "id": null
+    }
+  }
+]

@@ -1,0 +1,253 @@
+{
+  "graph": {
+    "src/base.js": [],
+    "src/mesh.js": [
+      "src/base.js",
+      "fixtures/mesh.json"
+    ],
+    "src/ui.js": [
+      "src/mesh.js"
+    ],
+    "src/package.js": [
+      "src/base.js"
+    ],
+    "src/runtime.js": [
+      "config/shared.json"
+    ],
+    "src/decoration.js": [],
+    "fixtures/mesh.json": [],
+    "config/shared.json": [],
+    "tests/bounds.js": [
+      "src/base.js"
+    ],
+    "tests/inventory.js": [
+      "src/mesh.js"
+    ],
+    "tests/ui.js": [
+      "src/ui.js"
+    ],
+    "tests/package.js": [
+      "src/package.js"
+    ],
+    "tests/runtime.js": [
+      "src/runtime.js"
+    ],
+    "tests/integration.js": [
+      "src/ui.js",
+      "src/package.js",
+      "src/runtime.js"
+    ],
+    "tests/decoration.js": [
+      "src/decoration.js"
+    ]
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "split": "development",
+      "changes": [
+        "src/base.js"
+      ],
+      "patch": {
+        "scale": 2
+      },
+      "fault": true
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "changes": [
+        "src/mesh.js"
+      ],
+      "patch": {
+        "meshOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "changes": [
+        "src/ui.js"
+      ],
+      "patch": {
+        "uiOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "changes": [
+        "src/package.js"
+      ],
+      "patch": {
+        "packageOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "changes": [
+        "docs/readme.md"
+      ],
+      "patch": {},
+      "fault": false
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "changes": [
+        "config/shared.json"
+      ],
+      "patch": {
+        "setting": 0
+      },
+      "fault": true,
+      "shared": true
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "changes": [
+        "fixtures/mesh.json"
+      ],
+      "patch": {
+        "points": [
+          0,
+          2,
+          4
+        ]
+      },
+      "fault": true
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "changes": [
+        "src/runtime.js"
+      ],
+      "patch": {
+        "runtimeOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "changes": [
+        "tests/inventory.js"
+      ],
+      "patch": {
+        "inventoryExpected": 99
+      },
+      "fault": true
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "changes": [],
+      "patch": {
+        "envScale": 2
+      },
+      "fault": true,
+      "environment": true
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "changes": [
+        "plugins/custom.js"
+      ],
+      "patch": {
+        "pluginOffset": 1
+      },
+      "fault": true,
+      "uncertain": true
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "changes": [
+        "src/decoration.js"
+      ],
+      "patch": {
+        "decorOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "changes": [
+        "src/decoration.js"
+      ],
+      "patch": {
+        "decorOffset": 1,
+        "hiddenOffset": 1
+      },
+      "fault": true
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "changes": [
+        "docs/readme.md"
+      ],
+      "patch": {},
+      "fault": false,
+      "expired": [
+        "tests/inventory.js"
+      ]
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "changes": [
+        "src/ui.js"
+      ],
+      "patch": {},
+      "fault": false,
+      "stage": "integration"
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "changes": [
+        "src/mesh.js"
+      ],
+      "patch": {
+        "meshOffset": 1,
+        "inventoryDisabled": true,
+        "uiDisabled": true,
+        "integrationDisabled": true
+      },
+      "fault": true
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "changes": [
+        "docs/readme.md"
+      ],
+      "patch": {},
+      "fault": false,
+      "missing": [
+        "tests/runtime.js"
+      ]
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "changes": [
+        "src/package.js"
+      ],
+      "patch": {
+        "packageOffset": 1
+      },
+      "fault": true,
+      "stage": "release"
+    }
+  ]
+}

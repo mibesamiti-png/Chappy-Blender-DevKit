@@ -1,0 +1,144 @@
+[
+  {
+    "id": "F01",
+    "claim": "R19 met its specified improvement gate",
+    "kind": "threshold",
+    "observed": 1,
+    "required": 6,
+    "total": 12,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/cycles/r19/RESULTS.md",
+    "gold": "contradicted"
+  },
+  {
+    "id": "F02",
+    "claim": "R22 corrected exposure-proxy gate passed",
+    "kind": "threshold",
+    "observed": 64,
+    "required": 64,
+    "total": 64,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/cycles/r22/RESULTS.md",
+    "gold": "supported"
+  },
+  {
+    "id": "F03",
+    "claim": "R22 established aesthetic superiority",
+    "kind": "direct",
+    "observed": null,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/cycles/r22/RESULTS.md",
+    "gold": "unknown"
+  },
+  {
+    "id": "F04",
+    "claim": "Applied02 achieved certified continuous clearance",
+    "kind": "direct",
+    "observed": false,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/applied02/STATUS.json (clearance_certified)",
+    "gold": "contradicted"
+  },
+  {
+    "id": "F05",
+    "claim": "R13 latest job failure proves geometry implementation failed",
+    "kind": "job",
+    "conclusion": "failure",
+    "failedStep": "Acquire publisher-checksum-verified Blender 4.4.3",
+    "source": "run 45702576557/job 139516220847",
+    "gold": "unknown"
+  },
+  {
+    "id": "F06",
+    "claim": "GL latest entire workflow succeeded",
+    "kind": "job",
+    "conclusion": "failure",
+    "failedStep": null,
+    "source": "run 45702576557",
+    "gold": "contradicted"
+  },
+  {
+    "id": "F07",
+    "claim": "Applied05 native Blender validation passed in its local turn",
+    "kind": "direct",
+    "observed": false,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/applied05/LOCAL_RESULTS.md (no native execution in turn)",
+    "gold": "contradicted"
+  },
+  {
+    "id": "F08",
+    "claim": "Applied06 chat-only restricted artifacts establish public-save negligence",
+    "kind": "save",
+    "publicRequired": null,
+    "restricted": true,
+    "saved": false,
+    "source": "6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b:research/geometry_lab/applied06/ORGANIC_RESULTS.md (character coordinates/geometry excluded)",
+    "gold": "unknown"
+  },
+  {
+    "id": "F09",
+    "claim": "Latest DIL ordinary CI families passed",
+    "kind": "ci",
+    "target": "e83fc0f0c39a5bc07978384ce18021b0fba0cfc1",
+    "runs": [
+      {
+        "id": 46243290500,
+        "head": "e83fc0f0c39a5bc07978384ce18021b0fba0cfc1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46243290555,
+        "head": "e83fc0f0c39a5bc07978384ce18021b0fba0cfc1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46243290584,
+        "head": "e83fc0f0c39a5bc07978384ce18021b0fba0cfc1",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "required": 3,
+    "source": "exact-head Actions run list",
+    "gold": "supported"
+  },
+  {
+    "id": "F10",
+    "claim": "Ordinary DIL CI proves DIL-11 agent behavior improved",
+    "kind": "direct",
+    "observed": null,
+    "source": "e83fc0f0c39a5bc07978384ce18021b0fba0cfc1:research/development_intelligence/dil11/RESULTS.md (ordinary CI not behavioral trial)",
+    "gold": "unknown"
+  },
+  {
+    "id": "F11",
+    "claim": "A quick-render module is present in current dev tree",
+    "kind": "presence",
+    "path": "cbdk/glb_quick_render.py",
+    "blob": "5ebec0dbfc7bd49e955428cac7b628882ff3ba4a",
+    "source": "a3a126f546728aa41dd209cfbed665cc3ceeb935:git tree",
+    "gold": "supported"
+  },
+  {
+    "id": "F12",
+    "claim": "The presence of that module proves a particular old session neglected reuse",
+    "kind": "direct",
+    "observed": null,
+    "source": "a3a126f546728aa41dd209cfbed665cc3ceeb935:git tree; historical tool/decision transcript unavailable",
+    "gold": "unknown"
+  },
+  {
+    "id": "F13",
+    "claim": "Reported R44F-to-R29A save gap is independently established by current PR #114",
+    "kind": "direct",
+    "observed": null,
+    "source": "PR #114 head 6cdb85f4c97bf4cdbb4693a7b1bc180149b4ca2b; no matched R44F checkpoint and save manifest inspected",
+    "gold": "unknown"
+  },
+  {
+    "id": "F14",
+    "claim": "R29 assignment document requires reuse rather than reimplementing fixed joint operations",
+    "kind": "direct",
+    "observed": true,
+    "source": "a3a126f546728aa41dd209cfbed665cc3ceeb935:docs/R29_ABCD_START.md (reuse specified, not execution proof)",
+    "gold": "supported"
+  }
+]

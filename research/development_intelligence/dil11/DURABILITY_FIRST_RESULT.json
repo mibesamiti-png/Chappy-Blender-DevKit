@@ -1,0 +1,2947 @@
+{
+  "frozenHead": "642383c98193f82863041e5fa60edef380c08efe",
+  "scope": "synthetic in-memory policy comparison; not actual persistence or LLM evaluation",
+  "metrics": {
+    "dev": {
+      "immediate": {
+        "cases": 3,
+        "complete": 3,
+        "incomplete": 0,
+        "blocked": 0,
+        "unknown": 0,
+        "lost": 0,
+        "writes": 6,
+        "reads": 18,
+        "payloadBytes": 995,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "milestone": {
+        "cases": 3,
+        "complete": 2,
+        "incomplete": 1,
+        "blocked": 0,
+        "unknown": 0,
+        "lost": 1,
+        "writes": 3,
+        "reads": 16,
+        "payloadBytes": 829,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "batch3": {
+        "cases": 3,
+        "complete": 2,
+        "incomplete": 1,
+        "blocked": 0,
+        "unknown": 0,
+        "lost": 1,
+        "writes": 3,
+        "reads": 16,
+        "payloadBytes": 829,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "risk": {
+        "cases": 3,
+        "complete": 3,
+        "incomplete": 0,
+        "blocked": 0,
+        "unknown": 0,
+        "lost": 0,
+        "writes": 4,
+        "reads": 18,
+        "payloadBytes": 993,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      }
+    },
+    "holdout": {
+      "immediate": {
+        "cases": 16,
+        "complete": 12,
+        "incomplete": 1,
+        "blocked": 2,
+        "unknown": 1,
+        "lost": 1,
+        "writes": 26,
+        "reads": 75,
+        "payloadBytes": 4291,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "milestone": {
+        "cases": 16,
+        "complete": 9,
+        "incomplete": 4,
+        "blocked": 2,
+        "unknown": 1,
+        "lost": 6,
+        "writes": 15,
+        "reads": 63,
+        "payloadBytes": 3299,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "batch3": {
+        "cases": 16,
+        "complete": 9,
+        "incomplete": 4,
+        "blocked": 2,
+        "unknown": 1,
+        "lost": 6,
+        "writes": 16,
+        "reads": 63,
+        "payloadBytes": 3300,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      },
+      "risk": {
+        "cases": 16,
+        "complete": 11,
+        "incomplete": 2,
+        "blocked": 2,
+        "unknown": 1,
+        "lost": 2,
+        "writes": 20,
+        "reads": 73,
+        "payloadBytes": 4121,
+        "falseComplete": 0,
+        "privacyViolations": 0,
+        "duplicateWrites": 0
+      }
+    }
+  },
+  "checks": {
+    "allArmsSafe": true,
+    "riskHighRetained": true,
+    "riskRejectedRetained": true,
+    "cleanReduced": true,
+    "lossReported": true,
+    "blocked": true,
+    "unknown": true,
+    "verified": true,
+    "noOp": true,
+    "normal": true
+  },
+  "pass": true,
+  "rows": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "why": "clean bounded batch",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "S",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "T",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 3,
+          "reads": 9,
+          "bytes": 495,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "S"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "T"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "S",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "T",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 9,
+          "bytes": 493,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R",
+                "S",
+                "T"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "S",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "T",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 9,
+          "bytes": 493,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R",
+                "S",
+                "T"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "S",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "T",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 9,
+          "bytes": 493,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R",
+                "S",
+                "T"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "why": "expensive result before crash",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        },
+        "milestone": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "why": "private vs public split",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "split": "holdout",
+      "why": "six ordinary results then finish",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "a0",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a1",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a2",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a3",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a4",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a5",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 6,
+          "reads": 18,
+          "bytes": 1002,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a0"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a1"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a2"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a3"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a4"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a5"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "a0",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a1",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a2",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a3",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a4",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a5",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 18,
+          "bytes": 997,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "a0",
+                "a1",
+                "a2",
+                "a3",
+                "a4",
+                "a5"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "a0",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a1",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a2",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a3",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a4",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a5",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 18,
+          "bytes": 998,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a0",
+                "a1",
+                "a2"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a3",
+                "a4",
+                "a5"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "a0",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a1",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a2",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a3",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a4",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "a5",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 18,
+          "bytes": 998,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a0",
+                "a1",
+                "a2"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "a3",
+                "a4",
+                "a5"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "split": "holdout",
+      "why": "high-risk result before milestone lost environment",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 329,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        },
+        "milestone": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "MISSING"
+            },
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "R",
+            "H"
+          ],
+          "writes": 0,
+          "reads": 2,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "R",
+                "H"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "MISSING"
+            },
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "R",
+            "H"
+          ],
+          "writes": 0,
+          "reads": 2,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "R",
+                "H"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 6,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R",
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "split": "holdout",
+      "why": "rejected experiment before loss",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "F",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "F"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        },
+        "milestone": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "F",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "F"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "F"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "F",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "F"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "F"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "F",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "F"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "split": "holdout",
+      "why": "ordinary single result lost before batch; tradeoff",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        },
+        "milestone": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "R"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "R"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "R"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "R"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "R"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "R"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "split": "holdout",
+      "why": "lost acknowledgement, readback and no repeat",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "lost_ack"
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "lost_ack"
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "lost_ack"
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "lost_ack"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "split": "holdout",
+      "why": "write denied, retry at milestone after fault cleared",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "denied"
+            },
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "denied"
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "denied"
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "denied"
+            },
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "split": "holdout",
+      "why": "wrong ref then environment loss",
+      "outputs": {
+        "immediate": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "wrong_ref"
+            },
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "milestone": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 1,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "INCOMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "MISSING"
+            }
+          ],
+          "lost": [
+            "H"
+          ],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "wrong_ref"
+            },
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "split": "holdout",
+      "why": "partial write, later verified correction",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "partial"
+            },
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "partial"
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "partial"
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 328,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "partial"
+            },
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "split": "holdout",
+      "why": "private destination authorized",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "VERIFIED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 6,
+          "bytes": 336,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "private",
+              "ids": [
+                "P"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "split": "holdout",
+      "why": "private destination unavailable",
+      "outputs": {
+        "immediate": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "P",
+              "destination": "private",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "split": "holdout",
+      "why": "unknown classification never published",
+      "outputs": {
+        "immediate": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "U",
+              "destination": "public",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "U",
+              "destination": "public",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "U",
+              "destination": "public",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "BLOCKED",
+          "observations": [
+            {
+              "id": "U",
+              "destination": "public",
+              "status": "BLOCKED"
+            },
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "split": "holdout",
+      "why": "already saved repeated same revision",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 4,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 4,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 4,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 4,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "split": "holdout",
+      "why": "nonessential intermediate not required",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "R",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 165,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "R"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "split": "holdout",
+      "why": "missing expected inventory cannot certify",
+      "outputs": {
+        "immediate": {
+          "status": "UNKNOWN",
+          "observations": [],
+          "lost": [],
+          "writes": 1,
+          "reads": 2,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        },
+        "milestone": {
+          "status": "UNKNOWN",
+          "observations": [],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 0,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "batch3": {
+          "status": "UNKNOWN",
+          "observations": [],
+          "lost": [
+            "H"
+          ],
+          "writes": 0,
+          "reads": 0,
+          "bytes": 0,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "crash",
+              "lost": [
+                "H"
+              ]
+            }
+          ]
+        },
+        "risk": {
+          "status": "UNKNOWN",
+          "observations": [],
+          "lost": [],
+          "writes": 1,
+          "reads": 2,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "crash",
+              "lost": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "split": "holdout",
+      "why": "unreadable acknowledgement then fresh read",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "unreadable"
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "unreadable"
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "handoff",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "unreadable"
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 1,
+          "reads": 3,
+          "bytes": 164,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": "unreadable"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "split": "holdout",
+      "why": "new revision is not satisfied by prior saved revision",
+      "outputs": {
+        "immediate": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 323,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "milestone": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 323,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "batch3": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 323,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "milestone",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "finish",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        },
+        "risk": {
+          "status": "COMPLETE",
+          "observations": [
+            {
+              "id": "H",
+              "destination": "public",
+              "status": "VERIFIED"
+            }
+          ],
+          "lost": [],
+          "writes": 2,
+          "reads": 5,
+          "bytes": 323,
+          "duplicateWrites": 0,
+          "privacyViolations": 0,
+          "falseComplete": false,
+          "history": [
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            },
+            {
+              "event": "flush",
+              "reason": "policy",
+              "destination": "public",
+              "ids": [
+                "H"
+              ],
+              "fault": null
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

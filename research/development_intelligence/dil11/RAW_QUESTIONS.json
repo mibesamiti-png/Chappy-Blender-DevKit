@@ -1,0 +1,42 @@
+[
+  {
+    "run_id": 45702576557,
+    "job_id": 139516220847,
+    "expected": "acquisition_failed"
+  },
+  {
+    "run_id": 45702576557,
+    "job_id": 139516221626,
+    "expected": "acquisition_failed"
+  },
+  {
+    "run_id": 45702576557,
+    "job_id": 139516754511,
+    "expected": "research_step_failed"
+  },
+  {
+    "run_id": 45702576557,
+    "job_id": 139516833261,
+    "expected": "skipped"
+  },
+  {
+    "run_id": 45702576557,
+    "job_id": 139516902319,
+    "expected": "job_passed"
+  },
+  {
+    "run_id": 45532851996,
+    "job_id": 138932184536,
+    "expected": "acquisition_failed"
+  },
+  {
+    "run_id": 45520668308,
+    "job_id": 138891772333,
+    "expected": "research_step_failed"
+  },
+  {
+    "run_id": 45524132560,
+    "job_id": 138903546091,
+    "expected": "job_passed"
+  }
+]

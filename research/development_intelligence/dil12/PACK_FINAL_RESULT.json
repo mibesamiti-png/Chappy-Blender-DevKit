@@ -1,0 +1,209 @@
+{
+  "source": {
+    "head": "33305a1ccccbcb88ef55a3d7a60ebed0d2afc3d3",
+    "run_id": 46355141742,
+    "job_id": 141637393717,
+    "attempt": 1,
+    "artifacts": [
+      {
+        "id": 15348476764,
+        "name": "dil12-packing-33305a1ccccbcb88ef55a3d7a60ebed0d2afc3d3",
+        "size": 347428,
+        "expired": false
+      }
+    ]
+  },
+  "runs": [
+    {
+      "id": 46355141847,
+      "name": "CBDK durable handoff",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46355141776,
+      "name": "CBDK offline 3D browser interaction smoke",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46355141792,
+      "name": "CBDK Python tests",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46355141742,
+      "name": "DIL-12 isolated native regression experiment",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "context": {
+    "head": "95117011924588a7b57758a4d26d7564859539bd",
+    "affinity": 4,
+    "versions": [
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "logical_cores": 4
+  },
+  "resources": {
+    "affinity": 4,
+    "cgroup_v2": [
+      {
+        "cpu.max": "max 100000",
+        "depth": 2,
+        "memory.current": "415076352",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "max"
+      },
+      {
+        "cpu.max": "max 100000",
+        "depth": 1,
+        "memory.current": "1233784832",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0",
+        "memory.max": "max"
+      },
+      {
+        "cpu.max": null,
+        "depth": 0,
+        "memory.current": null,
+        "memory.events": null,
+        "memory.max": null
+      }
+    ],
+    "logical_cores": 4
+  },
+  "result": {
+    "arms": {
+      "parallel": {
+        "wall_seconds": 83.344231348,
+        "child_cpu_seconds": 226.917411,
+        "parent_cpu_seconds": 2.043681,
+        "memory": {
+          "sample_count": 1626,
+          "peak_descendant_rss_sum_kib": 698276,
+          "peak_observed_descendants": 4,
+          "min_host_available_kib": 14788916,
+          "sample_interval_seconds": 0.05
+        },
+        "rows": [
+          {
+            "version": "3.11",
+            "seconds": 83.321747617,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.12",
+            "seconds": 65.381661757,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.13",
+            "seconds": 80.307895715,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          }
+        ]
+      },
+      "two": {
+        "wall_seconds": 100.49011613000002,
+        "child_cpu_seconds": 162.80880100000002,
+        "parent_cpu_seconds": 1.8573510000000004,
+        "memory": {
+          "sample_count": 1974,
+          "peak_descendant_rss_sum_kib": 449232,
+          "peak_observed_descendants": 3,
+          "min_host_available_kib": 15034348,
+          "sample_interval_seconds": 0.05
+        },
+        "rows": [
+          {
+            "version": "3.11",
+            "seconds": 51.41986381000001,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.12",
+            "seconds": 62.48889403999999,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.13",
+            "seconds": 49.01658575899998,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          }
+        ]
+      },
+      "serial": {
+        "wall_seconds": 162.94900116399998,
+        "child_cpu_seconds": 162.74646500000006,
+        "parent_cpu_seconds": 1.9651309999999995,
+        "memory": {
+          "sample_count": 3218,
+          "peak_descendant_rss_sum_kib": 272372,
+          "peak_observed_descendants": 2,
+          "min_host_available_kib": 15191416,
+          "sample_interval_seconds": 0.05
+        },
+        "rows": [
+          {
+            "version": "3.11",
+            "seconds": 51.228258032000014,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.12",
+            "seconds": 62.49287316499999,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          },
+          {
+            "version": "3.13",
+            "seconds": 49.166728862000014,
+            "tests": 1415,
+            "outcome": "OK (skipped=7)",
+            "recognized_rows": 1357,
+            "rows_sha256": "55b8ce111daf3abcefe2e3ea3180ac2c22a0ef730f92b952f8e65c6f3506f2c8",
+            "exit_code": 0
+          }
+        ]
+      }
+    },
+    "same_version_outcomes_match": true,
+    "worktree_prep_seconds": 0.6610640829999994,
+    "scope": "one round, same runner, no actual separate-runner counterfactual; preparation excluded"
+  }
+}

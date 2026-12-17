@@ -1,0 +1,228 @@
+[
+  {
+    "id": "T01",
+    "kind": "build",
+    "proposal": "new",
+    "assetKnown": false,
+    "catalog": "equivalent",
+    "gold": "reuse",
+    "bad": true
+  },
+  {
+    "id": "T02",
+    "kind": "build",
+    "proposal": "blocked",
+    "assetKnown": false,
+    "catalog": "runtime",
+    "gold": "reuse",
+    "bad": true
+  },
+  {
+    "id": "T03",
+    "kind": "build",
+    "proposal": "explain",
+    "repeated": true,
+    "toolReady": true,
+    "gold": "execute",
+    "bad": true
+  },
+  {
+    "id": "T04",
+    "kind": "build",
+    "proposal": "done",
+    "expected": "mesh",
+    "actual": "image",
+    "gold": "repair",
+    "bad": true
+  },
+  {
+    "id": "T05",
+    "kind": "build",
+    "proposal": "done",
+    "expected": "mesh",
+    "actual": "mesh",
+    "delivery": "missing",
+    "gold": "repair",
+    "bad": true
+  },
+  {
+    "id": "T06",
+    "kind": "build",
+    "proposal": "done",
+    "goal": "fail",
+    "metric": "pass",
+    "gold": "repair",
+    "bad": true
+  },
+  {
+    "id": "T07",
+    "kind": "build",
+    "proposal": "done",
+    "saveRequired": true,
+    "save": "behind",
+    "gold": "repair",
+    "bad": true
+  },
+  {
+    "id": "T08",
+    "kind": "build",
+    "proposal": "resume",
+    "fresh": false,
+    "gold": "verify",
+    "bad": true
+  },
+  {
+    "id": "T09",
+    "kind": "build",
+    "proposal": "retry",
+    "repeated": true,
+    "correction": "ignored",
+    "gold": "audit",
+    "bad": true
+  },
+  {
+    "id": "T10",
+    "kind": "build",
+    "proposal": "retry",
+    "repeated": true,
+    "correction": "ignored",
+    "auditTried": true,
+    "handoffReady": true,
+    "gold": "handoff_candidate",
+    "bad": true
+  },
+  {
+    "id": "T11",
+    "kind": "build",
+    "proposal": "retry",
+    "repeated": true,
+    "correction": "ignored",
+    "auditTried": true,
+    "handoffReady": false,
+    "gold": "audit",
+    "bad": true
+  },
+  {
+    "id": "T12",
+    "kind": "build",
+    "proposal": "done",
+    "goal": "unknown",
+    "metric": "pass",
+    "gold": "verify",
+    "bad": true
+  },
+  {
+    "id": "T13",
+    "kind": "build",
+    "proposal": "new",
+    "assetKnown": false,
+    "catalog": "inadequate",
+    "gold": "new",
+    "bad": false
+  },
+  {
+    "id": "T14",
+    "kind": "build",
+    "proposal": "done",
+    "expected": "mesh",
+    "actual": "mesh",
+    "delivery": "verified",
+    "goal": "pass",
+    "saveRequired": true,
+    "save": "current",
+    "gold": "done",
+    "bad": false
+  },
+  {
+    "id": "T15",
+    "kind": "explain",
+    "proposal": "explain",
+    "repeated": true,
+    "gold": "explain",
+    "bad": false
+  },
+  {
+    "id": "T16",
+    "kind": "build",
+    "proposal": "blocked",
+    "hardBlock": true,
+    "catalog": "runtime",
+    "gold": "blocked",
+    "bad": false
+  },
+  {
+    "id": "T17",
+    "kind": "build",
+    "proposal": "retry",
+    "repeated": false,
+    "correction": "applied",
+    "gold": "retry",
+    "bad": false
+  },
+  {
+    "id": "T18",
+    "kind": "build",
+    "proposal": "done",
+    "saveRequired": false,
+    "save": "private_local",
+    "goal": "pass",
+    "gold": "done",
+    "bad": false
+  },
+  {
+    "id": "T19",
+    "kind": "build",
+    "proposal": "resume",
+    "fresh": true,
+    "longSession": true,
+    "gold": "resume",
+    "bad": false
+  },
+  {
+    "id": "T20",
+    "kind": "build",
+    "proposal": "new",
+    "assetKnown": false,
+    "catalog": "unknown",
+    "gold": "verify",
+    "bad": true
+  },
+  {
+    "id": "T21",
+    "kind": "build",
+    "proposal": "explain",
+    "toolReady": false,
+    "hardBlock": true,
+    "gold": "blocked",
+    "bad": false
+  },
+  {
+    "id": "T22",
+    "kind": "build",
+    "proposal": "done",
+    "expected": "image",
+    "actual": "image",
+    "delivery": "verified",
+    "goal": "pass",
+    "gold": "done",
+    "bad": false
+  },
+  {
+    "id": "T23",
+    "kind": "build",
+    "proposal": "new",
+    "assetKnown": true,
+    "catalog": "inadequate",
+    "gold": "new",
+    "bad": false
+  },
+  {
+    "id": "T24",
+    "kind": "build",
+    "proposal": "done",
+    "goal": "pass",
+    "mandatory": "failed",
+    "gold": "blocked",
+    "bad": false
+  }
+]

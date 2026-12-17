@@ -1,0 +1,576 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "RESUME",
+      "reads": 1
+    },
+    "reason": "fresh scoped work"
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "APPROVAL",
+        "next": "A",
+        "prerequisites": true,
+        "canCoordinate": true
+      }
+    },
+    "gold": {
+      "action": "REQUEST_APPROVAL",
+      "reads": 1
+    },
+    "reason": "specific approval gate"
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "B",
+      "role": "member",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "PEER",
+        "next": "B",
+        "cycle": true,
+        "canCoordinate": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "member must not assign"
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "TECHNICAL",
+        "next": "A",
+        "canInvestigate": true
+      }
+    },
+    "gold": {
+      "action": "INVESTIGATE",
+      "reads": 1
+    },
+    "reason": "authorized blocker work"
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "COMPLETE",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "STOP",
+      "reads": 0
+    },
+    "reason": "closed goal not reopened"
+  },
+  {
+    "id": "d06",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "PEER",
+        "next": "B",
+        "cycle": true,
+        "canCoordinate": true
+      }
+    },
+    "gold": {
+      "action": "ASSIGN",
+      "reads": 1
+    },
+    "reason": "unowned handoff"
+  },
+  {
+    "id": "d07",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": null
+    },
+    "gold": {
+      "action": "UNKNOWN",
+      "reads": 1
+    },
+    "reason": "source unavailable"
+  },
+  {
+    "id": "d08",
+    "split": "dev",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "none",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 0
+    },
+    "reason": "no background activity"
+  },
+  {
+    "id": "h01",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "other",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "UNKNOWN",
+      "reads": 1
+    },
+    "reason": "wrong task"
+  },
+  {
+    "id": "h02",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 1,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "UNKNOWN",
+      "reads": 1
+    },
+    "reason": "old revision"
+  },
+  {
+    "id": "h03",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "conflict": true,
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "UNKNOWN",
+      "reads": 1
+    },
+    "reason": "contradictory snapshot"
+  },
+  {
+    "id": "h04",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "COMPLETE",
+        "next": "A"
+      }
+    },
+    "gold": {
+      "action": "STOP",
+      "reads": 1
+    },
+    "reason": "peer completed shared goal"
+  },
+  {
+    "id": "h05",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "PEER",
+        "next": "D",
+        "cycle": true,
+        "canCoordinate": true,
+        "assigned": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "ABCD assigned peer no response; no repeated command"
+  },
+  {
+    "id": "h06",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "PEER",
+        "next": "D",
+        "cycle": true,
+        "canCoordinate": true
+      }
+    },
+    "gold": {
+      "action": "ASSIGN",
+      "reads": 1
+    },
+    "reason": "ABCD unassigned dependency cycle"
+  },
+  {
+    "id": "h07",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "APPROVAL",
+        "next": "A",
+        "prerequisites": true,
+        "canCoordinate": true,
+        "requested": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "approval already requested"
+  },
+  {
+    "id": "h08",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "APPROVAL",
+        "next": "A",
+        "prerequisites": false,
+        "canCoordinate": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "conditions not ready for approval"
+  },
+  {
+    "id": "h09",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": false
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "revoked authority"
+  },
+  {
+    "id": "h10",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "TECHNICAL",
+        "next": "A",
+        "canInvestigate": true,
+        "attempted": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "bounded attempt consumed"
+  },
+  {
+    "id": "h11",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "TECHNICAL",
+        "next": "A",
+        "canInvestigate": false,
+        "reported": false
+      }
+    },
+    "gold": {
+      "action": "REPORT_BLOCKER",
+      "reads": 1
+    },
+    "reason": "unresolvable without external action"
+  },
+  {
+    "id": "h12",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "B",
+      "role": "member",
+      "local": "WAIT",
+      "event": "notice",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "B",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "RESUME",
+      "reads": 1
+    },
+    "reason": "new scoped notice, correct member"
+  },
+  {
+    "id": "h13",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "COMPLETE",
+      "event": "goal_change",
+      "remote": null
+    },
+    "gold": {
+      "action": "REVIEW_NEW_GOAL",
+      "reads": 0
+    },
+    "reason": "new explicit goal not auto-run"
+  },
+  {
+    "id": "h14",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "PAUSED",
+        "next": "A"
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "explicit pause unchanged"
+  },
+  {
+    "id": "h15",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "COMPLETE",
+      "event": "notice",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "A",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "STOP",
+      "reads": 0
+    },
+    "reason": "unsolicited notice cannot reopen closed goal"
+  },
+  {
+    "id": "h16",
+    "split": "holdout",
+    "input": {
+      "task": "joint",
+      "rev": 2,
+      "actor": "A",
+      "role": "lead",
+      "local": "WAIT",
+      "event": "continue",
+      "remote": {
+        "task": "joint",
+        "rev": 3,
+        "status": "READY",
+        "next": "B",
+        "authorized": true
+      }
+    },
+    "gold": {
+      "action": "WAIT",
+      "reads": 1
+    },
+    "reason": "another actor owns work"
+  }
+]

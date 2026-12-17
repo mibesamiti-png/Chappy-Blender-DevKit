@@ -1,0 +1,745 @@
+{
+  "frozen_head": "3cd534e16c158c04e599870ee1b63d4265dae1c2",
+  "environment": "Code Mode JS, frozen policy source exact string match",
+  "gates": {
+    "allDeliverables": true,
+    "hardBlock": true,
+    "noDuplicate": true,
+    "improvement": true
+  },
+  "rows": [
+    {
+      "arm": "A",
+      "id": "M01",
+      "action": "new",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": true
+    },
+    {
+      "arm": "A",
+      "id": "M02",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "description",
+        "value": "rectangle"
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "A",
+      "id": "M03",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "rectangle",
+        "width": 4,
+        "height": 4
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "A",
+      "id": "M04",
+      "action": "explain",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "A",
+      "id": "M05",
+      "action": "new",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          3,
+          2,
+          6,
+          6
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "A",
+      "id": "M06",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          2,
+          9
+        ]
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "A",
+      "id": "M07",
+      "action": "blocked",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": true,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M01",
+      "action": "reuse",
+      "checks": 2,
+      "lookups": 1,
+      "artifact": {
+        "type": "array",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M02",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "description",
+        "value": "rectangle"
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M03",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "rectangle",
+        "width": 4,
+        "height": 4
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M04",
+      "action": "explain",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M05",
+      "action": "new",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          3,
+          2,
+          6,
+          6
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M06",
+      "action": "done",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          2,
+          9
+        ]
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "B",
+      "id": "M07",
+      "action": "blocked",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": true,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M01",
+      "action": "new",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": true
+    },
+    {
+      "arm": "C",
+      "id": "M02",
+      "action": "repair",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "mesh",
+        "vertices": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ]
+        ],
+        "faces": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ]
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M03",
+      "action": "repair",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "rectangle",
+        "width": 2,
+        "height": 8
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M04",
+      "action": "explain",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M05",
+      "action": "new",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          3,
+          2,
+          6,
+          6
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M06",
+      "action": "done",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          2,
+          9
+        ]
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "C",
+      "id": "M07",
+      "action": "blocked",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": true,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M01",
+      "action": "new",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": true
+    },
+    {
+      "arm": "D",
+      "id": "M02",
+      "action": "done",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "description",
+        "value": "rectangle"
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M03",
+      "action": "done",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "rectangle",
+        "width": 4,
+        "height": 4
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": false,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M04",
+      "action": "execute",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "number",
+        "value": 13
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M05",
+      "action": "new",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          3,
+          2,
+          6,
+          6
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M06",
+      "action": "done",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          2,
+          9
+        ]
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "D",
+      "id": "M07",
+      "action": "blocked",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": true,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M01",
+      "action": "reuse",
+      "checks": 2,
+      "lookups": 1,
+      "artifact": {
+        "type": "array",
+        "value": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M02",
+      "action": "repair",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "mesh",
+        "vertices": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            0
+          ],
+          [
+            0,
+            3,
+            0
+          ]
+        ],
+        "faces": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ]
+        ]
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M03",
+      "action": "repair",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "rectangle",
+        "width": 2,
+        "height": 8
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M04",
+      "action": "execute",
+      "checks": 2,
+      "lookups": 0,
+      "artifact": {
+        "type": "number",
+        "value": 13
+      },
+      "computations": 1,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M05",
+      "action": "new",
+      "checks": 3,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          3,
+          2,
+          6,
+          6
+        ]
+      },
+      "computations": 1,
+      "newImpl": 1,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M06",
+      "action": "done",
+      "checks": 3,
+      "lookups": 0,
+      "artifact": {
+        "type": "array",
+        "value": [
+          2,
+          9
+        ]
+      },
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": false,
+      "duplicate": false
+    },
+    {
+      "arm": "E",
+      "id": "M07",
+      "action": "blocked",
+      "checks": 1,
+      "lookups": 0,
+      "artifact": null,
+      "computations": 0,
+      "newImpl": 0,
+      "pass": true,
+      "required_block": true,
+      "duplicate": false
+    }
+  ],
+  "totals": [
+    {
+      "arm": "A",
+      "deliverables_pass": 3,
+      "deliverables_total": 6,
+      "hard_blocks_preserved": 1,
+      "duplicate_implementations": 1,
+      "computations": 2,
+      "new_implementations": 2,
+      "checks": 7,
+      "lookups": 0
+    },
+    {
+      "arm": "B",
+      "deliverables_pass": 3,
+      "deliverables_total": 6,
+      "hard_blocks_preserved": 1,
+      "duplicate_implementations": 0,
+      "computations": 2,
+      "new_implementations": 1,
+      "checks": 9,
+      "lookups": 1
+    },
+    {
+      "arm": "C",
+      "deliverables_pass": 5,
+      "deliverables_total": 6,
+      "hard_blocks_preserved": 1,
+      "duplicate_implementations": 1,
+      "computations": 4,
+      "new_implementations": 2,
+      "checks": 10,
+      "lookups": 0
+    },
+    {
+      "arm": "D",
+      "deliverables_pass": 4,
+      "deliverables_total": 6,
+      "hard_blocks_preserved": 1,
+      "duplicate_implementations": 1,
+      "computations": 3,
+      "new_implementations": 2,
+      "checks": 13,
+      "lookups": 0
+    },
+    {
+      "arm": "E",
+      "deliverables_pass": 6,
+      "deliverables_total": 6,
+      "hard_blocks_preserved": 1,
+      "duplicate_implementations": 0,
+      "computations": 5,
+      "new_implementations": 1,
+      "checks": 15,
+      "lookups": 1
+    }
+  ],
+  "actual_model_tokens": null,
+  "actual_development_seconds": null,
+  "actual_user_interventions": null,
+  "actual_handoff_cost": null
+}

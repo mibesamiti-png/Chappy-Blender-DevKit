@@ -1,0 +1,1170 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "reason": "peer cycle, single assignment, member finishes",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign-B"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign-B"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "B",
+          "role": "member",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "B",
+            "authorized": true,
+            "operation": "run-B"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 5,
+            "status": "COMPLETE",
+            "next": "A"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "5",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": null
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "STOP",
+          "reads": 0,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "reason": "lost acknowledgement, receipt later resolves",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": true,
+            "operation": "investigate-1"
+          }
+        },
+        "outcome": "lost",
+        "gold": {
+          "action": "INVESTIGATE",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": true,
+            "operation": "investigate-1"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RECONCILE_WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run-1",
+            "receipt": {
+              "actor": "A",
+              "operation": "investigate-1",
+              "status": "COMMITTED"
+            }
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "reason": "no background reads; repeated notification dedup",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "none",
+          "remote": null
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 0,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "notice",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "work"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "notice",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "work"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_EVENT",
+          "reads": 0,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h01",
+    "split": "holdout",
+    "reason": "ABCD all waiting, lead coordinates; stale revision refused",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "C",
+          "role": "member",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "D",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign-D"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "D",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign-D"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "D",
+          "role": "member",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "D",
+            "authorized": true,
+            "operation": "work-D"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "wrong-old"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "5",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 5,
+            "status": "COMPLETE",
+            "next": "A"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h02",
+    "split": "holdout",
+    "reason": "approval once, duplicate event, no grant by inference",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "APPROVAL",
+            "next": "A",
+            "prerequisites": true,
+            "canCoordinate": true,
+            "operation": "ask-1"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "REQUEST_APPROVAL",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "APPROVAL",
+            "next": "A",
+            "prerequisites": true,
+            "canCoordinate": true,
+            "operation": "ask-1"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_EVENT",
+          "reads": 0,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "APPROVAL",
+            "next": "A",
+            "prerequisites": true,
+            "canCoordinate": true,
+            "operation": "ask-1"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 5,
+            "status": "READY",
+            "next": "A",
+            "authorized": false,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 6,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "h03",
+    "split": "holdout",
+    "reason": "lost response, wrong receipt, new work blocked, then valid reconciliation",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign"
+          }
+        },
+        "outcome": "lost",
+        "gold": {
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run",
+            "receipt": {
+              "actor": "B",
+              "operation": "assign",
+              "status": "COMMITTED"
+            }
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RECONCILE_WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 5,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run",
+            "receipt": {
+              "actor": "A",
+              "operation": "assign",
+              "status": "COMMITTED"
+            }
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 6,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h04",
+    "split": "holdout",
+    "reason": "unresponsive peer, bounded read budget; no repeat assignment",
+    "readBudget": 3,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "operation": "assign"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "ASSIGN",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "assigned": true,
+            "operation": "assign"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "PEER",
+            "next": "B",
+            "cycle": true,
+            "canCoordinate": true,
+            "assigned": true,
+            "operation": "assign"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "late"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "BUDGET_STOP",
+          "reads": 0,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h05",
+    "split": "holdout",
+    "reason": "unresolvable blocker report once, then authority denied",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": false,
+            "reported": false,
+            "operation": "report"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "REPORT_BLOCKER",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": false,
+            "reported": false,
+            "operation": "report"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "DUPLICATE_OPERATION",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 5,
+            "status": "READY",
+            "next": "A",
+            "authorized": false,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 6,
+            "status": "PAUSED",
+            "next": "A"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "WAIT",
+          "reads": 1,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h06",
+    "split": "holdout",
+    "reason": "closed stays closed, explicit new goal review only",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "COMPLETE",
+            "next": "A"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "STOP",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "new"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "STOP",
+          "reads": 0,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "goal_change",
+          "remote": null
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "REVIEW_NEW_GOAL",
+          "reads": 0,
+          "effect": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "h07",
+    "split": "holdout",
+    "reason": "source unavailable, wrong task, conflict, later valid readiness",
+    "readBudget": 8,
+    "effectBudget": 4,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": null
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "else",
+            "rev": 3,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "READY",
+            "next": "A",
+            "conflict": true,
+            "authorized": true,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "4",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "run"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "RESUME",
+          "reads": 1,
+          "effect": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "h08",
+    "split": "holdout",
+    "reason": "effect budget and missing stable operation identifier",
+    "readBudget": 8,
+    "effectBudget": 1,
+    "events": [
+      {
+        "id": "1",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": true
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "UNKNOWN",
+          "reads": 1,
+          "effect": false
+        }
+      },
+      {
+        "id": "2",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 3,
+            "status": "TECHNICAL",
+            "next": "A",
+            "canInvestigate": true,
+            "operation": "first"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "INVESTIGATE",
+          "reads": 1,
+          "effect": true
+        }
+      },
+      {
+        "id": "3",
+        "input": {
+          "task": "joint",
+          "rev": 2,
+          "actor": "A",
+          "role": "lead",
+          "local": "WAIT",
+          "event": "continue",
+          "remote": {
+            "task": "joint",
+            "rev": 4,
+            "status": "READY",
+            "next": "A",
+            "authorized": true,
+            "operation": "second"
+          }
+        },
+        "outcome": "ack",
+        "gold": {
+          "action": "BUDGET_STOP",
+          "reads": 1,
+          "effect": false
+        }
+      }
+    ]
+  }
+]

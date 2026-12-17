@@ -1,0 +1,162 @@
+{
+  "kind": "manual projection of actual public Actions log and step timestamps",
+  "attempt": 1,
+  "marker_order": [
+    "CBDK_GLB_BOUNDARY_MULTIPART_ROUNDTRIP_PASS",
+    "CBDK_R20_EXPANDED_SURFACE_PASS",
+    "CBDK_R21_PART_REVIEW_PASS",
+    "CBDK_SURFACE_INVENTORY_PASS",
+    "provider_step_start",
+    "provider_inner_stub_pass",
+    "CBDK_R29_BRIDGE_PASS",
+    "CBDK_R29_D_EVIDENCE_PASS",
+    "CBDK_A_PROVIDER_CHAIN_PASS"
+  ],
+  "timing_order": [
+    "512",
+    "1024",
+    "2048",
+    "dense",
+    "64_parts"
+  ],
+  "timing_semantics": [
+    "median parent roundtrip ms",
+    "median parent roundtrip ms",
+    "median parent roundtrip ms",
+    "single dense run elapsed ms",
+    "median parent roundtrip ms"
+  ],
+  "reported_work_identical": {
+    "surface_512": {
+      "node_visits": 436384,
+      "samples": 33568,
+      "triangle_evaluations": 268544
+    },
+    "surface_1024": {
+      "node_visits": 995040,
+      "samples": 66336,
+      "triangle_evaluations": 530688
+    },
+    "surface_2048": {
+      "node_visits": 2241824,
+      "samples": 131872,
+      "triangle_evaluations": 1054976
+    },
+    "dense": {
+      "node_visits": 998055,
+      "samples": 1954,
+      "triangle_evaluations": 4000000
+    },
+    "part_global": {
+      "node_visits": 2230944,
+      "samples": 131232,
+      "triangle_evaluations": 1049856
+    },
+    "part_local": {
+      "node_visits": 491520,
+      "samples": 98304,
+      "triangle_evaluations": 786432
+    },
+    "part_pairs": 64,
+    "bvh_builds": 128,
+    "boundary_reserved": 98304
+  },
+  "rows": [
+    {
+      "label": "R29",
+      "run": 46086343335,
+      "job": 140796691236,
+      "head": "a3a126f546728aa41dd209cfbed665cc3ceeb935",
+      "inventory": 73,
+      "provider": 107,
+      "mvp": 38,
+      "marks": [
+        "2026-11-28T00:10:06.5164312Z",
+        "2026-11-28T00:10:42.2606350Z",
+        "2026-11-28T00:11:06.5585324Z",
+        "2026-11-28T00:11:16.7695035Z",
+        "2026-11-28T00:12:24Z",
+        "2026-11-28T00:12:54.2875114Z",
+        "2026-11-28T00:13:07.1582470Z",
+        "2026-11-28T00:14:11.3933575Z",
+        "2026-11-28T00:14:11.5232237Z"
+      ],
+      "ms": [
+        975.702,
+        1623.257,
+        3063.261,
+        4862.142,
+        4371.819
+      ],
+      "intervals_seconds": [
+        35.744,
+        24.298,
+        10.211,
+        30.287,
+        12.871,
+        64.235,
+        0.13
+      ]
+    },
+    {
+      "label": "R30",
+      "run": 46274781472,
+      "job": 141383463272,
+      "head": "95117011924588a7b57758a4d26d7564859539bd",
+      "inventory": 132,
+      "provider": 197,
+      "mvp": 63,
+      "marks": [
+        "2026-11-29T14:49:38.5073947Z",
+        "2026-11-29T14:50:45.0628679Z",
+        "2026-11-29T14:51:31.3034413Z",
+        "2026-11-29T14:51:46.7349443Z",
+        "2026-11-29T14:54:07Z",
+        "2026-11-29T14:55:01.3338507Z",
+        "2026-11-29T14:55:24.9408521Z",
+        "2026-11-29T14:57:23.9709179Z",
+        "2026-11-29T14:57:24.0746851Z"
+      ],
+      "ms": [
+        1747.538,
+        3032.298,
+        5786.68,
+        9226.797,
+        8566.377
+      ],
+      "intervals_seconds": [
+        66.555,
+        46.241,
+        15.431,
+        54.333,
+        23.607,
+        119.03,
+        0.104
+      ]
+    }
+  ],
+  "ratios": [
+    {
+      "key": "512",
+      "r30_over_r29": 1.79105710555067
+    },
+    {
+      "key": "1024",
+      "r30_over_r29": 1.868033219631888
+    },
+    {
+      "key": "2048",
+      "r30_over_r29": 1.8890587514416828
+    },
+    {
+      "key": "dense",
+      "r30_over_r29": 1.8976815156776583
+    },
+    {
+      "key": "64_parts",
+      "r30_over_r29": 1.9594537193785926
+    }
+  ],
+  "actual_optimized_blender_execution": null,
+  "cpu_seconds": null
+}

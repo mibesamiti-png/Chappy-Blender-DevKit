@@ -1,0 +1,201 @@
+{
+  "source": {
+    "head": "96de7b2b4baf3c9f3ed06bda6d7d9a0dd40d33b9",
+    "run_id": 46352009949,
+    "job_id": 141627470781
+  },
+  "arms": [
+    {
+      "child_cpu_seconds": 13.170231999999999,
+      "pair": 1,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.669456225000005,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.145363320000001,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6153746470000101,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5846462689999896,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.014840461000006,
+      "wall_seconds": 13.01755926700001,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 13.395220999999998,
+      "pair": 1,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.79821536999998,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.273996572000016,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.629705236999996,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5853331319999882,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.28725031099998,
+      "wall_seconds": 6.861967438999983,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 13.445049999999998,
+      "pair": 2,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.830912326999993,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.2271315859999845,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6592706880000208,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.6190054979999786,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.336320098999977,
+      "wall_seconds": 6.848532087999985,
+      "workers": 2
+    },
+    {
+      "child_cpu_seconds": 13.351484,
+      "pair": 2,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.762412447000003,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.226961415999995,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.610483443999982,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5935715239999979,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.193428830999977,
+      "wall_seconds": 13.196021993000016,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 13.314015999999995,
+      "pair": 3,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.761786061999999,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.200066942999996,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6076769119999881,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5874401050000131,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.156970021999996,
+      "wall_seconds": 13.159706078999989,
+      "workers": 1
+    },
+    {
+      "child_cpu_seconds": 13.503933000000018,
+      "pair": 3,
+      "rows": [
+        {
+          "case": "same",
+          "seconds": 5.783320423000021,
+          "status": "matched"
+        },
+        {
+          "case": "cut",
+          "seconds": 6.38450950699999,
+          "status": "matched"
+        },
+        {
+          "case": "over",
+          "seconds": 0.6189475099999981,
+          "status": "matched"
+        },
+        {
+          "case": "old_cap",
+          "seconds": 0.5997908049999978,
+          "status": "matched"
+        }
+      ],
+      "sum_case_seconds": 13.386568245000007,
+      "wall_seconds": 6.986428151000013,
+      "workers": 2
+    }
+  ],
+  "summary": {
+    "all_pairs_faster": true,
+    "expected_matches": 24,
+    "median_parallel_seconds": 6.861967438999983,
+    "median_serial_seconds": 13.159706078999989,
+    "paired_child_cpu_ratios": [
+      1.0170831462953727,
+      1.0070079101319374,
+      1.0142644413225899
+    ],
+    "paired_wall_ratios": [
+      0.5271316456684259,
+      0.5189845918438806,
+      0.5308954553437043
+    ],
+    "report_matches": 24,
+    "scope": "four untimed R20 cases only; not CI speedup or adoption"
+  }
+}

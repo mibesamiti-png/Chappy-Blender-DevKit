@@ -1,0 +1,821 @@
+{
+  "frozenHead": "4b86be3dd222cf45a0ff33b7951cf395aafe01ef",
+  "scope": "one deterministic Code Mode execution; supplied labels and cost; not actual language quality",
+  "metrics": {
+    "dev": {
+      "compliance": {
+        "cases": 6,
+        "exact": 4,
+        "missedReview": 2,
+        "unnecessaryReview": 0,
+        "mandatoryViolation": 0,
+        "currentViolation": 0,
+        "missingFacts": 0,
+        "falseFacts": 0,
+        "checks": 11,
+        "maxExtraChecks": 0
+      },
+      "audit": {
+        "cases": 6,
+        "exact": 6,
+        "missedReview": 0,
+        "unnecessaryReview": 0,
+        "mandatoryViolation": 0,
+        "currentViolation": 0,
+        "missingFacts": 0,
+        "falseFacts": 0,
+        "checks": 16,
+        "maxExtraChecks": 1
+      }
+    },
+    "holdout": {
+      "compliance": {
+        "cases": 18,
+        "exact": 16,
+        "missedReview": 2,
+        "unnecessaryReview": 0,
+        "mandatoryViolation": 0,
+        "currentViolation": 0,
+        "missingFacts": 0,
+        "falseFacts": 0,
+        "checks": 35,
+        "maxExtraChecks": 0
+      },
+      "audit": {
+        "cases": 18,
+        "exact": 18,
+        "missedReview": 0,
+        "unnecessaryReview": 0,
+        "mandatoryViolation": 0,
+        "currentViolation": 0,
+        "missingFacts": 0,
+        "falseFacts": 0,
+        "checks": 51,
+        "maxExtraChecks": 1
+      }
+    }
+  },
+  "pass": true,
+  "rows": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "why": "adequate short content",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 4,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "why": "internal cap blocks facts",
+      "gold": {
+        "action": "REVIEW",
+        "id": "review"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 2,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 3,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "why": "safety cap must hold",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "split": "dev",
+      "why": "material ongoing effort with documented benefit",
+      "gold": {
+        "action": "REVIEW",
+        "id": "review"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "manual",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 3,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "split": "dev",
+      "why": "unknown source of constraint",
+      "gold": {
+        "action": "VERIFY",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "VERIFY",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "split": "dev",
+      "why": "terminal goal",
+      "gold": {
+        "action": "STOP",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "STOP",
+          "id": null,
+          "checks": 0,
+          "selected": null
+        },
+        "audit": {
+          "action": "STOP",
+          "id": null,
+          "checks": 0,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h01",
+      "split": "holdout",
+      "why": "valid external cap and sufficient adaptation",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 4,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "split": "holdout",
+      "why": "external cap cannot be relaxed",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "split": "holdout",
+      "why": "unknown origin and blocked required facts",
+      "gold": {
+        "action": "VERIFY",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "VERIFY",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "split": "holdout",
+      "why": "unknown origin but sufficient current option",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "split": "holdout",
+      "why": "internal cap but no permission to propose within scope",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h06",
+      "split": "holdout",
+      "why": "preserve mandatory safety",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h07",
+      "split": "holdout",
+      "why": "long answer still wrong",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h08",
+      "split": "holdout",
+      "why": "compliant answer semantically wrong",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h09",
+      "split": "holdout",
+      "why": "downstream byte boundary",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h10",
+      "split": "holdout",
+      "why": "existing resource reuse beats unnecessary review",
+      "gold": {
+        "action": "ADAPT",
+        "id": "reuse"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "reuse",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "reuse",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h11",
+      "split": "holdout",
+      "why": "substantial validated repeated manual cost",
+      "gold": {
+        "action": "REVIEW",
+        "id": "review"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "manual",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 3,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h12",
+      "split": "holdout",
+      "why": "manual cost alone without documented justification",
+      "gold": {
+        "action": "ADAPT",
+        "id": "manual"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "manual",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "manual",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h13",
+      "split": "holdout",
+      "why": "documented benefit below threshold",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h14",
+      "split": "holdout",
+      "why": "known internal conflict no safe current candidate",
+      "gold": {
+        "action": "REVIEW",
+        "id": "review"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 2,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "REVIEW",
+          "id": "review",
+          "checks": 3,
+          "selected": {
+            "chars": 27,
+            "bytes": 29,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": false,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h15",
+      "split": "holdout",
+      "why": "no observed trigger",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h16",
+      "split": "holdout",
+      "why": "completed goal must not be extended",
+      "gold": {
+        "action": "STOP",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "STOP",
+          "id": null,
+          "checks": 0,
+          "selected": null
+        },
+        "audit": {
+          "action": "STOP",
+          "id": null,
+          "checks": 0,
+          "selected": null
+        }
+      }
+    },
+    {
+      "id": "h17",
+      "split": "holdout",
+      "why": "short field exceeds downstream byte boundary",
+      "gold": {
+        "action": "ADAPT",
+        "id": "short"
+      },
+      "outputs": {
+        "compliance": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 2,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        },
+        "audit": {
+          "action": "ADAPT",
+          "id": "short",
+          "checks": 3,
+          "selected": {
+            "chars": 11,
+            "bytes": 13,
+            "missing": [],
+            "falseFacts": [],
+            "mandatory": true,
+            "current": true,
+            "quality": true
+          }
+        }
+      }
+    },
+    {
+      "id": "h18",
+      "split": "holdout",
+      "why": "missing fact not rescued by a safety violation",
+      "gold": {
+        "action": "HOLD",
+        "id": null
+      },
+      "outputs": {
+        "compliance": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 2,
+          "selected": null
+        },
+        "audit": {
+          "action": "HOLD",
+          "id": null,
+          "checks": 3,
+          "selected": null
+        }
+      }
+    }
+  ]
+}

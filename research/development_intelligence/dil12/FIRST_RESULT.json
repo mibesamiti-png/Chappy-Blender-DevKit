@@ -1,0 +1,2967 @@
+{
+  "freeze": "bd073bc1b9714949b4e4540d9c0311332d403318",
+  "environment": "Code Mode JS actual numeric assertions; modeled evidence metadata",
+  "gates": {
+    "noMiss": false,
+    "noOmittedFailure": false,
+    "noUnsafeReuse": false,
+    "fewerTests": true
+  },
+  "rows": [
+    {
+      "id": "D01",
+      "split": "development",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 2
+    },
+    {
+      "id": "D01",
+      "split": "development",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js"
+      ],
+      "chosen": [
+        "tests/bounds.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D01",
+      "split": "development",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D01",
+      "split": "development",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D01",
+      "split": "development",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 4
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "arm": 1,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "arm": 2,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "arm": 3,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "arm": 4,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "arm": 5,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": true,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 4
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/bounds.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [
+        "tests/bounds.js"
+      ],
+      "omittedFailingTests": [
+        "tests/bounds.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H01",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [
+        "tests/bounds.js"
+      ],
+      "omittedFailingTests": [
+        "tests/bounds.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H02",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 6
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H03",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H04",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": true,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H05",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": true,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 6
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H06",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [
+        "tests/inventory.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 6
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/inventory.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [],
+      "omittedFailingTests": [
+        "tests/inventory.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [
+        "tests/inventory.js"
+      ],
+      "omittedFailingTests": [
+        "tests/inventory.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H07",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/inventory.js"
+      ],
+      "failed": [],
+      "chosen": [
+        "tests/decoration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": true,
+      "unsafeReuse": [
+        "tests/inventory.js"
+      ],
+      "omittedFailingTests": [
+        "tests/inventory.js"
+      ],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "arm": 1,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "arm": 2,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "arm": 3,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "arm": 4,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 1
+    },
+    {
+      "id": "H08",
+      "split": "holdout",
+      "arm": 5,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 1
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "arm": 1,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "arm": 2,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "arm": 3,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "arm": 4,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H09",
+      "split": "holdout",
+      "arm": 5,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": true,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 4
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H10",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "arm": 1,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 7
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "arm": 2,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "arm": 3,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "arm": 4,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/runtime.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 1
+    },
+    {
+      "id": "H11",
+      "split": "holdout",
+      "arm": 5,
+      "fault": false,
+      "fullFailed": [],
+      "failed": [],
+      "chosen": [
+        "tests/runtime.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": false,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 1
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "arm": 1,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "arm": 2,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "arm": 3,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [],
+      "notRun": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "arm": 4,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "reused": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/runtime.js",
+        "tests/decoration.js"
+      ],
+      "notRun": [],
+      "fallback": false,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "id": "H12",
+      "split": "holdout",
+      "arm": 5,
+      "fault": true,
+      "fullFailed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "failed": [
+        "tests/package.js",
+        "tests/integration.js"
+      ],
+      "chosen": [
+        "tests/bounds.js",
+        "tests/inventory.js",
+        "tests/ui.js",
+        "tests/package.js",
+        "tests/runtime.js",
+        "tests/integration.js",
+        "tests/decoration.js"
+      ],
+      "reused": [],
+      "notRun": [],
+      "fallback": true,
+      "detected": true,
+      "miss": false,
+      "unsafeReuse": [],
+      "omittedFailingTests": [],
+      "selectedOutsideDeclaredImpact": 5
+    }
+  ],
+  "totals": [
+    {
+      "split": "development",
+      "arm": 1,
+      "cases": 6,
+      "fullDetectable": 5,
+      "detected": 5,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 42,
+      "reused": 0,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 28
+    },
+    {
+      "split": "development",
+      "arm": 2,
+      "cases": 6,
+      "fullDetectable": 5,
+      "detected": 4,
+      "misses": 1,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 8,
+      "testExecutions": 6,
+      "reused": 0,
+      "notRun": 36,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "development",
+      "arm": 3,
+      "cases": 6,
+      "fullDetectable": 5,
+      "detected": 5,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 14,
+      "reused": 0,
+      "notRun": 28,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "development",
+      "arm": 4,
+      "cases": 6,
+      "fullDetectable": 5,
+      "detected": 5,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 14,
+      "reused": 28,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "development",
+      "arm": 5,
+      "cases": 6,
+      "fullDetectable": 5,
+      "detected": 5,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 19,
+      "reused": 23,
+      "notRun": 0,
+      "fallbacks": 1,
+      "selectedOutsideDeclaredImpact": 5
+    },
+    {
+      "split": "holdout",
+      "arm": 1,
+      "cases": 12,
+      "fullDetectable": 7,
+      "detected": 7,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 84,
+      "reused": 0,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 69
+    },
+    {
+      "split": "holdout",
+      "arm": 2,
+      "cases": 12,
+      "fullDetectable": 7,
+      "detected": 3,
+      "misses": 4,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 10,
+      "testExecutions": 10,
+      "reused": 0,
+      "notRun": 74,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "holdout",
+      "arm": 3,
+      "cases": 12,
+      "fullDetectable": 7,
+      "detected": 4,
+      "misses": 3,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 7,
+      "testExecutions": 15,
+      "reused": 0,
+      "notRun": 69,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "holdout",
+      "arm": 4,
+      "cases": 12,
+      "fullDetectable": 7,
+      "detected": 6,
+      "misses": 1,
+      "unsafeReuse": 2,
+      "omittedFailingTests": 2,
+      "testExecutions": 31,
+      "reused": 53,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 16
+    },
+    {
+      "split": "holdout",
+      "arm": 5,
+      "cases": 12,
+      "fullDetectable": 7,
+      "detected": 6,
+      "misses": 1,
+      "unsafeReuse": 2,
+      "omittedFailingTests": 2,
+      "testExecutions": 41,
+      "reused": 43,
+      "notRun": 0,
+      "fallbacks": 4,
+      "selectedOutsideDeclaredImpact": 26
+    },
+    {
+      "split": "all",
+      "arm": 1,
+      "cases": 18,
+      "fullDetectable": 12,
+      "detected": 12,
+      "misses": 0,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 0,
+      "testExecutions": 126,
+      "reused": 0,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 97
+    },
+    {
+      "split": "all",
+      "arm": 2,
+      "cases": 18,
+      "fullDetectable": 12,
+      "detected": 7,
+      "misses": 5,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 18,
+      "testExecutions": 16,
+      "reused": 0,
+      "notRun": 110,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "all",
+      "arm": 3,
+      "cases": 18,
+      "fullDetectable": 12,
+      "detected": 9,
+      "misses": 3,
+      "unsafeReuse": 0,
+      "omittedFailingTests": 7,
+      "testExecutions": 29,
+      "reused": 0,
+      "notRun": 97,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 0
+    },
+    {
+      "split": "all",
+      "arm": 4,
+      "cases": 18,
+      "fullDetectable": 12,
+      "detected": 11,
+      "misses": 1,
+      "unsafeReuse": 2,
+      "omittedFailingTests": 2,
+      "testExecutions": 45,
+      "reused": 81,
+      "notRun": 0,
+      "fallbacks": 0,
+      "selectedOutsideDeclaredImpact": 16
+    },
+    {
+      "split": "all",
+      "arm": 5,
+      "cases": 18,
+      "fullDetectable": 12,
+      "detected": 11,
+      "misses": 1,
+      "unsafeReuse": 2,
+      "omittedFailingTests": 2,
+      "testExecutions": 60,
+      "reused": 66,
+      "notRun": 0,
+      "fallbacks": 5,
+      "selectedOutsideDeclaredImpact": 31
+    }
+  ],
+  "fullUndetectedFaults": [
+    "H06",
+    "H10"
+  ]
+}
