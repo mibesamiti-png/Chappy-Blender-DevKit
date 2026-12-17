@@ -9,6 +9,7 @@
 - [Current status / next task](dil11/STATUS.md) · [DIL-10 self-audit protocol](dil10/PROTOCOL.md)
 - [DIL-09 measured context replay](dil09/phase2/RESULTS.md), [pilot contract](dil09/PILOT.md), [real documentation task pilot](dil09/PILOT_RESULT.md)
 - [Historical PR description, preserved verbatim](archive/PR115_BODY_20261125.md)
+- [Naturalistic stop-intent observation (2026-12-17; DIL-02/13/14, advisory only)](archive/STOP_INTENT_OBSERVATION_20261217.md)
 - [Original DIL-01 README, unchanged in prior commit](https://github.com/mibesamiti-png/Chappy-Blender-DevKit/blob/8337d86142a285a2f92e68cfcb352bb85d23a24b/research/development_intelligence/README.md)
 
 ## Research results and queue (not permissions)
